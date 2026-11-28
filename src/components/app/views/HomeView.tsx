@@ -11,6 +11,7 @@ export function HomeView({
   onSample,
   onToday,
   onHistory,
+  onDoctor,
 }: {
   lang: LanguageCode;
   live: boolean;
@@ -19,6 +20,7 @@ export function HomeView({
   onSample: () => void;
   onToday: () => void;
   onHistory: () => void;
+  onDoctor: () => void;
 }) {
   return (
     <div className={styles.body}>
@@ -41,6 +43,10 @@ export function HomeView({
           <button type="button" className={styles.tile} onClick={onHistory}>
             <Icon name="list" />
             <L lang={lang} k="pastVisits" />
+          </button>
+          <button type="button" className={styles.tileWide} onClick={onDoctor}>
+            <Icon name="doctor" />
+            <L lang={lang} k="showDoctor" />
           </button>
         </div>
         {live && (

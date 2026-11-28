@@ -1,7 +1,7 @@
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
 import { isLanguageCode } from "@/lib/languages";
 import { PlanSchema } from "@/lib/plan";
-import { DEFAULT_SETTINGS, type DoseTaken, type Settings, type Visit } from "@/lib/types";
+import { DEFAULT_SETTINGS, PatientSchema, type DoseTaken, type Settings, type Visit } from "@/lib/types";
 
 /**
  * Everything the app remembers lives here, in the browser on this device.
@@ -88,6 +88,7 @@ export async function loadSettings(): Promise<Settings> {
     language: isLanguageCode(s.language) ? s.language : null,
     meals: s.meals && typeof s.meals.breakfast === "number" ? s.meals : DEFAULT_SETTINGS.meals,
     seeded: s.seeded === true,
+    patient: PatientSchema.nullable().catch(null).parse(s.patient ?? null),
   };
 }
 

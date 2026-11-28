@@ -31,6 +31,7 @@ const corrections: Partial<Record<LanguageCode, Partial<Strings>>> = {
     "say.notConsultation": "यह डॉक्टर की सलाह जैसा नहीं लगा। कृपया बताइए क्या परेशानी है, कौन सी दवाइयाँ लेनी हैं, और आगे क्या करना है।",
     whatToChange: "क्या बदलना है? अभी बोलिए।",
     "say.whatToChange": "क्या बदलना है? बताइए।",
+    patientAge: "उम्र (साल में)",
   },
 };
 

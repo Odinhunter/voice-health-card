@@ -1,3 +1,4 @@
+import { z } from "zod";
 import type { LanguageCode } from "./languages";
 import type { Plan } from "./plan";
 
@@ -30,16 +31,29 @@ export interface MealTimes {
   dinner: number;
 }
 
+export const SEXES = ["F", "M", "other"] as const;
+export type Sex = (typeof SEXES)[number];
+
+/** Shown on the doctor card. Typed by the patient or family, kept only on this device. */
+export const PatientSchema = z.object({
+  name: z.string().trim().min(1).max(60),
+  age: z.number().int().min(0).max(120).nullable(),
+  sex: z.enum(SEXES).nullable(),
+});
+export type Patient = z.infer<typeof PatientSchema>;
+
 export interface Settings {
   language: LanguageCode | null;
   meals: MealTimes;
   seeded: boolean;
+  patient: Patient | null;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   language: null,
   meals: { breakfast: 8 * 60, lunch: 13 * 60 + 30, dinner: 20 * 60 + 30 },
   seeded: false,
+  patient: null,
 };
 
 /** One dose marked as taken. The key identifies visit, medicine, day and time slot. */

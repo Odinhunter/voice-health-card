@@ -25,17 +25,20 @@ import {
   SAMPLE_DOCTOR_TEXT,
   SAMPLE_PRESCRIPTION_IMAGE,
   SAMPLE_REPLY_AUDIO,
+  SAMPLE_PATIENT,
   sampleEarlierVisit,
   samplePlan,
   samplePlanCorrected,
 } from "@/lib/sample";
 import sampleAudio from "@/lib/sample-audio.json";
 import type { Dose } from "@/lib/schedule";
-import { DEFAULT_SETTINGS, type DoseTaken, type Draft, type Settings, type Visit } from "@/lib/types";
+import { DEFAULT_SETTINGS, type DoseTaken, type Draft, type Patient, type Settings, type Visit } from "@/lib/types";
 import styles from "./app.module.css";
 import { Icon } from "./ui";
 import { ConfirmView } from "./views/ConfirmView";
+import { DoctorCardView } from "./views/DoctorCardView";
 import { FixView } from "./views/FixView";
+import { PatientView } from "./views/PatientView";
 import { PhotoView } from "./views/PhotoView";
 import { HistoryView } from "./views/HistoryView";
 import { HomeView } from "./views/HomeView";
@@ -62,7 +65,9 @@ type View =
   | { name: "photo"; sample: boolean; photoOnly: boolean }
   | { name: "summary"; visitId: string; justSaved: boolean }
   | { name: "history" }
-  | { name: "today" };
+  | { name: "today" }
+  | { name: "doctor" }
+  | { name: "patient" };
 
 // The consultation: up to 30 s, stops after 5 s of silence.
 const CONSULT = { maxSec: 30, silenceSec: 5 };
@@ -454,6 +459,8 @@ export default function VoiceApp() {
         await db.saveVisit(earlier);
         setVisits((v) => (v.some((x) => x.id === earlier.id) ? v : [...v, earlier]));
         next.seeded = true;
+        // The made-up sample patient, only if no real details were typed in.
+        if (!next.patient) next.patient = { name: SAMPLE_PATIENT.name, age: SAMPLE_PATIENT.age, sex: SAMPLE_PATIENT.sex };
       }
       await db.saveSettings(next);
       setSettings(next);
@@ -469,6 +476,16 @@ export default function VoiceApp() {
     setSettings(DEFAULT_SETTINGS);
     setView({ name: "language" });
   }, []);
+
+  const onSavePatient = useCallback(
+    async (patient: Patient) => {
+      const next: Settings = { ...settings, patient };
+      await db.saveSettings(next);
+      setSettings(next);
+      setView({ name: "doctor" });
+    },
+    [settings],
+  );
 
   const onTaken = useCallback(async (dose: Dose) => {
     const record = { key: dose.key, takenAt: Date.now() };
@@ -511,6 +528,7 @@ export default function VoiceApp() {
           onSample={onSample}
           onToday={() => setView({ name: "today" })}
           onHistory={() => setView({ name: "history" })}
+          onDoctor={() => setView({ name: "doctor" })}
         />
       );
       break;
@@ -610,6 +628,21 @@ export default function VoiceApp() {
     case "history":
       content = <HistoryView lang={lang} visits={visits} onOpen={(id) => setView({ name: "summary", visitId: id, justSaved: false })} />;
       break;
+    case "doctor":
+      content = (
+        <DoctorCardView
+          patient={settings.patient}
+          language={lang}
+          visits={visits}
+          now={now}
+          onPlay={playVisitRecording}
+          onEditPatient={() => setView({ name: "patient" })}
+        />
+      );
+      break;
+    case "patient":
+      content = <PatientView lang={lang} patient={settings.patient} onSave={(p) => void onSavePatient(p)} />;
+      break;
     case "today":
       content = (
         <TodayView
@@ -637,7 +670,13 @@ export default function VoiceApp() {
             type="button"
             className={styles.iconBtn}
             // From "what should I change?" go back to the read-back, not home.
-            onClick={view.name === "fix" ? () => setView({ name: "confirm", draft: view.draft }) : goHome}
+            onClick={
+              view.name === "fix"
+                ? () => setView({ name: "confirm", draft: view.draft })
+                : view.name === "patient"
+                  ? () => setView({ name: "doctor" })
+                  : goHome
+            }
             aria-label={t(lang, "back")}
           >
             <Icon name="back" size={20} />

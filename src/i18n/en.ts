@@ -103,6 +103,17 @@ export const en = {
   noMoreToday: "No more medicines today",
   tomorrow: "Tomorrow",
 
+  // Patient details (for the doctor card)
+  patientDetails: "Patient details",
+  patientDetailsHint: "Shown to the doctor on the doctor card. Kept only on this phone.",
+  patientName: "Name",
+  patientAge: "Age in years",
+  patientSex: "Sex",
+  "sex.F": "Female",
+  "sex.M": "Male",
+  "sex.other": "Other",
+  saveDetails: "Save details",
+
   // Past visits
   noVisits: "No visits yet. Press the big button after your next consultation.",
 

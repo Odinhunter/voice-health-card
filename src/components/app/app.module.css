@@ -711,3 +711,272 @@
   background: var(--white);
   box-shadow: 0 1px 3px rgba(15, 61, 48, 0.12);
 }
+
+.tileWide {
+  composes: tile;
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  min-height: 64px;
+}
+
+/* ---------- Patient details ---------- */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 16px 0 0;
+  padding: 0;
+  border: none;
+}
+
+.field legend {
+  margin-bottom: 6px;
+  padding: 0;
+}
+
+.input {
+  min-height: var(--touch);
+  padding: 10px 14px;
+  border: 2px solid #d6ddd8;
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.1rem;
+}
+
+.input:focus {
+  border-color: var(--green);
+}
+
+.segment {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.segmentBtn {
+  border: 2px solid #d6ddd8;
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--ink);
+}
+
+.segmentOn {
+  composes: segmentBtn;
+  border-color: var(--green);
+  background: #e3f2ec;
+  color: var(--green-dark);
+  font-weight: 700;
+}
+
+form.body > .primaryBtn {
+  margin-top: 24px;
+}
+
+/* ---------- Doctor card (English, dense, meant to fit one screen) ---------- */
+
+.dcHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--green-dark);
+  color: var(--white);
+}
+
+.dcWho {
+  flex: 1;
+  min-width: 0;
+}
+
+.dcName {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.dcFacts {
+  margin: 2px 0 0;
+  color: #cfe7dc;
+  font-size: 0.8rem;
+}
+
+.dcEdit {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid #5f8a7c;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--white);
+  font-size: 0.8rem;
+}
+
+.dcDate {
+  margin: 6px 2px 0;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+}
+
+.dcSection,
+.dcPatient {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--white);
+  box-shadow: 0 1px 3px rgba(15, 61, 48, 0.08);
+}
+
+/* The only tinted block: what the patient reported, not what a doctor said. */
+.dcPatient {
+  background: var(--amber-light);
+  box-shadow: none;
+}
+
+.dcTitle {
+  margin: 0 0 6px;
+  color: var(--green-dark);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.dcPatient .dcTitle {
+  color: #6b4100;
+}
+
+.dcList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dcMed,
+.dcVisit {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 0;
+  border-top: 1px solid #eef1ee;
+}
+
+.dcMed:first-child,
+.dcVisit:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+
+.dcMedName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.dcMedDetail {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.8rem;
+}
+
+.dcSource {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+}
+
+.dcFlag,
+.dcOk {
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.dcFlag {
+  background: var(--amber-light);
+  color: #6b4100;
+}
+
+.dcPatient .dcFlag {
+  background: var(--white);
+}
+
+.dcOk {
+  background: #e3f2ec;
+  color: var(--green-dark);
+}
+
+.dcMissing,
+.dcMuted {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+.dcMissing {
+  font-size: 0.8rem;
+  font-style: italic;
+}
+
+.dcNote {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding: 3px 0;
+  font-size: 0.85rem;
+}
+
+.dcNoteDate,
+.dcVisitDate {
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.dcVisitHead {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.dcEmpty {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+}
+
+.dcActions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.dcBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid #d6ddd8;
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--green-dark);
+  font-size: 0.78rem;
+}
+
+.dcFoot {
+  margin: 10px 2px 0;
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+}
