@@ -15,6 +15,11 @@ export interface Visit {
   audioType: string | null;
   /** URL of a bundled recording, used by the sample consultation. */
   audioUrl?: string;
+  /** The prescription photo (JPEG), if one was taken. */
+  photo?: ArrayBuffer | null;
+  photoType?: string | null;
+  /** URL of a bundled prescription image, used by the sample consultation. */
+  photoUrl?: string;
   sample: boolean;
 }
 
@@ -49,6 +54,7 @@ export interface Draft {
   transcript: string;
   english: string;
   audio: Blob | null;
+  photo: Blob | null;
   createdAt: number;
   sample: boolean;
 }

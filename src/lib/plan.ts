@@ -30,6 +30,8 @@ export const MedicineSchema = z.object({
   id: z.string().min(1).max(64),
   name: shortText(80),
   strength: shortText(40).nullable(),
+  /** Amount per dose as written on the prescription, e.g. "4 ml" or "2 tab". */
+  dose: shortText(40).nullable().optional(),
   timing: z.array(z.enum(TIMINGS)).max(4),
   food: z.enum(FOODS).nullable(),
   days: z.number().int().min(1).max(3650).nullable(),
@@ -73,6 +75,8 @@ const UNIT_ALIASES: Record<string, string> = {
   g: "g", gm: "g", gram: "g", grams: "g",
   ml: "ml", millilitre: "ml", millilitres: "ml", milliliter: "ml", milliliters: "ml",
   iu: "iu", unit: "iu", units: "iu",
+  tab: "tab", tabs: "tab", tablet: "tab", tablets: "tab",
+  cap: "cap", caps: "cap", capsule: "cap", capsules: "cap",
 };
 
 /** Splits "5 mg" (or "5 milligrams") into a number and a short unit. */
@@ -87,7 +91,11 @@ export function parseStrength(strength: string): { amount: string; unit: string 
 export function normalizeStrength(strength: string): string {
   const parsed = parseStrength(strength);
   if (!parsed) return strength.trim();
-  return parsed.unit ? `${parsed.amount} ${parsed.unit === "iu" ? "IU" : parsed.unit}` : parsed.amount;
+  if (!parsed.unit) return parsed.amount;
+  const known = Object.values(UNIT_ALIASES).includes(parsed.unit);
+  // Known units in their short form ("4 ML" -> "4 ml"); anything else kept as written.
+  if (!known) return strength.trim();
+  return `${parsed.amount} ${parsed.unit === "iu" ? "IU" : parsed.unit}`;
 }
 
 /** Days left in a course that started at `startedAt`, or null if no length was said. */

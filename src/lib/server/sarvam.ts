@@ -120,3 +120,35 @@ export async function chatJson(
     throw new SarvamError("upstream", 200);
   }
 }
+
+/**
+ * Asks a vision model hosted by Sarvam about a JPEG image and returns the text
+ * answer. Uses gemma4, which read real prescriptions most reliably in our tests
+ * (28 Nov 2026) and never invented a medicine.
+ */
+export async function askAboutImage(key: string, jpeg: Uint8Array, prompt: string): Promise<string> {
+  const res = await post(
+    key,
+    "/v2/chat/completions",
+    JSON.stringify({
+      model: "gemma4",
+      max_tokens: 3000,
+      temperature: 0.1,
+      messages: [
+        {
+          role: "user",
+          content: [
+            { type: "text", text: prompt },
+            { type: "image_url", image_url: { url: `data:image/jpeg;base64,${Buffer.from(jpeg).toString("base64")}` } },
+          ],
+        },
+      ],
+    }),
+    "application/json",
+    60_000,
+  );
+  const json = (await res.json()) as { choices?: Array<{ message?: { content?: unknown } }> };
+  const content = json.choices?.[0]?.message?.content;
+  if (typeof content !== "string") throw new SarvamError("upstream", 200);
+  return content;
+}

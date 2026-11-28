@@ -39,6 +39,11 @@ function MedicineRow({ m, lang, course }: { m: Medicine; lang: LanguageCode; cou
             {t(lang, "notSaid")}
           </span>
         )}
+        {m.dose && (
+          <span className={styles.chip} lang="en">
+            {m.dose}
+          </span>
+        )}
         {m.food && <span className={styles.chip}>{t(lang, `food.${m.food}`)}</span>}
         {m.days !== null ? (
           <span className={styles.chip}>{m.days === 1 ? t(lang, "dayOne") : t(lang, "days", { n: m.days })}</span>

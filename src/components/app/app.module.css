@@ -192,6 +192,7 @@
 }
 
 .mic {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -689,4 +690,24 @@
 .dangerBtn {
   composes: ghostBtn;
   color: #8a1f12;
+}
+
+/* ---------- Photo ---------- */
+
+.hiddenInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.photoPreview {
+  display: block;
+  width: 100%;
+  max-height: 360px;
+  object-fit: contain;
+  border-radius: 12px;
+  background: var(--white);
+  box-shadow: 0 1px 3px rgba(15, 61, 48, 0.12);
 }

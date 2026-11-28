@@ -17,3 +17,6 @@ export const SAMPLE_NEXT_STEP = "Get a sugar test and come back in a month";
 export const SAMPLE_REPLY_TEXT = "Amlodipine रात को नहीं, सुबह लेनी है।";
 export const SAMPLE_REPLY_ENGLISH = "Amlodipine in the morning, not at night.";
 export const SAMPLE_REPLY_AUDIO = "/sample/reply.mp3";
+
+/** Made-up prescription image for sample mode. Its second line is deliberately illegible. */
+export const SAMPLE_PRESCRIPTION_IMAGE = "/sample/prescription.svg";

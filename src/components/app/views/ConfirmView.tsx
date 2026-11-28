@@ -49,7 +49,9 @@ export function ConfirmView({
           {draft.plan.forWhom !== "self" && <> · {t(lang, "forSomeone", { who: draft.plan.forWhom })}</>}
         </p>
         <PlanCard plan={draft.plan} lang={lang} />
-        {unchecked && <p className={styles.smallNote}>{t(lang, "namesNotChecked")}</p>}
+        {unchecked && (
+          <p className={styles.smallNote}>{t(lang, draft.photo || draft.sample ? "namesFromPhotoOnly" : "namesNotChecked")}</p>
+        )}
       </div>
       <div className={styles.footer}>
         <button type="button" className={styles.primaryBtn} onClick={onYes}>

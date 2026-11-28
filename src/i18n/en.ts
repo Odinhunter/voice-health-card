@@ -44,6 +44,16 @@ export const en = {
   tryAgain: "Try again",
   somethingWrong: "Something went wrong. Please try again.",
 
+  // Prescription photo
+  photoTitle: "Take a photo of the prescription",
+  photoHint: "Medicine names are read from the paper, so they are spelled right.",
+  takePhoto: "Take photo",
+  skipPhoto: "Skip",
+  useSamplePhoto: "Use the sample prescription",
+  usePhotoOnly: "Continue with a photo only",
+  photoUnreadable: "Couldn't read any medicines on this photo. Try a clearer photo.",
+  showPrescription: "Show the prescription",
+
   // Confirm
   isThisRight: "Is this right?",
   hearAgain: "Hear it again",
@@ -56,6 +66,7 @@ export const en = {
   pleaseCheck: "Please check",
   notSaid: "not said",
   namesNotChecked: "Medicine names not checked against a prescription photo",
+  namesFromPhotoOnly: "Some names were read only from the photo. Please check them against the paper.",
   nothingSaved: "Nothing is saved until you say yes",
 
   // Fixing by voice
@@ -124,6 +135,8 @@ export const en = {
   "say.unit.g": "grams",
   "say.unit.ml": "millilitres",
   "say.unit.iu": "units",
+  "say.unit.tab": "tablets",
+  "say.unit.cap": "capsules",
   "say.strengthMissing": "strength not said",
   "say.timingMissing": "time not said",
   "say.daysMissing": "number of days not said",

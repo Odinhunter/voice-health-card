@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { t } from "@/i18n";
 import { formatDate, gist } from "@/lib/format";
 import type { LanguageCode } from "@/lib/languages";
@@ -23,6 +24,20 @@ export function SummaryView({
   onToday: () => void;
 }) {
   const doctor = isDoctorSaid(visit.plan.speaker);
+  const hasPhoto = !!(visit.photo || visit.photoUrl);
+  const [photoSrc, setPhotoSrc] = useState<string | null>(null);
+
+  // Release the photo's temporary URL when leaving the screen.
+  useEffect(() => () => {
+    if (photoSrc?.startsWith("blob:")) URL.revokeObjectURL(photoSrc);
+  }, [photoSrc]);
+
+  const togglePhoto = () => {
+    if (photoSrc) return setPhotoSrc(null);
+    if (visit.photo && visit.photoType) setPhotoSrc(URL.createObjectURL(new Blob([visit.photo], { type: visit.photoType })));
+    else if (visit.photoUrl) setPhotoSrc(visit.photoUrl);
+  };
+
   return (
     <div className={styles.body}>
       {justSaved && (
@@ -46,7 +61,17 @@ export function SummaryView({
           <SourceDot doctor={false} /> {t(lang, "patientSaid")}
         </span>
       </div>
+      {photoSrc && (
+        // eslint-disable-next-line @next/next/no-img-element -- local photo from this device
+        <img className={styles.photoPreview} src={photoSrc} alt={t("en-IN", "showPrescription")} />
+      )}
       <div className={styles.footer}>
+        {hasPhoto && (
+          <button type="button" className={styles.secondaryBtn} onClick={togglePhoto} aria-expanded={!!photoSrc}>
+            <Icon name="camera" />
+            <L lang={lang} k="showPrescription" />
+          </button>
+        )}
         {onPlayRecording && (
           <button type="button" className={styles.secondaryBtn} onClick={onPlayRecording}>
             <Icon name="play" />

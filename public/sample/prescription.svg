@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="Sample prescription (made up)">
+  <title>Sample prescription (made up for the demo)</title>
+  <rect width="600" height="800" fill="#fdfcf7"/>
+  <rect x="0" y="0" width="600" height="110" fill="#e8f1ec"/>
+  <text x="30" y="48" font-family="Georgia, serif" font-size="28" font-weight="bold" fill="#0f3d30">Sample Clinic</text>
+  <text x="30" y="78" font-family="Arial, sans-serif" font-size="16" fill="#355">Dr. A. Example, MBBS, MD (Medicine)</text>
+  <text x="30" y="98" font-family="Arial, sans-serif" font-size="13" fill="#577">Made up for the Voice Health Card demo. Not a real prescription.</text>
+  <text x="400" y="150" font-family="Arial, sans-serif" font-size="16" fill="#333">Date: 28/11/2026</text>
+  <text x="30" y="150" font-family="Arial, sans-serif" font-size="16" fill="#333">Name: Sunita Sharma   58 / F</text>
+  <line x1="30" y1="170" x2="570" y2="170" stroke="#bbb"/>
+  <text x="30" y="215" font-family="Georgia, serif" font-size="22" fill="#333">C/o: High BP, Diabetes</text>
+  <text x="30" y="280" font-family="Georgia, serif" font-size="40" font-weight="bold" fill="#0f3d30">Rx</text>
+  <text x="70" y="345" font-family="'Comic Sans MS', 'Segoe Print', cursive" font-size="30" fill="#1b3a8a">Tab Amlodipine 5 mg</text>
+  <text x="110" y="385" font-family="'Comic Sans MS', 'Segoe Print', cursive" font-size="24" fill="#1b3a8a">0-0-1   x 30 days</text>
+  <!-- Second line deliberately illegible: an unclear name the app must flag. -->
+  <path d="M75 445 q12 -28 24 0 t24 0 q8 -20 18 -2 l10 -14 q14 22 28 -4 t30 6 q10 -18 22 0 t26 -6 q14 16 30 -2" fill="none" stroke="#1b3a8a" stroke-width="3.5" stroke-linecap="round"/>
+  <text x="300" y="455" font-family="'Comic Sans MS', 'Segoe Print', cursive" font-size="28" fill="#1b3a8a">500</text>
+  <text x="110" y="495" font-family="'Comic Sans MS', 'Segoe Print', cursive" font-size="24" fill="#1b3a8a">1-0-1  after food  x 30 days</text>
+  <ellipse cx="240" cy="452" rx="120" ry="34" fill="#c8a46a" opacity="0.25"/>
+  <text x="70" y="580" font-family="'Comic Sans MS', 'Segoe Print', cursive" font-size="24" fill="#1b3a8a">Review after 1 month with sugar test</text>
+  <text x="430" y="720" font-family="'Comic Sans MS', 'Segoe Print', cursive" font-size="26" fill="#1b3a8a">A. Example</text>
+  <text x="300" y="440" font-family="Arial, sans-serif" font-size="110" font-weight="bold" fill="#b26a00" opacity="0.08" text-anchor="middle" transform="rotate(-25 300 440)">SAMPLE</text>
+</svg>

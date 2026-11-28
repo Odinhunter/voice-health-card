@@ -4,7 +4,18 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { t, type StringKey } from "@/i18n";
 import { player } from "@/lib/audio/player";
 import { Recorder, recordingSupported, type RecordingResult } from "@/lib/audio/recorder";
-import { ApiError, extract, fetchLiveAvailable, revise, speech, transcribe } from "@/lib/client/api";
+import {
+  ApiError,
+  extract,
+  fetchLiveAvailable,
+  readPrescription,
+  revise,
+  speech,
+  transcribe,
+  type TranscribeResult,
+} from "@/lib/client/api";
+import { prepareImage } from "@/lib/client/image";
+import { mergePhoto, planFromPhoto } from "@/lib/prescription";
 import * as db from "@/lib/client/db";
 import { wordCount } from "@/lib/format";
 import { languageInfo, type LanguageCode } from "@/lib/languages";
@@ -12,6 +23,7 @@ import { readbackText, reminderText } from "@/lib/readback";
 import {
   SAMPLE_DOCTOR_AUDIO,
   SAMPLE_DOCTOR_TEXT,
+  SAMPLE_PRESCRIPTION_IMAGE,
   SAMPLE_REPLY_AUDIO,
   sampleEarlierVisit,
   samplePlan,
@@ -24,6 +36,7 @@ import styles from "./app.module.css";
 import { Icon } from "./ui";
 import { ConfirmView } from "./views/ConfirmView";
 import { FixView } from "./views/FixView";
+import { PhotoView } from "./views/PhotoView";
 import { HistoryView } from "./views/HistoryView";
 import { HomeView } from "./views/HomeView";
 import { LanguageView } from "./views/LanguageView";
@@ -43,6 +56,7 @@ type View =
   | { name: "problem"; message: StringKey; canRetry: boolean }
   | { name: "confirm"; draft: Draft }
   | { name: "fix"; draft: Draft }
+  | { name: "photo"; sample: boolean; photoOnly: boolean }
   | { name: "summary"; visitId: string; justSaved: boolean }
   | { name: "history" }
   | { name: "today" };
@@ -69,6 +83,8 @@ export default function VoiceApp() {
   const recorder = useRef<Recorder | null>(null);
   // What to do with the recording once it stops (consultation or answer).
   const onRecorded = useRef<((result: RecordingResult) => void) | null>(null);
+  // The consultation recording, transcribing in the background while the photo is taken.
+  const pending = useRef<{ heard: Promise<TranscribeResult>; wav: Blob } | null>(null);
   const attempts = useRef(0);
   const viewRef = useRef<View>(view);
   useEffect(() => {
@@ -131,6 +147,7 @@ export default function VoiceApp() {
   const goHome = useCallback(() => {
     recorder.current?.cancel();
     recorder.current = null;
+    pending.current = null;
     player.stop();
     setView({ name: "home" });
   }, []);
@@ -208,20 +225,78 @@ export default function VoiceApp() {
     [stopRecording],
   );
 
-  /** Turns a consultation recording into a plan to confirm. */
+  /**
+   * After speaking: start transcribing straight away, and ask for the
+   * prescription photo while that runs.
+   */
   const handleConsultation = useCallback(
-    async (result: RecordingResult) => {
+    (result: RecordingResult) => {
       if (!result.speechDetected || result.durationSec < 1) return couldNotHear();
+      const heard = transcribe(result.wav);
+      heard.catch(() => undefined); // handled when awaited
+      pending.current = { heard, wav: result.wav };
+      setView({ name: "photo", sample: false, photoOnly: false });
+    },
+    [couldNotHear],
+  );
+
+  /**
+   * Builds the plan from speech, the photo, or both. The photo's medicine names
+   * are matched against what was said (src/lib/prescription.ts).
+   */
+  const finishWithPhoto = useCallback(
+    async (file: File | null) => {
+      const spoken = pending.current;
+      pending.current = null;
       setView({ name: "processing" });
       try {
-        const heard = await transcribe(result.wav);
+        // Read the photo in parallel. If reading fails, carry on with speech alone.
+        const photoTask = file
+          ? prepareImage(file).then(async (jpeg) => ({ jpeg, reading: await readPrescription(jpeg) }))
+          : Promise.resolve(null);
+        const photo = spoken ? photoTask.catch(() => null) : photoTask;
+        const newId = () => crypto.randomUUID();
+
+        if (!spoken) {
+          const result = await photo;
+          if (currentView() !== "processing") return;
+          if (!result || result.reading.medicines.length === 0) {
+            setView({ name: "problem", message: "photoUnreadable", canRetry: false });
+            return;
+          }
+          attempts.current = 0;
+          showConfirm({
+            plan: planFromPhoto(result.reading.medicines, result.reading.diagnosis, newId),
+            transcript: "",
+            english: "",
+            audio: null,
+            photo: result.jpeg,
+            createdAt: Date.now(),
+            sample: false,
+          });
+          return;
+        }
+
+        const heard = await spoken.heard;
         if (currentView() !== "processing") return;
         if (wordCount(heard.transcript) < 3) return couldNotHear();
-        const { plan, isConsultation } = await extract({ transcript: heard.transcript, english: heard.english, language: lang });
+        const [extracted, result] = await Promise.all([
+          extract({ transcript: heard.transcript, english: heard.english, language: lang }),
+          photo,
+        ]);
         if (currentView() !== "processing") return;
+        const { plan, isConsultation } = extracted;
         if (!isConsultation || (plan.medicines.length === 0 && !plan.problem)) return couldNotHear();
         attempts.current = 0;
-        showConfirm({ plan, transcript: heard.transcript, english: heard.english, audio: result.wav, createdAt: Date.now(), sample: false });
+        showConfirm({
+          plan: result ? mergePhoto(plan, result.reading.medicines, newId) : plan,
+          transcript: heard.transcript,
+          english: heard.english,
+          audio: spoken.wav,
+          photo: result?.jpeg ?? null,
+          createdAt: Date.now(),
+          sample: false,
+        });
       } catch (err) {
         showProblem(err);
       }
@@ -230,7 +305,7 @@ export default function VoiceApp() {
   );
 
   const startConsultation = useCallback(
-    () => beginRecording(CONSULT, "listeningSteps", (r) => void handleConsultation(r)),
+    () => beginRecording(CONSULT, "listeningSteps", handleConsultation),
     [beginRecording, handleConsultation],
   );
 
@@ -300,10 +375,23 @@ export default function VoiceApp() {
     setView({ name: "sampleListening" });
     await player.play(SAMPLE_DOCTOR_AUDIO);
     if (currentView() !== "sampleListening") return;
+    setView({ name: "photo", sample: true, photoOnly: false });
+  }, []);
+
+  /** Sample mode: "read" the bundled sample prescription, then read back. */
+  const finishSample = useCallback(async () => {
     setView({ name: "processing" });
     await delay(1200);
     if (currentView() !== "processing") return;
-    showConfirm({ plan: samplePlan(lang), transcript: SAMPLE_DOCTOR_TEXT, english: "", audio: null, createdAt: Date.now(), sample: true });
+    showConfirm({
+      plan: samplePlan(lang),
+      transcript: SAMPLE_DOCTOR_TEXT,
+      english: "",
+      audio: null,
+      photo: null,
+      createdAt: Date.now(),
+      sample: true,
+    });
   }, [lang, showConfirm]);
 
   // ----- Taps -----
@@ -334,6 +422,9 @@ export default function VoiceApp() {
         audio: draft.audio ? await draft.audio.arrayBuffer() : null,
         audioType: draft.audio?.type ?? null,
         audioUrl: draft.sample ? SAMPLE_DOCTOR_AUDIO : undefined,
+        photo: draft.photo ? await draft.photo.arrayBuffer() : null,
+        photoType: draft.photo?.type ?? null,
+        photoUrl: draft.sample ? SAMPLE_PRESCRIPTION_IMAGE : undefined,
         sample: draft.sample,
       };
       await db.saveVisit(visit);
@@ -435,7 +526,22 @@ export default function VoiceApp() {
       content = <ProcessingView lang={lang} />;
       break;
     case "retry":
-      content = <RetryView lang={lang} attempts={view.attempts} onRetry={onMic} onHome={goHome} />;
+      content = (
+        <RetryView
+          lang={lang}
+          attempts={view.attempts}
+          onRetry={onMic}
+          onHome={goHome}
+          onPhotoOnly={
+            live
+              ? () => {
+                  pending.current = null;
+                  setView({ name: "photo", sample: false, photoOnly: true });
+                }
+              : null
+          }
+        />
+      );
       break;
     case "problem":
       content = <ProblemView lang={lang} message={view.message} canRetry={view.canRetry} onRetry={onMic} onHome={goHome} />;
@@ -455,6 +561,18 @@ export default function VoiceApp() {
       );
       break;
     }
+    case "photo":
+      content = (
+        <PhotoView
+          lang={lang}
+          sample={view.sample}
+          photoOnly={view.photoOnly}
+          onPhoto={(file) => void finishWithPhoto(file)}
+          onSkip={() => void finishWithPhoto(null)}
+          onUseSample={() => void finishSample()}
+        />
+      );
+      break;
     case "fix": {
       const draft = view.draft;
       content = (

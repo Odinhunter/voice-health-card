@@ -14,6 +14,8 @@ const UNIT_KEYS = {
   g: "say.unit.g",
   ml: "say.unit.ml",
   iu: "say.unit.iu",
+  tab: "say.unit.tab",
+  cap: "say.unit.cap",
 } as const;
 
 export function spokenStrength(strength: string, lang: LanguageCode): string {
@@ -29,6 +31,8 @@ export function medicineSentence(m: Medicine, lang: LanguageCode): string {
   const details: string[] = [];
 
   details.push(m.strength ? `${m.name} ${spokenStrength(m.strength, lang)}` : `${m.name}, ${s["say.strengthMissing"]}`);
+  // The amount per dose, when the prescription says it ("4 ml", "2 tab").
+  if (m.dose) details.push(spokenStrength(m.dose, lang));
 
   const timings = sortTimings(m.timing);
   details.push(

@@ -109,3 +109,21 @@ export async function revise(input: { plan: Plan; reply: string; replyEnglish: s
   if (!plan.success || !intents.includes(body.intent as Intent)) throw new ApiError("upstream_error");
   return { intent: body.intent as Intent, plan: plan.data as Plan };
 }
+
+export interface PrescriptionReading {
+  medicines: Array<{ name: string; strength: string | null; dose: string | null; frequency: string | null; duration: string | null }>;
+  diagnosis: string | null;
+}
+
+/** Reads the medicines written on a prescription photo (JPEG). */
+export async function readPrescription(jpeg: Blob): Promise<PrescriptionReading> {
+  const res = await request("/api/read-prescription", { method: "POST", headers: { "Content-Type": "image/jpeg" }, body: jpeg });
+  const body = (await res.json()) as Partial<PrescriptionReading>;
+  const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
+  return {
+    medicines: (Array.isArray(body.medicines) ? body.medicines : [])
+      .map((m) => ({ name: str(m?.name) ?? "", strength: str(m?.strength), dose: str(m?.dose), frequency: str(m?.frequency), duration: str(m?.duration) }))
+      .filter((m) => m.name),
+    diagnosis: str(body.diagnosis),
+  };
+}

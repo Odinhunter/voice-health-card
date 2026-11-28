@@ -20,11 +20,14 @@ export function RetryView({
   attempts,
   onRetry,
   onHome,
+  onPhotoOnly,
 }: {
   lang: LanguageCode;
   attempts: number;
   onRetry: () => void;
   onHome: () => void;
+  /** After two failed tries, offer to go on with the prescription photo alone. */
+  onPhotoOnly: (() => void) | null;
 }) {
   return (
     <div className={styles.body}>
@@ -37,8 +40,14 @@ export function RetryView({
         <button type="button" className={styles.primaryBtn} onClick={onRetry}>
           <L lang={lang} k="tryAgain" />
         </button>
+        {attempts >= 2 && onPhotoOnly && (
+          <button type="button" className={styles.secondaryBtn} onClick={onPhotoOnly}>
+            <Icon name="camera" />
+            <L lang={lang} k="usePhotoOnly" />
+          </button>
+        )}
         {attempts >= 2 && (
-          <button type="button" className={styles.secondaryBtn} onClick={onHome}>
+          <button type="button" className={styles.ghostBtn} onClick={onHome}>
             <L lang={lang} k="home" />
           </button>
         )}

@@ -16,6 +16,7 @@ export {
   SAMPLE_DOCTOR_TEXT,
   SAMPLE_NEXT_STEP,
   SAMPLE_PATIENT,
+  SAMPLE_PRESCRIPTION_IMAGE,
   SAMPLE_PROBLEM,
   SAMPLE_REPLY_AUDIO,
   SAMPLE_REPLY_ENGLISH,
@@ -34,7 +35,7 @@ export function samplePlan(language: LanguageCode): Plan {
     problemLocal: language === "en-IN" ? null : (local?.problem ?? null),
     medicines: [
       { id: "sample-amlodipine", name: "Amlodipine", strength: "5 mg", timing: ["night"], food: null, days: 30, nameStatus: "verified" },
-      // The sample shows what happens when a name was not clear in the recording.
+      // On the sample photo this line is illegible, so the name cannot be checked.
       { id: "sample-metformin", name: "Metformin", strength: "500 mg", timing: ["morning", "night"], food: "after_food", days: 30, nameStatus: "unclear" },
     ],
     nextStep: SAMPLE_NEXT_STEP,

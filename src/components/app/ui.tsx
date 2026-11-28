@@ -81,6 +81,12 @@ const PATHS: Record<string, ReactNode> = {
     </>
   ),
   play: <path d="M8 5v14l11-7z" />,
+  camera: (
+    <>
+      <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+      <circle cx="12" cy="13" r="3.5" />
+    </>
+  ),
   globe: (
     <>
       <circle cx="12" cy="12" r="9" />
