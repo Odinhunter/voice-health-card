@@ -1,0 +1,81 @@
+import { t, type StringKey } from "@/i18n";
+import type { LanguageCode } from "@/lib/languages";
+import styles from "../app.module.css";
+import { Icon, L } from "../ui";
+
+export function ProcessingView({ lang }: { lang: LanguageCode }) {
+  return (
+    <div className={styles.body}>
+      <div className={styles.center} role="status" aria-live="polite">
+        <div className={styles.spinner} aria-hidden="true" />
+        <L lang={lang} k="understanding" big />
+      </div>
+    </div>
+  );
+}
+
+/** "I couldn't hear that clearly": never guess, ask again. */
+export function RetryView({
+  lang,
+  attempts,
+  onRetry,
+  onHome,
+}: {
+  lang: LanguageCode;
+  attempts: number;
+  onRetry: () => void;
+  onHome: () => void;
+}) {
+  return (
+    <div className={styles.body}>
+      <div className={styles.center} role="alert">
+        <Icon name="mic" size={48} />
+        <L lang={lang} k="couldNotHear" big />
+        <p className={styles.rowText}>{t(lang, "holdCloser")}</p>
+      </div>
+      <div className={styles.footer}>
+        <button type="button" className={styles.primaryBtn} onClick={onRetry}>
+          <L lang={lang} k="tryAgain" />
+        </button>
+        {attempts >= 2 && (
+          <button type="button" className={styles.secondaryBtn} onClick={onHome}>
+            <L lang={lang} k="home" />
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Any other problem: blocked microphone, no key, limits reached, network. */
+export function ProblemView({
+  lang,
+  message,
+  canRetry,
+  onRetry,
+  onHome,
+}: {
+  lang: LanguageCode;
+  message: StringKey;
+  canRetry: boolean;
+  onRetry: () => void;
+  onHome: () => void;
+}) {
+  return (
+    <div className={styles.body}>
+      <div className={styles.center} role="alert">
+        <p className={styles.gist}>{t(lang, message)}</p>
+      </div>
+      <div className={styles.footer}>
+        {canRetry && (
+          <button type="button" className={styles.primaryBtn} onClick={onRetry}>
+            <L lang={lang} k="tryAgain" />
+          </button>
+        )}
+        <button type="button" className={styles.secondaryBtn} onClick={onHome}>
+          <L lang={lang} k="home" />
+        </button>
+      </div>
+    </div>
+  );
+}

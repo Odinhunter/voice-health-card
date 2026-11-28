@@ -9,7 +9,7 @@
   --white: #ffffff;
   --radius: 16px;
   --touch: 48px;
-  --font: var(--font-latin), var(--font-devanagari), system-ui, sans-serif;
+  --font: var(--font-latin), var(--font-devanagari), var(--font-bengali), var(--font-tamil), var(--font-telugu), var(--font-oriya), system-ui, sans-serif;
 }
 
 *,
@@ -40,4 +40,11 @@ button {
 :focus-visible {
   outline: 3px solid var(--amber);
   outline-offset: 2px;
+}
+
+.app-loading {
+  margin: 0;
+  padding: 48px 16px;
+  text-align: center;
+  color: var(--ink-soft);
 }

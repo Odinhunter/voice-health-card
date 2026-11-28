@@ -1,0 +1,94 @@
+/* Phone: the app fills the screen, the guide is hidden. */
+.stage {
+  min-height: 100dvh;
+}
+
+.about {
+  display: none;
+}
+
+.device {
+  height: 100dvh;
+}
+
+.screen {
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Laptop and wider: guide on the left, the app in a phone frame on the right. */
+@media (min-width: 900px) {
+  .stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 64px;
+    padding: 32px;
+    background: radial-gradient(circle at 20% 20%, #e3efe9, var(--bg) 60%);
+  }
+
+  .about {
+    display: block;
+    max-width: 420px;
+  }
+
+  .device {
+    flex: 0 0 auto;
+    width: 402px;
+    height: min(860px, calc(100dvh - 64px));
+    padding: 12px;
+    border-radius: 52px;
+    background: #10231c;
+    box-shadow: 0 30px 60px rgba(15, 61, 48, 0.25), inset 0 0 0 2px #2c4a3f;
+  }
+
+  .screen {
+    border-radius: 40px;
+    background: var(--bg);
+  }
+}
+
+.kicker {
+  margin: 0 0 8px;
+  color: var(--green);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0 0 16px;
+  font-size: 2.4rem;
+  line-height: 1.1;
+  color: var(--green-dark);
+}
+
+.lead {
+  margin: 0 0 24px;
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+
+.subhead {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  color: var(--green-dark);
+}
+
+.steps {
+  margin: 0 0 24px;
+  padding-left: 20px;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.steps li {
+  margin-bottom: 6px;
+}
+
+.note {
+  margin: 16px 0 0;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}

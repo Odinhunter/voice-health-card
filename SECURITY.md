@@ -12,6 +12,16 @@ rather than opening a public issue.
   environment when a request arrives. It is never sent to the browser, never
   written into the build, and never logged. The browser only ever talks to
   this app's own server.
+- **Credits are protected.** Live API routes accept only same-origin browser
+  requests, check the size and format of every upload (audio must be the exact
+  16 kHz mono WAV the app records, at most 31 seconds), are rate limited per
+  minute, and stop after a daily number of Sarvam calls
+  (`DAILY_SARVAM_CALL_LIMIT`, default 300).
+- **The AI cannot invent a dose.** Every value the AI extracts must come with
+  the exact words from the transcript that support it; code checks those words
+  and drops anything unsupported (`src/lib/evidence.ts`).
+- **Errors say little.** API errors are short codes. Sarvam's error bodies,
+  which can echo patient speech, are never logged or returned.
 - **Health data stays on the phone.** Patient records, audio and photos are
   stored in the browser on the patient's device. The server keeps nothing.
 - **Strict browser policy.** Every page sends a Content-Security-Policy with a

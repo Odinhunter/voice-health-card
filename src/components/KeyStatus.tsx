@@ -7,8 +7,8 @@ type Status = "checking" | "live" | "sample" | "offline";
 
 const MESSAGES: Record<Status, string> = {
   checking: "Checking setup…",
-  live: "Live mode: Sarvam API key found.",
-  sample: "Sample mode: no API key set. The app will run a sample consultation.",
+  live: "Live mode: a Sarvam API key is set, so the microphone uses real speech recognition.",
+  sample: "Sample mode: no API key is set. Press the big button to play a recorded sample consultation. Add a key in .env to speak live.",
   offline: "Can't reach the app server.",
 };
 

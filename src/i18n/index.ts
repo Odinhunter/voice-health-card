@@ -1,0 +1,82 @@
+import type { LanguageCode } from "@/lib/languages";
+import { en, type StringKey, type Strings } from "./en";
+import hi from "./locales/hi-IN.json";
+import bn from "./locales/bn-IN.json";
+import mr from "./locales/mr-IN.json";
+import ta from "./locales/ta-IN.json";
+import te from "./locales/te-IN.json";
+import od from "./locales/od-IN.json";
+
+/**
+ * Hand corrections applied on top of the machine translation where it was
+ * plainly wrong or used a gendered "I" that clashes with the app's voice.
+ * Written by a non-native speaker: these still need native review too.
+ */
+const corrections: Partial<Record<LanguageCode, Partial<Strings>>> = {
+  "hi-IN": {
+    whoIsItFor: "बताइए कि कौन बोल रहा है, और यह किसके लिए है: \"मैं डॉक्टर हूँ, यह इनकी माँ के लिए है\"",
+    showDoctor: "डॉक्टर को दिखाएं",
+    listening: "सुन रहे हैं…",
+    understanding: "समझ रहे हैं…",
+    couldNotHear: "आवाज़ साफ़ सुनाई नहीं दी",
+    notSaid: "नहीं बताया गया",
+    namesNotChecked: "दवाइयों के नाम प्रिस्क्रिप्शन की फोटो से नहीं मिलाए गए",
+    taken: "ले ली",
+    "say.days": "{n} दिन तक",
+    "say.dayOne": "1 दिन",
+    "say.couldNotHear": "आवाज़ साफ़ सुनाई नहीं दी। कृपया फोन थोड़ा पास रखकर फिर से बोलिए।",
+    whatToChange: "क्या बदलना है? अभी बोलिए।",
+    "say.whatToChange": "क्या बदलना है? बताइए।",
+  },
+};
+
+type LocaleFile = { strings: Partial<Record<string, string>> };
+
+const generated: Record<Exclude<LanguageCode, "en-IN">, LocaleFile> = {
+  "hi-IN": hi,
+  "bn-IN": bn,
+  "mr-IN": mr,
+  "ta-IN": ta,
+  "te-IN": te,
+  "od-IN": od,
+};
+
+function build(code: LanguageCode): Strings {
+  if (code === "en-IN") return { ...en };
+  const out: Strings = { ...en };
+  const file = generated[code].strings;
+  for (const key of Object.keys(en) as StringKey[]) {
+    const value = corrections[code]?.[key] ?? file[key];
+    if (typeof value === "string" && value.trim()) out[key] = value;
+  }
+  return out;
+}
+
+const cache = new Map<LanguageCode, Strings>();
+
+export function strings(code: LanguageCode): Strings {
+  let s = cache.get(code);
+  if (!s) {
+    s = build(code);
+    cache.set(code, s);
+  }
+  return s;
+}
+
+/** Fills {placeholders}. Values are plain text; React escapes them when rendered. */
+export function fill(template: string, vars: Record<string, string | number> = {}): string {
+  return template.replace(/\{([a-z]+)\}/g, (whole, name: string) =>
+    name in vars ? String(vars[name]) : whole,
+  );
+}
+
+export function t(code: LanguageCode, key: StringKey, vars?: Record<string, string | number>): string {
+  return fill(strings(code)[key], vars);
+}
+
+/** English text for the small caption under each label. */
+export function caption(key: StringKey, vars?: Record<string, string | number>): string {
+  return fill(en[key], vars);
+}
+
+export type { StringKey };

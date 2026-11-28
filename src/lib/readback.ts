@@ -1,0 +1,94 @@
+import { fill, strings } from "@/i18n";
+import type { LanguageCode } from "./languages";
+import { parseStrength, sortTimings, type Medicine, type Plan } from "./plan";
+
+/**
+ * Builds the spoken read-back from the structured plan using fixed phrases per
+ * language. No AI writes this text, so it cannot drop a medicine, change a dose
+ * or translate a medicine name. Names are always spoken as written.
+ */
+
+const UNIT_KEYS = {
+  mg: "say.unit.mg",
+  mcg: "say.unit.mcg",
+  g: "say.unit.g",
+  ml: "say.unit.ml",
+  iu: "say.unit.iu",
+} as const;
+
+export function spokenStrength(strength: string, lang: LanguageCode): string {
+  const parsed = parseStrength(strength);
+  if (!parsed) return strength;
+  if (!parsed.unit) return parsed.amount;
+  const key = UNIT_KEYS[parsed.unit as keyof typeof UNIT_KEYS];
+  return key ? `${parsed.amount} ${strings(lang)[key]}` : `${parsed.amount} ${parsed.unit}`;
+}
+
+export function medicineSentence(m: Medicine, lang: LanguageCode): string {
+  const s = strings(lang);
+  const details: string[] = [];
+
+  details.push(m.strength ? `${m.name} ${spokenStrength(m.strength, lang)}` : `${m.name}, ${s["say.strengthMissing"]}`);
+
+  const timings = sortTimings(m.timing);
+  details.push(
+    timings.length > 0
+      ? timings.map((t) => s[`say.when.${t}`]).join(` ${s["say.and"]} `)
+      : s["say.timingMissing"],
+  );
+
+  if (m.food) details.push(s[`say.food.${m.food}`]);
+
+  if (m.days === 1) details.push(s["say.dayOne"]);
+  else if (m.days !== null) details.push(fill(s["say.days"], { n: m.days }));
+  else details.push(s["say.daysMissing"]);
+
+  return fill(s["say.medicine"], { details: details.join(", ") });
+}
+
+function lowerFirst(text: string): string {
+  // Keep acronyms like "BP" or "TB" as they are.
+  if (text.length > 1 && text[1] === text[1].toUpperCase() && /[A-Z]/.test(text[1])) return text;
+  return text.charAt(0).toLowerCase() + text.slice(1);
+}
+
+/** Drops trailing full stops (., ।, ॥) so a template's own punctuation is not doubled. */
+function trimEnd(text: string): string {
+  return text.replace(/[\s.।॥!]+$/u, "");
+}
+
+/** The local-language wording if we have it, otherwise the English wording. */
+function localOr(local: string | null, english: string | null, lang: LanguageCode): string | null {
+  if (lang === "en-IN") return english ? trimEnd(lowerFirst(english)) : null;
+  const text = local ?? english;
+  return text ? trimEnd(text) : null;
+}
+
+export function readbackText(plan: Plan, lang: LanguageCode): string {
+  const s = strings(lang);
+  const parts: string[] = [];
+
+  const problem = localOr(plan.problemLocal, plan.problem, lang);
+  if (problem) parts.push(fill(s["say.problem"], { problem }));
+
+  if (plan.medicines.length === 0) parts.push(s["say.noMedicines"]);
+  for (const m of plan.medicines) parts.push(medicineSentence(m, lang));
+
+  for (const m of plan.medicines.filter((x) => x.nameStatus === "unclear")) {
+    parts.push(fill(s["say.nameUnclear"], { name: m.name }));
+  }
+  if (plan.medicines.some((m) => m.nameStatus === "unverified")) {
+    parts.push(s["say.namesUnchecked"]);
+  }
+
+  const step = localOr(plan.nextStepLocal, plan.nextStep, lang);
+  if (step) parts.push(fill(s["say.nextStep"], { step }));
+
+  parts.push(s["say.isThisRight"]);
+  return parts.join(" ");
+}
+
+export function reminderText(m: Medicine, lang: LanguageCode): string {
+  const strength = m.strength ? spokenStrength(m.strength, lang) : "";
+  return fill(strings(lang)["say.reminder"], { name: m.name, strength }).replace(/\s+/g, " ").trim();
+}

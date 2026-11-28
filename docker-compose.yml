@@ -14,6 +14,9 @@ services:
       # Docker Compose reads .env next to this file if it exists. If it does
       # not, the value is empty and the app runs in sample mode.
       SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      DAILY_SARVAM_CALL_LIMIT: ${DAILY_SARVAM_CALL_LIMIT:-300}
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-20}
+      GLOBAL_RATE_LIMIT_PER_MINUTE: ${GLOBAL_RATE_LIMIT_PER_MINUTE:-60}
     restart: unless-stopped
     read_only: true
     tmpfs:
