@@ -4,7 +4,10 @@
     "generatedBy": "Sarvam sarvam-105b via scripts/translate-strings.ts",
     "generatedOn": "2026-11-28",
     "reviewedByNativeSpeaker": false,
-    "leftInEnglish": []
+    "leftInEnglish": [
+      "notConsultationHint",
+      "say.notConsultation"
+    ]
   },
   "strings": {
     "chooseLanguage": "உங்கள் மொழியைத் தேர்ந்தெடுக்கவும்",
@@ -32,6 +35,8 @@
     "understanding": "புரிந்துகொள்கிறது…",
     "couldNotHear": "எனக்கு அது தெளிவாக கேட்கவில்லை",
     "holdCloser": "போனை அருகில் வைத்து மீண்டும் சொல்லுங்கள்",
+    "notConsultation": "அது டாக்டரோட பிளான் மாதிரி இல்ல",
+    "notConsultationHint": "Please say what is wrong, which medicines to take, and what to do next.",
     "tryAgain": "மீண்டும் முயற்சிக்கவும்",
     "somethingWrong": "ஏதோ தவறு நடந்துவிட்டது. தயவுசெய்து மீண்டும் முயற்சிக்கவும்.",
     "photoTitle": "மருந்து சீட்டின் போட்டோ எடுங்க",
@@ -123,6 +128,7 @@
     "say.reminder": "{name} {strength} எடுத்துக்கொள்ள வேண்டிய நேரம் வந்துவிட்டது.",
     "say.saved": "எல்லாம் முடிஞ்சது. ஒவ்வொரு மாத்திரையும் போட வேண்டிய நேரம் வரும்போது உங்களுக்கு ஞாபகப்படுத்தப்படும்.",
     "say.whatToChange": "நான் எதை மாற்ற வேண்டும்?",
+    "say.notConsultation": "That didn't sound like a doctor's plan. Please say what is wrong, which medicines to take, and what to do next.",
     "say.couldNotHear": "எனக்கு அது தெளிவாக கேட்கவில்லை. தயவுசெய்து போனை அருகில் வைத்து மீண்டும் சொல்லுங்கள்."
   }
 }

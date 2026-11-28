@@ -14,16 +14,21 @@ export function ProcessingView({ lang }: { lang: LanguageCode }) {
   );
 }
 
-/** "I couldn't hear that clearly": never guess, ask again. */
+/**
+ * Ask again, never guess. Two cases: we could not hear it (quiet, noisy,
+ * nothing came through), or we heard it but it was not a doctor's plan.
+ */
 export function RetryView({
   lang,
   attempts,
+  reason,
   onRetry,
   onHome,
   onPhotoOnly,
 }: {
   lang: LanguageCode;
   attempts: number;
+  reason: "unheard" | "notConsultation";
   onRetry: () => void;
   onHome: () => void;
   /** After two failed tries, offer to go on with the prescription photo alone. */
@@ -32,9 +37,9 @@ export function RetryView({
   return (
     <div className={styles.body}>
       <div className={styles.center} role="alert">
-        <Icon name="mic" size={48} />
-        <L lang={lang} k="couldNotHear" big />
-        <p className={styles.rowText}>{t(lang, "holdCloser")}</p>
+        <Icon name={reason === "unheard" ? "mic" : "doctor"} size={48} />
+        <L lang={lang} k={reason === "unheard" ? "couldNotHear" : "notConsultation"} big />
+        <p className={styles.rowText}>{t(lang, reason === "unheard" ? "holdCloser" : "notConsultationHint")}</p>
       </div>
       <div className={styles.footer}>
         <button type="button" className={styles.primaryBtn} onClick={onRetry}>

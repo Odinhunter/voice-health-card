@@ -41,6 +41,8 @@ export const en = {
   // Trouble hearing
   couldNotHear: "I couldn't hear that clearly",
   holdCloser: "Hold the phone closer and say it again",
+  notConsultation: "That didn't sound like a doctor's plan",
+  notConsultationHint: "Please say what is wrong, which medicines to take, and what to do next.",
   tryAgain: "Try again",
   somethingWrong: "Something went wrong. Please try again.",
 
@@ -148,6 +150,7 @@ export const en = {
   "say.reminder": "Time to take {name} {strength}.",
   "say.saved": "All done. You will be reminded when each medicine is due.",
   "say.whatToChange": "What should I change?",
+  "say.notConsultation": "That didn't sound like a doctor's plan. Please say what is wrong, which medicines to take, and what to do next.",
   "say.couldNotHear": "I couldn't hear that clearly. Please hold the phone closer and say it again.",
 } as const;
 

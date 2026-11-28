@@ -27,6 +27,8 @@ const corrections: Partial<Record<LanguageCode, Partial<Strings>>> = {
     "say.couldNotHear": "आवाज़ साफ़ सुनाई नहीं दी। कृपया फोन थोड़ा पास रखकर फिर से बोलिए।",
     // Avoids the English word "सेव", which the voice pronounced badly.
     "say.saved": "ठीक है, यह जानकारी रख ली गई है। हर दवा के समय पर आपको याद दिलाया जाएगा।",
+    notConsultation: "यह डॉक्टर की सलाह जैसा नहीं लगा",
+    "say.notConsultation": "यह डॉक्टर की सलाह जैसा नहीं लगा। कृपया बताइए क्या परेशानी है, कौन सी दवाइयाँ लेनी हैं, और आगे क्या करना है।",
     whatToChange: "क्या बदलना है? अभी बोलिए।",
     "say.whatToChange": "क्या बदलना है? बताइए।",
   },

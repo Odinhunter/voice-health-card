@@ -45,6 +45,9 @@ import { ProblemView, ProcessingView, RetryView } from "./views/StatusViews";
 import { SummaryView } from "./views/SummaryView";
 import { TodayView } from "./views/TodayView";
 
+/** Why we ask again: we could not hear it, or we heard it but it was not a doctor's plan. */
+type RetryReason = "unheard" | "notConsultation";
+
 type View =
   | { name: "loading" }
   | { name: "language" }
@@ -52,7 +55,7 @@ type View =
   | { name: "listening"; maxSec: number; instruction: StringKey }
   | { name: "sampleListening" }
   | { name: "processing" }
-  | { name: "retry"; attempts: number }
+  | { name: "retry"; attempts: number; reason: RetryReason }
   | { name: "problem"; message: StringKey; canRetry: boolean }
   | { name: "confirm"; draft: Draft }
   | { name: "fix"; draft: Draft }
@@ -168,11 +171,15 @@ export default function VoiceApp() {
     [lang],
   );
 
-  const couldNotHear = useCallback(() => {
-    attempts.current += 1;
-    setView({ name: "retry", attempts: attempts.current });
-    void say(t(lang, "say.couldNotHear"));
-  }, [lang, say]);
+  const askAgain = useCallback(
+    (reason: RetryReason) => {
+      attempts.current += 1;
+      setView({ name: "retry", attempts: attempts.current, reason });
+      void say(t(lang, reason === "unheard" ? "say.couldNotHear" : "say.notConsultation"));
+    },
+    [lang, say],
+  );
+  const couldNotHear = useCallback(() => askAgain("unheard"), [askAgain]);
 
   const showConfirm = useCallback(
     (draft: Draft) => {
@@ -286,7 +293,7 @@ export default function VoiceApp() {
         ]);
         if (currentView() !== "processing") return;
         const { plan, isConsultation } = extracted;
-        if (!isConsultation || (plan.medicines.length === 0 && !plan.problem)) return couldNotHear();
+        if (!isConsultation || (plan.medicines.length === 0 && !plan.problem)) return askAgain("notConsultation");
         attempts.current = 0;
         showConfirm({
           plan: result ? mergePhoto(plan, result.reading.medicines, newId) : plan,
@@ -301,7 +308,7 @@ export default function VoiceApp() {
         showProblem(err);
       }
     },
-    [couldNotHear, lang, showConfirm, showProblem],
+    [askAgain, couldNotHear, lang, showConfirm, showProblem],
   );
 
   const startConsultation = useCallback(
@@ -530,6 +537,7 @@ export default function VoiceApp() {
         <RetryView
           lang={lang}
           attempts={view.attempts}
+          reason={view.reason}
           onRetry={onMic}
           onHome={goHome}
           onPhotoOnly={
