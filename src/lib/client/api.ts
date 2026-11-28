@@ -93,3 +93,19 @@ export async function speech(text: string, language: LanguageCode): Promise<Blob
   void cacheSpeech(key, blob);
   return blob;
 }
+
+export type Intent = "confirm" | "change" | "reject" | "unclear";
+
+/** Interprets the patient's spoken answer to "Is this right?". */
+export async function revise(input: { plan: Plan; reply: string; replyEnglish: string; language: LanguageCode }) {
+  const res = await request("/api/revise", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  const body = (await res.json()) as { intent?: unknown; plan?: unknown };
+  const plan = PlanSchema.safeParse(body.plan);
+  const intents: Intent[] = ["confirm", "change", "reject", "unclear"];
+  if (!plan.success || !intents.includes(body.intent as Intent)) throw new ApiError("upstream_error");
+  return { intent: body.intent as Intent, plan: plan.data as Plan };
+}

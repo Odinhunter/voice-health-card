@@ -60,6 +60,8 @@ export const en = {
 
   // Fixing by voice
   whatToChange: "What should I change? Say it now.",
+  sayYesOrNo: "Say yes, or say what to change",
+  speakNow: "Tap and speak",
   fixNeedsKey: "Fixing by voice needs an API key. This sample uses a recorded reply.",
   simulatedReply: "Simulated reply",
 

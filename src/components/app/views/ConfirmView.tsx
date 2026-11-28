@@ -14,6 +14,7 @@ export function ConfirmView({
   onHearAgain,
   onYes,
   onNo,
+  onVoiceAnswer,
 }: {
   lang: LanguageCode;
   draft: Draft;
@@ -21,6 +22,8 @@ export function ConfirmView({
   onHearAgain: () => void;
   onYes: () => void;
   onNo: () => void;
+  /** Present in live mode: record a spoken yes, no or correction. */
+  onVoiceAnswer: (() => void) | null;
 }) {
   const unchecked = draft.plan.medicines.some((m) => m.nameStatus === "unverified");
   const doctor = isDoctorSaid(draft.plan.speaker);
@@ -53,7 +56,13 @@ export function ConfirmView({
           <Icon name="check" size={28} />
           <L lang={lang} k="yesCorrect" big />
         </button>
-        <button type="button" className={styles.secondaryBtn} onClick={onNo}>
+        {onVoiceAnswer && (
+          <button type="button" className={styles.secondaryBtn} onClick={onVoiceAnswer}>
+            <Icon name="mic" />
+            <L lang={lang} k="sayYesOrNo" />
+          </button>
+        )}
+        <button type="button" className={onVoiceAnswer ? styles.ghostBtn : styles.secondaryBtn} onClick={onNo}>
           <L lang={lang} k="noFix" />
         </button>
         <p className={styles.smallNote}>{t(lang, "nothingSaved")}</p>

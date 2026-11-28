@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { t } from "@/i18n";
+import type { StringKey } from "@/i18n";
 import { formatClock } from "@/lib/format";
 import type { LanguageCode } from "@/lib/languages";
 import styles from "../app.module.css";
@@ -37,12 +38,14 @@ export function ListeningView({
   level,
   elapsed,
   maxSec,
+  instruction,
   onDone,
 }: {
   lang: LanguageCode;
   level: number;
   elapsed: number;
   maxSec: number;
+  instruction: StringKey;
   onDone: () => void;
 }) {
   return (
@@ -52,7 +55,7 @@ export function ListeningView({
         <Bars level={level} />
         <div className={styles.timer}>{formatClock(elapsed)}</div>
         <progress className={styles.progress} max={maxSec} value={Math.min(elapsed, maxSec)} />
-        <p className={styles.instruction}>{t(lang, "listeningSteps")}</p>
+        <p className={styles.instruction}>{t(lang, instruction)}</p>
         <button type="button" className={styles.doneBtn} onClick={onDone}>
           <L lang={lang} k="done" big />
         </button>

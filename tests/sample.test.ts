@@ -5,7 +5,7 @@ import { t } from "@/i18n";
 import { LANGUAGE_CODES } from "@/lib/languages";
 import { PlanSchema } from "@/lib/plan";
 import { readbackText, reminderText } from "@/lib/readback";
-import { SAMPLE_DOCTOR_TEXT, sampleEarlierVisit, samplePlan } from "@/lib/sample";
+import { SAMPLE_DOCTOR_TEXT, SAMPLE_REPLY_TEXT, sampleEarlierVisit, samplePlan, samplePlanCorrected } from "@/lib/sample";
 import manifest from "@/lib/sample-audio.json";
 
 const files = (manifest as { files: Record<string, string> }).files;
@@ -19,9 +19,10 @@ describe("sample consultation", () => {
   it("has recorded audio for exactly the sentences the app will say", () => {
     // If this fails, wording changed: run `npx tsx scripts/generate-sample.ts`.
     expect(files[`doctor|${SAMPLE_DOCTOR_TEXT}`]).toBe("/sample/doctor.mp3");
+    expect(files[`reply|${SAMPLE_REPLY_TEXT}`]).toBe("/sample/reply.mp3");
     for (const code of LANGUAGE_CODES) {
       const plan = samplePlan(code);
-      const lines = [readbackText(plan, code), t(code, "say.saved"), t(code, "say.couldNotHear"), t(code, "say.whatToChange")];
+      const lines = [readbackText(plan, code), readbackText(samplePlanCorrected(code), code), t(code, "say.saved"), t(code, "say.couldNotHear"), t(code, "say.whatToChange")];
       for (const m of plan.medicines) lines.push(reminderText(m, code));
       for (const line of lines) expect(files[`${code}|${line}`], `${code}: ${line}`).toBeTruthy();
     }

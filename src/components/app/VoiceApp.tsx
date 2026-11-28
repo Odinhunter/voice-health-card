@@ -3,19 +3,27 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { t, type StringKey } from "@/i18n";
 import { player } from "@/lib/audio/player";
-import { Recorder, recordingSupported } from "@/lib/audio/recorder";
-import { ApiError, extract, fetchLiveAvailable, speech, transcribe } from "@/lib/client/api";
+import { Recorder, recordingSupported, type RecordingResult } from "@/lib/audio/recorder";
+import { ApiError, extract, fetchLiveAvailable, revise, speech, transcribe } from "@/lib/client/api";
 import * as db from "@/lib/client/db";
 import { wordCount } from "@/lib/format";
 import { languageInfo, type LanguageCode } from "@/lib/languages";
 import { readbackText, reminderText } from "@/lib/readback";
-import { SAMPLE_DOCTOR_AUDIO, SAMPLE_DOCTOR_TEXT, sampleEarlierVisit, samplePlan } from "@/lib/sample";
+import {
+  SAMPLE_DOCTOR_AUDIO,
+  SAMPLE_DOCTOR_TEXT,
+  SAMPLE_REPLY_AUDIO,
+  sampleEarlierVisit,
+  samplePlan,
+  samplePlanCorrected,
+} from "@/lib/sample";
 import sampleAudio from "@/lib/sample-audio.json";
 import type { Dose } from "@/lib/schedule";
 import { DEFAULT_SETTINGS, type DoseTaken, type Draft, type Settings, type Visit } from "@/lib/types";
 import styles from "./app.module.css";
 import { Icon } from "./ui";
 import { ConfirmView } from "./views/ConfirmView";
+import { FixView } from "./views/FixView";
 import { HistoryView } from "./views/HistoryView";
 import { HomeView } from "./views/HomeView";
 import { LanguageView } from "./views/LanguageView";
@@ -28,18 +36,21 @@ type View =
   | { name: "loading" }
   | { name: "language" }
   | { name: "home" }
-  | { name: "listening" }
+  | { name: "listening"; maxSec: number; instruction: StringKey }
   | { name: "sampleListening" }
   | { name: "processing" }
   | { name: "retry"; attempts: number }
   | { name: "problem"; message: StringKey; canRetry: boolean }
   | { name: "confirm"; draft: Draft }
+  | { name: "fix"; draft: Draft }
   | { name: "summary"; visitId: string; justSaved: boolean }
   | { name: "history" }
   | { name: "today" };
 
-const MAX_SEC = 30;
-const SILENCE_SEC = 5;
+// The consultation: up to 30 s, stops after 5 s of silence.
+const CONSULT = { maxSec: 30, silenceSec: 5 };
+// A spoken answer to "Is this right?": shorter.
+const ANSWER = { maxSec: 15, silenceSec: 3 };
 const sampleFiles = (sampleAudio as { files: Record<string, string> }).files;
 const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -56,6 +67,8 @@ export default function VoiceApp() {
   const [now, setNow] = useState(() => Date.now());
 
   const recorder = useRef<Recorder | null>(null);
+  // What to do with the recording once it stops (consultation or answer).
+  const onRecorded = useRef<((result: RecordingResult) => void) | null>(null);
   const attempts = useRef(0);
   const viewRef = useRef<View>(view);
   useEffect(() => {
@@ -152,56 +165,133 @@ export default function VoiceApp() {
     [lang, say],
   );
 
-  // ----- Live recording -----
+  // ----- Recording -----
 
-  const finishRecording = useCallback(async () => {
+  const stopRecording = useCallback(async () => {
     const rec = recorder.current;
     if (!rec) return;
     recorder.current = null;
     const result = await rec.stop();
-    if (!result.speechDetected || result.durationSec < 1) return couldNotHear();
+    const handle = onRecorded.current;
+    onRecorded.current = null;
+    handle?.(result);
+  }, []);
 
-    setView({ name: "processing" });
-    try {
-      const heard = await transcribe(result.wav);
-      if (currentView() !== "processing") return;
-      if (wordCount(heard.transcript) < 3) return couldNotHear();
-      const { plan, isConsultation } = await extract({ transcript: heard.transcript, english: heard.english, language: lang });
-      if (currentView() !== "processing") return;
-      if (!isConsultation || (plan.medicines.length === 0 && !plan.problem)) return couldNotHear();
-      attempts.current = 0;
-      showConfirm({ plan, transcript: heard.transcript, english: heard.english, audio: result.wav, createdAt: Date.now(), sample: false });
-    } catch (err) {
-      showProblem(err);
-    }
-  }, [couldNotHear, lang, showConfirm, showProblem]);
+  const beginRecording = useCallback(
+    async (limits: { maxSec: number; silenceSec: number }, instruction: StringKey, handle: (r: RecordingResult) => void) => {
+      if (!recordingSupported()) {
+        setView({ name: "problem", message: "noMicSupport", canRetry: false });
+        return;
+      }
+      player.stop(); // never record while the app is speaking
+      const rec = new Recorder();
+      recorder.current = rec;
+      onRecorded.current = handle;
+      setLevel(0);
+      setElapsed(0);
+      setView({ name: "listening", maxSec: limits.maxSec, instruction });
+      try {
+        await rec.start({
+          ...limits,
+          onLevel: (l, e) => {
+            setLevel(l);
+            setElapsed(e);
+          },
+          onAutoStop: () => void stopRecording(),
+        });
+      } catch {
+        recorder.current = null;
+        onRecorded.current = null;
+        setView({ name: "problem", message: "micBlocked", canRetry: true });
+      }
+    },
+    [stopRecording],
+  );
 
-  const startRecording = useCallback(async () => {
-    if (!recordingSupported()) {
-      setView({ name: "problem", message: "noMicSupport", canRetry: false });
-      return;
-    }
-    player.stop();
-    const rec = new Recorder();
-    recorder.current = rec;
-    setLevel(0);
-    setElapsed(0);
-    setView({ name: "listening" });
-    try {
-      await rec.start({
-        maxSec: MAX_SEC,
-        silenceSec: SILENCE_SEC,
-        onLevel: (l, e) => {
-          setLevel(l);
-          setElapsed(e);
-        },
-        onAutoStop: () => void finishRecording(),
-      });
-    } catch {
-      recorder.current = null;
-      setView({ name: "problem", message: "micBlocked", canRetry: true });
-    }
-  }, [finishRecording]);
+  /** Turns a consultation recording into a plan to confirm. */
+  const handleConsultation = useCallback(
+    async (result: RecordingResult) => {
+      if (!result.speechDetected || result.durationSec < 1) return couldNotHear();
+      setView({ name: "processing" });
+      try {
+        const heard = await transcribe(result.wav);
+        if (currentView() !== "processing") return;
+        if (wordCount(heard.transcript) < 3) return couldNotHear();
+        const { plan, isConsultation } = await extract({ transcript: heard.transcript, english: heard.english, language: lang });
+        if (currentView() !== "processing") return;
+        if (!isConsultation || (plan.medicines.length === 0 && !plan.problem)) return couldNotHear();
+        attempts.current = 0;
+        showConfirm({ plan, transcript: heard.transcript, english: heard.english, audio: result.wav, createdAt: Date.now(), sample: false });
+      } catch (err) {
+        showProblem(err);
+      }
+    },
+    [couldNotHear, lang, showConfirm, showProblem],
+  );
+
+  const startConsultation = useCallback(
+    () => beginRecording(CONSULT, "listeningSteps", (r) => void handleConsultation(r)),
+    [beginRecording, handleConsultation],
+  );
+
+  // ----- Confirm, by voice -----
+
+  const askWhatToChange = useCallback(
+    (draft: Draft) => {
+      setView({ name: "fix", draft });
+      void say(t(lang, "say.whatToChange"));
+    },
+    [lang, say],
+  );
+
+  // Declared below; referenced here through a ref to avoid a dependency cycle.
+  const confirmRef = useRef<(draft: Draft) => void>(() => undefined);
+
+  /** Handles a spoken "yes", "no" or correction. Only the mentioned field changes. */
+  const handleAnswer = useCallback(
+    async (draft: Draft, result: RecordingResult) => {
+      const backToConfirm = () => {
+        setView({ name: "confirm", draft });
+        void say(t(lang, "say.couldNotHear"));
+      };
+      if (!result.speechDetected || result.durationSec < 0.5) return backToConfirm();
+      setView({ name: "processing" });
+      try {
+        const heard = await transcribe(result.wav);
+        if (currentView() !== "processing") return;
+        if (!heard.transcript.trim()) return backToConfirm();
+        const answer = await revise({ plan: draft.plan, reply: heard.transcript, replyEnglish: heard.english, language: lang });
+        if (currentView() !== "processing") return;
+        if (answer.intent === "confirm") confirmRef.current(draft);
+        else if (answer.intent === "change") showConfirm({ ...draft, plan: answer.plan });
+        else if (answer.intent === "reject") askWhatToChange(draft);
+        else backToConfirm();
+      } catch (err) {
+        showProblem(err);
+      }
+    },
+    [askWhatToChange, lang, say, showConfirm, showProblem],
+  );
+
+  const startAnswer = useCallback(
+    (draft: Draft, instruction: StringKey) => {
+      player.unlock();
+      void beginRecording(ANSWER, instruction, (r) => void handleAnswer(draft, r));
+    },
+    [beginRecording, handleAnswer],
+  );
+
+  /** Sample mode: play the recorded patient reply, then read back the corrected plan. */
+  const simulateCorrection = useCallback(
+    async (draft: Draft) => {
+      player.unlock();
+      setView({ name: "sampleListening" });
+      await player.play(SAMPLE_REPLY_AUDIO);
+      if (currentView() !== "sampleListening") return;
+      showConfirm({ ...draft, plan: samplePlanCorrected(lang) });
+    },
+    [lang, showConfirm],
+  );
 
   // ----- Sample consultation -----
 
@@ -222,9 +312,9 @@ export default function VoiceApp() {
     // Must run inside the tap, before any await, so iPhone allows sound later.
     player.unlock();
     setNotice(null);
-    if (live) void startRecording();
+    if (live) void startConsultation();
     else void startSample();
-  }, [live, startRecording, startSample]);
+  }, [live, startConsultation, startSample]);
 
   const onSample = useCallback(() => {
     player.unlock();
@@ -253,6 +343,9 @@ export default function VoiceApp() {
     },
     [lang, say],
   );
+  useEffect(() => {
+    confirmRef.current = (draft) => void onConfirmYes(draft);
+  }, [onConfirmYes]);
 
   const onPickLanguage = useCallback(
     async (code: LanguageCode) => {
@@ -324,7 +417,16 @@ export default function VoiceApp() {
       );
       break;
     case "listening":
-      content = <ListeningView lang={lang} level={level} elapsed={elapsed} maxSec={MAX_SEC} onDone={() => void finishRecording()} />;
+      content = (
+        <ListeningView
+          lang={lang}
+          level={level}
+          elapsed={elapsed}
+          maxSec={view.maxSec}
+          instruction={view.instruction}
+          onDone={() => void stopRecording()}
+        />
+      );
       break;
     case "sampleListening":
       content = <SampleListeningView lang={lang} onSkip={() => player.stop()} />;
@@ -347,12 +449,20 @@ export default function VoiceApp() {
           speaking={speaking}
           onHearAgain={() => void say(readbackText(draft.plan, lang))}
           onYes={() => void onConfirmYes(draft)}
-          onNo={() => {
-            // Fixing by voice arrives in the next build step; until then, start over.
-            player.stop();
-            if (draft.sample) setNotice(t(lang, "fixNeedsKey"));
-            goHome();
-          }}
+          onNo={() => askWhatToChange(draft)}
+          onVoiceAnswer={live && !draft.sample ? () => startAnswer(draft, "sayYesOrNo") : null}
+        />
+      );
+      break;
+    }
+    case "fix": {
+      const draft = view.draft;
+      content = (
+        <FixView
+          lang={lang}
+          sample={draft.sample || !live}
+          onSpeak={() => startAnswer(draft, "whatToChange")}
+          onSimulate={() => void simulateCorrection(draft)}
         />
       );
       break;
@@ -397,7 +507,13 @@ export default function VoiceApp() {
     <div className={`${styles.app} ${dark ? styles.dark : ""}`} lang={lang.slice(0, 2)}>
       <header className={styles.top}>
         {showBack && (
-          <button type="button" className={styles.iconBtn} onClick={goHome} aria-label={t(lang, "back")}>
+          <button
+            type="button"
+            className={styles.iconBtn}
+            // From "what should I change?" go back to the read-back, not home.
+            onClick={view.name === "fix" ? () => setView({ name: "confirm", draft: view.draft }) : goHome}
+            aria-label={t(lang, "back")}
+          >
             <Icon name="back" size={20} />
           </button>
         )}

@@ -11,7 +11,16 @@ import { SAMPLE_NEXT_STEP, SAMPLE_PROBLEM } from "./sample-constants";
  * under public/sample/, so judges hear real Sarvam voices without a key.
  */
 
-export { SAMPLE_DOCTOR_AUDIO, SAMPLE_DOCTOR_TEXT, SAMPLE_NEXT_STEP, SAMPLE_PATIENT, SAMPLE_PROBLEM } from "./sample-constants";
+export {
+  SAMPLE_DOCTOR_AUDIO,
+  SAMPLE_DOCTOR_TEXT,
+  SAMPLE_NEXT_STEP,
+  SAMPLE_PATIENT,
+  SAMPLE_PROBLEM,
+  SAMPLE_REPLY_AUDIO,
+  SAMPLE_REPLY_ENGLISH,
+  SAMPLE_REPLY_TEXT,
+} from "./sample-constants";
 
 type Localized = Record<string, { problem: string; nextStep: string }>;
 
@@ -30,6 +39,15 @@ export function samplePlan(language: LanguageCode): Plan {
     ],
     nextStep: SAMPLE_NEXT_STEP,
     nextStepLocal: language === "en-IN" ? null : (local?.nextStep ?? null),
+  };
+}
+
+/** The sample plan after the simulated reply moves Amlodipine to the morning. */
+export function samplePlanCorrected(language: LanguageCode): Plan {
+  const plan = samplePlan(language);
+  return {
+    ...plan,
+    medicines: plan.medicines.map((m) => (m.name === "Amlodipine" ? { ...m, timing: ["morning"] } : m)),
   };
 }
 

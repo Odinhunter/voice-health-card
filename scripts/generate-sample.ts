@@ -86,7 +86,7 @@ async function run() {
   );
 
   // 2. Audio. Imported after step 1 so samplePlan() sees the new wording.
-  const { samplePlan, SAMPLE_DOCTOR_TEXT } = await import("../src/lib/sample");
+  const { samplePlan, samplePlanCorrected, SAMPLE_DOCTOR_TEXT, SAMPLE_REPLY_TEXT } = await import("../src/lib/sample");
   const { readbackText, reminderText } = await import("../src/lib/readback");
   const { t } = await import("../src/i18n");
 
@@ -105,10 +105,18 @@ async function run() {
   }
   manifest[doctorKey] = "/sample/doctor.mp3";
 
+  const replyKey = `reply|${SAMPLE_REPLY_TEXT}`;
+  if (!(oldManifest[replyKey] && existsSync(path.join(outDir, "reply.mp3")))) {
+    writeFileSync(path.join(outDir, "reply.mp3"), await tts(SAMPLE_REPLY_TEXT, "hi-IN", { model: "bulbul:v4-flash", speaker: "kavya_hi_conversational" }));
+    console.log("audio reply.mp3");
+  }
+  manifest[replyKey] = "/sample/reply.mp3";
+
   for (const lang of LANGUAGES) {
     const plan = samplePlan(lang.code);
     const lines: Record<string, string> = {
       readback: readbackText(plan, lang.code),
+      "readback-fixed": readbackText(samplePlanCorrected(lang.code), lang.code),
       saved: t(lang.code, "say.saved"),
       couldnothear: t(lang.code, "say.couldNotHear"),
       whattochange: t(lang.code, "say.whatToChange"),
