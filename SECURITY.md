@@ -1,0 +1,31 @@
+# Security
+
+## Reporting a problem
+
+If you find a security issue, please report it privately through GitHub's
+"Report a vulnerability" button on the Security tab of this repository,
+rather than opening a public issue.
+
+## How the app is set up
+
+- **API keys stay on the server.** The Sarvam key is read from the
+  environment when a request arrives. It is never sent to the browser, never
+  written into the build, and never logged. The browser only ever talks to
+  this app's own server.
+- **Health data stays on the phone.** Patient records, audio and photos are
+  stored in the browser on the patient's device. The server keeps nothing.
+- **Strict browser policy.** Every page sends a Content-Security-Policy with a
+  fresh nonce per request, so injected markup cannot run scripts. The app
+  cannot be framed by other sites, and only the microphone and camera are
+  allowed, on this origin only.
+- **Locked-down container.** The Docker image runs as a non-root user on a
+  read-only filesystem, with all Linux capabilities dropped, and the port is
+  bound to localhost only.
+- **Pinned dependencies.** npm packages, the base image and GitHub Actions are
+  pinned to exact versions. Dependabot proposes updates, and CI runs lint,
+  type checks, tests, `npm audit` and a no-key Docker start on every change.
+
+## Not medical advice
+
+This is a hackathon prototype. It repeats what was said in a consultation and
+does not give medical advice.

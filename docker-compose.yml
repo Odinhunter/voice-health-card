@@ -1,0 +1,28 @@
+# Start with: docker compose up --build
+# Then open http://localhost:3000
+#
+# No API key is needed to start. To turn on live AI, copy .env.example to .env
+# and add your Sarvam key, then run the command again.
+services:
+  app:
+    build: .
+    image: voice-health-card:local
+    ports:
+      # Bound to this machine only. The microphone works on localhost.
+      - "127.0.0.1:3000:3000"
+    environment:
+      # Docker Compose reads .env next to this file if it exists. If it does
+      # not, the value is empty and the app runs in sample mode.
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      # Next.js writes its runtime cache here; nothing else is writable.
+      - /app/.next/cache:uid=1000,gid=1000,mode=0700
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 512m
+    pids_limit: 200

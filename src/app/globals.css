@@ -1,0 +1,43 @@
+:root {
+  --green: #0f6b4f;
+  --green-dark: #0f3d30;
+  --bg: #f6f7f4;
+  --ink: #14201b;
+  --ink-soft: #4a5a53;
+  --amber: #b26a00;
+  --amber-light: #fff1dc;
+  --white: #ffffff;
+  --radius: 16px;
+  --touch: 48px;
+  --font: var(--font-latin), var(--font-devanagari), system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 18px;
+  line-height: 1.4;
+  -webkit-text-size-adjust: 100%;
+}
+
+button {
+  font: inherit;
+  min-height: var(--touch);
+  min-width: var(--touch);
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}

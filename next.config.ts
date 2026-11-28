@@ -1,0 +1,41 @@
+import type { NextConfig } from "next";
+
+// Headers that apply to every response, including API routes and static files.
+// The Content-Security-Policy is per-request (it carries a nonce), so it is set
+// in src/proxy.ts instead.
+const securityHeaders = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Referrer-Policy", value: "no-referrer" },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
+  {
+    // The app needs the microphone and camera on its own origin only.
+    key: "Permissions-Policy",
+    value: [
+      "microphone=(self)",
+      "camera=(self)",
+      "geolocation=()",
+      "payment=()",
+      "usb=()",
+      "bluetooth=()",
+      "serial=()",
+      "hid=()",
+      "browsing-topics=()",
+    ].join(", "),
+  },
+  // Only takes effect over HTTPS; harmless on localhost.
+  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+];
+
+const nextConfig: NextConfig = {
+  // Produces a self-contained server in .next/standalone for a small Docker image.
+  output: "standalone",
+  poweredByHeader: false,
+  reactStrictMode: true,
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders }];
+  },
+};
+
+export default nextConfig;
