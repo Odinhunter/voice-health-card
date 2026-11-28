@@ -339,7 +339,7 @@ export default function VoiceApp() {
       await db.saveVisit(visit);
       setVisits((v) => [visit, ...v]);
       setView({ name: "summary", visitId: visit.id, justSaved: true });
-      void say(t(lang, "say.saved"));
+      void player.chime().then(() => say(t(lang, "say.saved")));
     },
     [lang, say],
   );

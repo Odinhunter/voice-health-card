@@ -133,7 +133,7 @@ export const en = {
   "say.noMedicines": "No medicines were said.",
   "say.isThisRight": "Is this right?",
   "say.reminder": "Time to take {name} {strength}.",
-  "say.saved": "Saved.",
+  "say.saved": "All done. You will be reminded when each medicine is due.",
   "say.whatToChange": "What should I change?",
   "say.couldNotHear": "I couldn't hear that clearly. Please hold the phone closer and say it again.",
 } as const;

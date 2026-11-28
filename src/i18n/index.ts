@@ -25,6 +25,8 @@ const corrections: Partial<Record<LanguageCode, Partial<Strings>>> = {
     "say.days": "{n} दिन तक",
     "say.dayOne": "1 दिन",
     "say.couldNotHear": "आवाज़ साफ़ सुनाई नहीं दी। कृपया फोन थोड़ा पास रखकर फिर से बोलिए।",
+    // Avoids the English word "सेव", which the voice pronounced badly.
+    "say.saved": "ठीक है, यह जानकारी रख ली गई है। हर दवा के समय पर आपको याद दिलाया जाएगा।",
     whatToChange: "क्या बदलना है? अभी बोलिए।",
     "say.whatToChange": "क्या बदलना है? बताइए।",
   },

@@ -1,4 +1,4 @@
-import { silentWav } from "./wav";
+import { chimeWav, silentWav } from "./wav";
 
 /**
  * Plays spoken read-backs through one shared <audio> element.
@@ -64,6 +64,11 @@ class Player {
       el.addEventListener("error", done);
       el.play().catch(done);
     });
+  }
+
+  /** Plays the short "done" chime. */
+  chime(): Promise<void> {
+    return this.play(new Blob([chimeWav() as Uint8Array<ArrayBuffer>], { type: "audio/wav" }));
   }
 
   stop(): void {

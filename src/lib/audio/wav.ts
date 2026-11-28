@@ -85,3 +85,21 @@ export function rms(samples: Float32Array): number {
 export function silentWav(durationSec = 0.05): Uint8Array {
   return encodeWav(new Float32Array(Math.round(TARGET_RATE * durationSec)));
 }
+
+/** A soft two-note chime (rising), used as a "done" signal before speech. */
+export function chimeWav(): Uint8Array {
+  const notes = [659.25, 987.77]; // E5, B5
+  const noteSec = 0.16;
+  const samples = new Float32Array(Math.round(TARGET_RATE * noteSec * notes.length));
+  notes.forEach((freq, n) => {
+    const start = Math.round(n * noteSec * TARGET_RATE);
+    const length = Math.round(noteSec * TARGET_RATE);
+    for (let i = 0; i < length; i++) {
+      const t = i / TARGET_RATE;
+      const attack = Math.min(1, i / (0.01 * TARGET_RATE));
+      const decay = Math.exp(-t * 14);
+      samples[start + i] = 0.25 * attack * decay * Math.sin(2 * Math.PI * freq * t);
+    }
+  });
+  return encodeWav(samples);
+}
