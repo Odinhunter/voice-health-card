@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { t } from "@/i18n";
 import { htmlLang, type LanguageCode } from "@/lib/languages";
+import type { Candidate } from "@/lib/medicine-match";
 import { daysLeft, sortTimings, type Medicine, type Plan } from "@/lib/plan";
 import styles from "../app.module.css";
 import { CheckTag, Icon, L, TIMING_ICON } from "../ui";
@@ -29,29 +30,62 @@ function CourseBar({ total, left, lang }: { total: number; left: number; lang: L
   );
 }
 
-function MedicineRow({ m, lang, course }: { m: Medicine; lang: LanguageCode; course?: Course }) {
+/** On the confirm screen the family can remove a medicine or pick the right product. */
+type Edit = { onRemove?: (id: string) => void; onPick?: (id: string, c: Candidate) => void };
+
+function MedicineRow({ m, lang, course, onRemove, onPick }: { m: Medicine; lang: LanguageCode; course?: Course } & Edit) {
   const timings = sortTimings(m.timing);
   const left = course ? daysLeft(m, course.startedAt, course.now) : null;
+  const candidates = m.candidates ?? [];
   return (
     <li className={styles.med}>
       <div className={styles.medHead}>
         <span className={styles.medIcon} aria-hidden="true">
           <Icon name="pill" size={20} />
         </span>
-        {/* Medicine names are shown exactly as written, never translated. */}
-        <span className={styles.medName} lang="en">
-          {m.name}
-        </span>
-        {m.strength ? (
-          <span className={styles.medStrength} lang="en">
-            {m.strength}
+        <span className={styles.medTitle}>
+          {/* Medicine names are shown exactly as written, never translated. */}
+          <span className={styles.medName} lang="en">
+            {m.name}
           </span>
-        ) : (
-          <span className={styles.chipMissing}>{t(lang, "notSaid")}</span>
-        )}
-        {m.nameStatus === "unclear" && <CheckTag lang={lang} />}
+          {m.strength && (
+            <span className={styles.medStrength} lang="en">
+              {m.strength}
+            </span>
+          )}
+          {m.nameStatus === "unclear" && <CheckTag lang={lang} />}
+        </span>
       </div>
+      {m.heardAs && (
+        <p className={styles.medHeard} lang={htmlLang(lang)}>
+          {t(lang, "heardAs", { name: m.heardAs })}
+        </p>
+      )}
+      {candidates.length > 0 &&
+        (onPick ? (
+          <div className={styles.pick} lang={htmlLang(lang)}>
+            <p className={styles.pickLabel}>{t(lang, "whichOne")}</p>
+            <div className={styles.pickRow}>
+              {candidates.map((c) => (
+                <button key={c.name} type="button" className={styles.pickBtn} onClick={() => onPick(m.id, c)}>
+                  <span lang="en">{c.name}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <p className={styles.medHeard} lang={htmlLang(lang)}>
+            {t(lang, "couldBe", { names: candidates.map((c) => c.name).join(", ") })}
+          </p>
+        ))}
+      {m.similarTo && (
+        <p className={styles.medWarn} lang={htmlLang(lang)}>
+          <Icon name="alert" size={16} />
+          {t(lang, "similarTo", { name: m.similarTo })}
+        </p>
+      )}
       <div className={styles.chips} lang={htmlLang(lang)}>
+        {!m.strength && <span className={styles.chipMissing}>{t(lang, "strengthNotSaid")}</span>}
         {timings.length > 0 ? (
           timings.map((x) => (
             <span key={x} className={styles.chip}>
@@ -80,6 +114,17 @@ function MedicineRow({ m, lang, course }: { m: Medicine; lang: LanguageCode; cou
         )}
       </div>
       {m.days !== null && left !== null && <CourseBar total={m.days} left={left} lang={lang} />}
+      {onRemove && (
+        <button
+          type="button"
+          className={styles.medRemove}
+          onClick={() => onRemove(m.id)}
+          aria-label={t(lang, "removeMedicine", { name: m.name })}
+        >
+          <Icon name="close" size={16} />
+          <span lang={htmlLang(lang)}>{t(lang, "notPrescribed")}</span>
+        </button>
+      )}
     </li>
   );
 }
@@ -90,7 +135,9 @@ export function PlanCard({
   lang,
   course,
   heading: H = "h2",
-}: {
+  onRemove,
+  onPick,
+}: Edit & {
   plan: Plan;
   lang: LanguageCode;
   course?: Course;
@@ -118,7 +165,7 @@ export function PlanCard({
         ) : (
           <ul className={styles.meds}>
             {plan.medicines.map((m) => (
-              <MedicineRow key={m.id} m={m} lang={lang} course={course} />
+              <MedicineRow key={m.id} m={m} lang={lang} course={course} onRemove={onRemove} onPick={onPick} />
             ))}
           </ul>
         )}

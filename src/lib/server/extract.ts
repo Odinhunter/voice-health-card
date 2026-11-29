@@ -11,8 +11,11 @@ import {
 } from "@/lib/evidence";
 import { languageInfo, type LanguageCode } from "@/lib/languages";
 import { FOODS, PlanSchema, SPEAKERS, TIMINGS, normalizeStrength, sortTimings, type Plan } from "@/lib/plan";
+import { categoriesFor } from "@/lib/medicine-match";
+import { flagSimilar, resolveMedicine, type Matcher } from "@/lib/medicine-resolve";
 import { chatJson } from "./sarvam";
 import { clean, nullableString, quote } from "./ai-shapes";
+import { matchFromList } from "./catalogue";
 
 /**
  * Turns a transcript into a structured plan. The AI returns each value with the
@@ -129,14 +132,14 @@ export async function extractPlan(
   );
   const parsed = RawPlan.safeParse(raw);
   if (!parsed.success) throw new Error("The AI returned an unexpected shape.");
-  return verifyPlan(parsed.data, [input.transcript, input.english], () => crypto.randomUUID());
+  return verifyPlan(parsed.data, [input.transcript, input.english], () => crypto.randomUUID(), matchFromList);
 }
 
 /**
  * Keeps only values backed by a real quote. Pure, so it is unit tested without
  * calling the AI. `dropped` lists what was removed, for logging and tests.
  */
-export function verifyPlan(raw: RawPlan, sources: string[], newId: () => string) {
+export function verifyPlan(raw: RawPlan, sources: string[], newId: () => string, match?: Matcher) {
   const dropped: string[] = [];
   const keep = <T>(value: T | null, quote: string | null, ok: (quote: string) => boolean, label: string): T | null => {
     if (value === null) return null;
@@ -179,12 +182,18 @@ export function verifyPlan(raw: RawPlan, sources: string[], newId: () => string)
       })
     : [];
 
+  // Names are extracted as heard (backed by a quote), then matched to the
+  // list of common medicines in code. Two extracted names that turn out to be
+  // the same medicine are flagged for the family, never merged silently.
+  const categories = categoriesFor(problem);
+  const checked = match ? flagSimilar(medicines.map((m) => resolveMedicine(m, match, categories))) : medicines;
+
   const plan = PlanSchema.parse({
     forWhom,
     speaker,
     problem,
     problemLocal: problem ? clean(raw.problem_local, 300) : null,
-    medicines,
+    medicines: checked,
     nextStep,
     nextStepLocal: nextStep ? clean(raw.next_step_local, 300) : null,
   });

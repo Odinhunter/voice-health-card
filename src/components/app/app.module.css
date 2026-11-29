@@ -44,7 +44,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--s-3);
-  padding: var(--s-4) var(--s-5) calc(var(--s-4) + env(safe-area-inset-bottom, 0px));
+  padding: var(--s-4) var(--s-5) calc(var(--s-4) + max(env(safe-area-inset-bottom, 0px), var(--frame-bottom, 0px)));
   border-top: 1px solid var(--c-line);
   background: var(--c-bg);
 }
@@ -115,7 +115,7 @@
 .tabBar {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  padding: var(--s-1) var(--s-2) calc(var(--s-1) + env(safe-area-inset-bottom, 0px));
+  padding: var(--s-1) var(--s-2) calc(var(--s-1) + max(env(safe-area-inset-bottom, 0px), var(--frame-bottom, 0px)));
   border-top: 1px solid var(--c-line);
   background: rgb(255 255 255 / 0.96);
 }
@@ -524,12 +524,7 @@
   font-weight: 600;
 }
 
-.nextName {
-  font-size: var(--t-lg);
-  font-weight: 700;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-}
+
 
 .micArea {
   display: flex;
@@ -964,23 +959,133 @@
 .meds {
   display: flex;
   flex-direction: column;
-  gap: var(--s-4);
+  gap: var(--s-5);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+.med {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
 .med + .med {
-  padding-top: var(--s-4);
-  border-top: 1px dashed var(--c-line);
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--c-line);
 }
 
 .medHead {
   display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+}
+
+/* Name, strength and the please-check tag wrap together beside the icon. */
+.medTitle {
+  display: flex;
+  flex: 1 1 auto;
   flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px var(--s-2);
+  min-width: 0;
+  padding-top: 2px;
+}
+
+.medTitle .checkTag {
+  align-self: center;
+  white-space: nowrap;
+}
+
+/* Details under the name line up with the name, not the icon; boxes that ask something use the full width. */
+.med > .medHeard,
+.med > .chips,
+.med > .medRemove {
+  margin-left: 44px;
+}
+
+.medRemove {
+  display: inline-flex;
+  align-self: flex-start;
   align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--c-line-strong);
+  border-radius: var(--r-pill);
+  background: var(--c-bg);
+  color: var(--c-ink-2);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  touch-action: manipulation;
+  transition: transform var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
+}
+
+.medRemove:active {
+  transform: scale(0.96);
+  background: var(--c-surface);
+}
+
+.medHeard {
+  margin: 0;
+  color: var(--c-ink-3);
+  font-size: var(--t-med-detail);
+}
+
+.pick {
+  padding: var(--s-3);
+  border-radius: var(--r-sm);
+  background: var(--c-warn-soft);
+}
+
+.pickLabel {
+  margin: 0 0 var(--s-2);
+  color: var(--c-warn-ink);
+  font-size: var(--t-sm);
+  font-weight: 700;
+}
+
+.pickRow {
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--s-2);
-  margin-bottom: var(--s-2);
+}
+
+.pickBtn {
+  min-height: 44px;
+  padding: 0 var(--s-4);
+  border: 1.5px solid var(--c-brand);
+  border-radius: var(--r-pill);
+  background: var(--c-bg);
+  color: var(--c-brand-strong);
+  font-size: var(--t-sm);
+  font-weight: 700;
+  touch-action: manipulation;
+  transition: transform var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
+}
+
+.pickBtn:active {
+  transform: scale(0.96);
+  background: var(--c-brand-soft);
+}
+
+.medWarn {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-sm);
+  background: var(--c-warn-soft);
+  color: var(--c-warn-ink);
+  font-size: var(--t-sm);
+  font-weight: 600;
+}
+
+.medWarn svg {
+  flex: 0 0 auto;
+  margin-top: 3px;
 }
 
 .medIcon {
@@ -993,13 +1098,20 @@
   color: var(--c-brand);
 }
 
-.medName {
-  font-size: var(--t-lg);
+.medName,
+.nextName,
+.doseRowName,
+.dcMedName {
+  font-size: var(--t-med);
   font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
 .medStrength {
   color: var(--c-ink-2);
+  font-size: var(--t-med-detail);
   font-weight: 600;
 }
 
@@ -1221,7 +1333,7 @@
   align-items: baseline;
   gap: var(--s-2);
   margin: 0 0 var(--s-2);
-  font-size: var(--t-2xl);
+  font-size: var(--t-med-lead);
   font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1.1;
@@ -1230,6 +1342,7 @@
 .doseStrength {
   color: var(--c-ink-2);
   font-size: var(--t-lg);
+  letter-spacing: 0;
   font-weight: 600;
 }
 
@@ -1288,9 +1401,7 @@
   min-width: 0;
 }
 
-.doseRowName {
-  font-weight: 700;
-}
+
 
 .doseRowMeta {
   color: var(--c-ink-2);

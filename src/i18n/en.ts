@@ -69,6 +69,14 @@ export const en = {
   namesNotChecked: "Medicine names not checked against a prescription photo",
   namesFromPhotoOnly: "Some names were read only from the photo. Please check them against the paper.",
   nothingSaved: "Nothing is saved until you say yes",
+  strengthNotSaid: "strength not said",
+  heardAs: "Heard as “{name}”",
+  whichOne: "Which one did the doctor say?",
+  couldBe: "Could be {names}",
+  similarTo: "Looks like {name} too. Please check with the doctor.",
+  notPrescribed: "Not prescribed",
+  removeMedicine: "Remove {name}",
+  fromListNote: "Names are matched to a list of common medicines. Check them with your doctor or chemist.",
 
   // Fixing by voice
   whatToChange: "What should I change? Say it now.",

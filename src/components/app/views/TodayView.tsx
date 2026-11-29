@@ -46,7 +46,7 @@ export function TodayView({
         <section className={styles.doseCard} aria-labelledby="next-dose">
           <h2 id="next-dose" className={styles.doseName} lang="en">
             {next.dose.medicine.name}
-            <span className={styles.doseStrength}>{next.dose.medicine.strength ?? t(lang, "notSaid")}</span>
+            {next.dose.medicine.strength && <span className={styles.doseStrength}>{next.dose.medicine.strength}</span>}
           </h2>
           <p className={styles.doseMeta}>
             <span>
@@ -94,7 +94,8 @@ export function TodayView({
                   </span>
                   <span className={styles.doseRowText}>
                     <span className={styles.doseRowName} lang="en">
-                      {d.medicine.name} {d.medicine.strength ?? ""}
+                      {d.medicine.name}
+                      {d.medicine.strength && <span className={styles.medStrength}> {d.medicine.strength}</span>}
                     </span>
                     {d.medicine.nameStatus === "unclear" && (
                       <span className={styles.rowFlag}>

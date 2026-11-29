@@ -10,9 +10,12 @@ import {
 } from "@/lib/evidence";
 import { languageInfo, type LanguageCode } from "@/lib/languages";
 import { closestName } from "@/lib/match";
+import { categoriesFor, sameStem, sameVariant } from "@/lib/medicine-match";
+import { flagSimilar, resolveMedicine, type Matcher } from "@/lib/medicine-resolve";
 import { FOODS, PlanSchema, TIMINGS, normalizeStrength, sortTimings, type Medicine, type Plan } from "@/lib/plan";
 import { chatJson } from "./sarvam";
 import { clean, nullableString, quote } from "./ai-shapes";
+import { matchFromList } from "./catalogue";
 
 /**
  * Handles the patient's spoken answer to "Is this right?": yes, no, or a
@@ -124,14 +127,39 @@ export async function revisePlan(
   );
   const parsed = RawRevision.safeParse(raw);
   if (!parsed.success) throw new Error("The AI returned an unexpected shape.");
-  return applyRevision(input.plan, parsed.data, [input.reply, input.replyEnglish], () => crypto.randomUUID());
+  return applyRevision(input.plan, parsed.data, [input.reply, input.replyEnglish], () => crypto.randomUUID(), matchFromList);
 }
 
 /**
  * Applies only the supported changes. Pure, so it is unit tested.
  * Returns the intent actually acted on: a "change" with nothing usable becomes "unclear".
  */
-export function applyRevision(plan: Plan, raw: RawRevision, sources: string[], newId: () => string) {
+/**
+ * The row a spoken name refers to. Rows of the same brand are told apart by
+ * their variant (LC, FX, 650), never by spelling: "Montek FX" refers to the
+ * one Montek row, or to the Montek row whose variant is FX. Names of other
+ * brands fall back to the closest spelling ("Metfornin" -> "Metformin").
+ * -1 when it is unclear, so nothing is guessed.
+ */
+function rowFor(names: readonly string[], medicines: readonly Medicine[]): number {
+  const said = names.filter(Boolean);
+  const labels = (m: Medicine) => [m.name, m.heardAs ?? ""].filter(Boolean);
+  const brand = medicines
+    .map((m, i) => [m, i] as const)
+    .filter(([m]) => said.some((n) => labels(m).some((l) => sameStem(n, l))));
+  if (brand.length === 1) return brand[0][1];
+  if (brand.length > 1) {
+    const exact = brand.filter(([m]) => said.some((n) => labels(m).some((l) => sameVariant(n, l))));
+    return exact.length === 1 ? exact[0][1] : -1;
+  }
+  for (const n of said) {
+    const close = closestName(n, medicines.map((m) => m.name));
+    if (close >= 0) return close;
+  }
+  return -1;
+}
+
+export function applyRevision(plan: Plan, raw: RawRevision, sources: string[], newId: () => string, match?: Matcher) {
   if (raw.intent !== "change") return { intent: raw.intent, plan, changed: [] as string[] };
 
   const backed = (value: unknown, quote: string | null, ok: (q: string) => boolean = () => true) =>
@@ -155,7 +183,7 @@ export function applyRevision(plan: Plan, raw: RawRevision, sources: string[], n
       continue;
     }
 
-    const index = c.medicine_name ? closestName(c.medicine_name, next.medicines.map((m) => m.name)) : -1;
+    const index = c.medicine_name ? rowFor([c.medicine_name], next.medicines) : -1;
 
     if (c.action === "remove") {
       // Removing needs the medicine to be named in what they said.
@@ -183,10 +211,39 @@ export function applyRevision(plan: Plan, raw: RawRevision, sources: string[], n
     if (backed(c.food, c.food_quote, supportsFood)) update.food = c.food;
     if (backed(days, c.days_quote, (qt) => supportsDays(qt, days ?? 0))) update.days = days;
 
-    if (c.action === "update" && index >= 0 && Object.keys(update).length > 0) {
-      next.medicines[index] = { ...next.medicines[index], ...update };
-      changed.push(`update ${next.medicines[index].name}: ${Object.keys(update).filter((k) => k !== "nameStatus").join(", ")}`);
-    } else if (c.action === "add" && update.name && next.medicines.length < 12) {
+    // A name said again is a correction, not a new medicine: an "add" whose
+    // name is the same brand as one row already in the plan updates that row.
+    // If it could be one of several rows, nothing is guessed and nothing is added.
+    let action = c.action;
+    let target = index;
+    const categories = categoriesFor(next.problem);
+    // Check the newly spoken name against the list of common medicines first,
+    // so "MONTEKFX" is compared with the plan as "Montek FX".
+    const resolved =
+      update.name && match
+        ? resolveMedicine({ ...(target >= 0 ? next.medicines[target] : blank(newId)), name: update.name, heardAs: null, nameStatus: update.nameStatus ?? "unverified" }, match, categories)
+        : null;
+    if (action === "add" && update.name) {
+      const said = [resolved?.name ?? "", update.name];
+      const sameBrand = next.medicines.some((m) => said.some((n) => n && (sameStem(n, m.name) || (m.heardAs ? sameStem(n, m.heardAs) : false))));
+      if (sameBrand) {
+        target = rowFor(said, next.medicines);
+        if (target < 0) continue;
+        action = "update";
+      }
+    }
+    if (resolved) {
+      update.name = resolved.name;
+      update.nameStatus = resolved.nameStatus;
+      update.heardAs = resolved.heardAs;
+      update.salt = resolved.salt;
+      update.candidates = resolved.candidates;
+    }
+
+    if (action === "update" && target >= 0 && Object.keys(update).length > 0) {
+      next.medicines[target] = { ...next.medicines[target], ...update };
+      changed.push(`update ${next.medicines[target].name}: ${Object.keys(update).filter((k) => !["nameStatus", "heardAs", "salt", "candidates"].includes(k)).join(", ")}`);
+    } else if (action === "add" && update.name && next.medicines.length < 12) {
       next.medicines.push({
         id: newId(),
         name: update.name,
@@ -195,11 +252,19 @@ export function applyRevision(plan: Plan, raw: RawRevision, sources: string[], n
         food: update.food ?? null,
         days: update.days ?? null,
         nameStatus: update.nameStatus ?? "unclear",
+        heardAs: update.heardAs ?? null,
+        salt: update.salt ?? null,
+        candidates: update.candidates,
       });
       changed.push(`add ${update.name}`);
     }
   }
 
   if (changed.length === 0) return { intent: "unclear" as const, plan, changed };
+  next.medicines = flagSimilar(next.medicines);
   return { intent: "change" as const, plan: PlanSchema.parse(next), changed };
+}
+
+function blank(newId: () => string): Medicine {
+  return { id: newId(), name: "?", strength: null, timing: [], food: null, days: null, nameStatus: "unclear" };
 }

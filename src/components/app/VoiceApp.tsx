@@ -26,6 +26,7 @@ import styles from "./app.module.css";
 import { AppHeader, TabBar, type Tab } from "./chrome";
 import { useAppData } from "./useAppData";
 import { useSpeech } from "./useSpeech";
+import { flagSimilar, pickCandidate } from "@/lib/medicine-resolve";
 import { ConfirmView } from "./views/ConfirmView";
 import { DoctorCardView } from "./views/DoctorCardView";
 import { FixView } from "./views/FixView";
@@ -595,6 +596,24 @@ export default function VoiceApp() {
           onYes={() => void onConfirmYes(draft)}
           onNo={() => askWhatToChange(draft)}
           onVoiceAnswer={live && !draft.sample ? () => startAnswer(draft, "sayYesOrNo") : null}
+          onRemove={(id) =>
+            go(
+              { name: "confirm", draft: { ...draft, plan: { ...draft.plan, medicines: flagSimilar(draft.plan.medicines.filter((m) => m.id !== id)) } } },
+              "none",
+            )
+          }
+          onPick={(id, c) =>
+            go(
+              {
+                name: "confirm",
+                draft: {
+                  ...draft,
+                  plan: { ...draft.plan, medicines: flagSimilar(draft.plan.medicines.map((m) => (m.id === id ? pickCandidate(m, c) : m))) },
+                },
+              },
+              "none",
+            )
+          }
         />
       );
       break;
@@ -726,7 +745,7 @@ export default function VoiceApp() {
   const dark = view.name === "listening" || view.name === "sampleListening";
   const tone = activePerson ? personTone(people, activePerson.id) : 0;
   return (
-    <div className={`${styles.app} ${dark ? styles.dark : ""}`} lang={htmlLang(uiLang)} data-tone={tone}>
+    <div className={`${styles.app} ${dark ? styles.dark : ""}`} lang={htmlLang(uiLang)} data-tone={tone} data-dark={dark ? "" : undefined}>
       {(title || backTo) && <AppHeader lang={uiLang} title={title} onBack={onBack} large={!!tab} />}
       <ViewTransition
         key={view.name}

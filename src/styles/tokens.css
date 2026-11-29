@@ -55,6 +55,10 @@
   --t-xl: 1.5556rem; /* 28px */
   --t-2xl: 2rem; /* 36px */
   --t-display: clamp(2.25rem, 1.4rem + 3.6vw, 4rem);
+  /* Medicine names: one size in every list and card, one larger size for the next dose */
+  --t-med: 1.2222rem; /* 22px */
+  --t-med-lead: 1.7778rem; /* 32px */
+  --t-med-detail: 0.8889rem; /* 16px: strength, time, heard-as */
   --lh-tight: 1.2;
   --lh-body: 1.45;
 

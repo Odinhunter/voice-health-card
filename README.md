@@ -54,6 +54,15 @@ docker compose up --build
 - **No invented doses:** the AI must return the exact words each value came
   from; code checks those words and drops anything they do not support
   (`src/lib/evidence.ts`). Missing details are shown as "not said".
+- **Medicine list:** each spoken name is matched, in code, to a list of about
+  2,100 common Indian medicines (`src/lib/server/medicines.json`, built by
+  `scripts/build-medicines.ts`). Names are compared by sound, so "Montac FX"
+  becomes Montek FX, but the variant (LC, FX, 650) must match exactly. When
+  it is not clear which product was meant, the family picks from up to three;
+  names not in the list are kept as heard and marked "Please check". The
+  list holds names and salts only, never doses. Source: the
+  [Indian Medicine Dataset](https://github.com/junioralive/Indian-Medicine-Dataset)
+  (MIT), collected from an online pharmacy and not checked by a pharmacist.
 - **Prescription photo:** medicine names are read from the paper and matched
   against what the doctor said. Unclear names are flagged for checking.
 - **Your data stays on the phone:** the family profile, visits, recordings and

@@ -3,6 +3,7 @@ import { Avatar } from "@/components/people/Avatar";
 import { firstName } from "@/components/people/PersonSwitch";
 import { htmlLang, type LanguageCode } from "@/lib/languages";
 import type { Person } from "@/lib/people";
+import type { Candidate } from "@/lib/medicine-match";
 import { isDoctorSaid } from "@/lib/plan";
 import type { Draft } from "@/lib/types";
 import styles from "../app.module.css";
@@ -20,6 +21,8 @@ export function ConfirmView({
   onYes,
   onNo,
   onVoiceAnswer,
+  onRemove,
+  onPick,
 }: {
   lang: LanguageCode;
   draft: Draft;
@@ -32,7 +35,12 @@ export function ConfirmView({
   onNo: () => void;
   /** Present in live mode: record a spoken yes, no or correction. */
   onVoiceAnswer: (() => void) | null;
+  /** Remove a medicine the doctor did not prescribe. */
+  onRemove: (id: string) => void;
+  /** Pick the right product when the list offered a few. */
+  onPick: (id: string, c: Candidate) => void;
 }) {
+  const fromList = draft.plan.medicines.some((m) => m.salt || (m.candidates?.length ?? 0) > 0);
   const unchecked = draft.plan.medicines.some((m) => m.nameStatus === "unverified");
   const doctor = isDoctorSaid(draft.plan.speaker);
   return (
@@ -69,7 +77,8 @@ export function ConfirmView({
             </>
           )}
         </p>
-        <PlanCard plan={draft.plan} lang={lang} />
+        <PlanCard plan={draft.plan} lang={lang} onRemove={onRemove} onPick={onPick} />
+        {fromList && <p className={styles.note}>{t(lang, "fromListNote")}</p>}
         {unchecked && (
           <p className={styles.note}>{t(lang, draft.photo || draft.sample ? "namesFromPhotoOnly" : "namesNotChecked")}</p>
         )}

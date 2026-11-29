@@ -4,7 +4,8 @@
     "generatedBy": "Sarvam sarvam-105b via scripts/translate-strings.ts",
     "generatedOn": "2026-11-29",
     "reviewedByNativeSpeaker": false,
-    "leftInEnglish": []
+    "leftInEnglish": [],
+    "note": "Medicine-list strings (strengthNotSaid ... fromListNote) written by hand by the assistant, 30 Nov 2026; not reviewed by a native speaker."
   },
   "strings": {
     "greeting": "नमस्ते, {name}",
@@ -58,6 +59,14 @@
     "namesNotChecked": "दवाइयों के नाम प्रिस्क्रिप्शन फोटो से मेल नहीं खा रहे हैं",
     "namesFromPhotoOnly": "कुछ नाम सिर्फ फ़ोटो से पढ़े गए। कृपया इन्हें कागज़ से मिला लें।",
     "nothingSaved": "जब तक आप हाँ नहीं कहते, कुछ भी सेव नहीं होता",
+    "strengthNotSaid": "कितने mg, नहीं बताया",
+    "heardAs": "सुना गया: “{name}”",
+    "whichOne": "डॉक्टर ने कौन-सी दवा बताई?",
+    "couldBe": "शायद {names}",
+    "similarTo": "यह {name} जैसी लगती है। डॉक्टर से पूछ लें।",
+    "notPrescribed": "नहीं लिखी गई",
+    "removeMedicine": "{name} हटाएँ",
+    "fromListNote": "दवाओं के नाम आम दवाओं की सूची से मिलाए गए हैं। डॉक्टर या केमिस्ट से जाँच लें।",
     "whatToChange": "मुझे क्या बदलना चाहिए? अभी बोलें।",
     "sayYesOrNo": "हाँ कहें, या कहें कि क्या बदलना है",
     "speakNow": "टैप करें और बोलें",

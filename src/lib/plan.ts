@@ -35,6 +35,18 @@ export const MedicineSchema = z.object({
   food: z.enum(FOODS).nullable(),
   days: z.number().int().min(1).max(3650).nullable(),
   nameStatus: z.enum(NAME_STATUSES),
+  /**
+   * Matching against the list of common medicines (all optional, so visits
+   * saved before the list existed still load):
+   * - heardAs: what speech recognition wrote, when the list suggested another spelling
+   * - salt: what the matched medicine contains, e.g. "Levocetirizine + Montelukast"
+   * - candidates: up to three close products when it could not tell which one
+   * - similarTo: another medicine in this plan with the same name or a shared salt
+   */
+  heardAs: shortText(80).nullable().optional(),
+  salt: shortText(200).nullable().optional(),
+  candidates: z.array(z.object({ name: shortText(80), salt: shortText(200) })).max(3).optional(),
+  similarTo: shortText(80).nullable().optional(),
 });
 export type Medicine = z.infer<typeof MedicineSchema>;
 
