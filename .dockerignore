@@ -16,3 +16,8 @@ docker-compose.yml
 scripts
 .agents
 skills-lock.json
+e2e
+playwright.config.ts
+.impeccable
+test-results
+playwright-report

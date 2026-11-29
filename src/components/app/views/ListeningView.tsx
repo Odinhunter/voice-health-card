@@ -1,40 +1,57 @@
-import { useEffect, useState } from "react";
-import { t } from "@/i18n";
-import type { StringKey } from "@/i18n";
+import { useEffect, useRef, useState } from "react";
+import { t, type StringKey } from "@/i18n";
+import { firstName } from "@/components/people/PersonSwitch";
 import { formatClock } from "@/lib/format";
-import type { LanguageCode } from "@/lib/languages";
+import { htmlLang, type LanguageCode } from "@/lib/languages";
+import type { Person } from "@/lib/people";
 import styles from "../app.module.css";
-import { L } from "../ui";
+import { Icon, L } from "../ui";
 
-const BAR_COUNT = 9;
-
-/** Live microphone levels drawn as bars. Class names only, no inline styles (strict CSP). */
-function Bars({ level }: { level: number | null }) {
-  if (level === null) {
-    return (
-      <div className={`${styles.bars} ${styles.barsAuto}`} aria-hidden="true">
-        {Array.from({ length: BAR_COUNT }, (_, i) => (
-          <span key={i} className={styles.bar} />
-        ))}
-      </div>
-    );
-  }
-  // Louder speech lights more bars from the middle outwards.
-  const lit = Math.min(BAR_COUNT, Math.round(Math.sqrt(level) * 3 * BAR_COUNT));
-  const mid = Math.floor(BAR_COUNT / 2);
+/**
+ * Three rings that breathe with the voice. The level reaches the CSS through
+ * a custom property set on the element (CSSOM, allowed by the strict CSP), and
+ * only transform and opacity animate, so cheap phones keep up.
+ * With no level (the sample plays a recording) the rings breathe on their own.
+ */
+function Rings({ level }: { level: number | null }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const smooth = useRef(0);
+  useEffect(() => {
+    if (level === null || !ref.current) return;
+    // Quiet speech should still move the rings; loud speech should not explode them.
+    const target = Math.min(1, Math.sqrt(level) * 2.4);
+    smooth.current = smooth.current * 0.4 + target * 0.6;
+    ref.current.style.setProperty("--level", smooth.current.toFixed(3));
+  }, [level]);
   return (
-    <div className={styles.bars} aria-hidden="true">
-      {Array.from({ length: BAR_COUNT }, (_, i) => {
-        const distance = Math.abs(i - mid);
-        const cls = distance * 2 < lit - 2 ? styles.barOn : distance * 2 < lit ? styles.barMid : styles.bar;
-        return <span key={i} className={cls} />;
-      })}
+    <div ref={ref} className={level === null ? styles.ringsAuto : styles.rings} aria-hidden="true">
+      <span className={styles.ring3} />
+      <span className={styles.ring2} />
+      <span className={styles.ring1} />
+      <span className={styles.ringCore}>
+        <Icon name="mic" size={44} />
+      </span>
     </div>
   );
 }
 
-export function ListeningView({
+/** Time used out of the limit, as a bar that grows with transform only. */
+function TimeBar({ elapsed, maxSec }: { elapsed: number; maxSec: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    ref.current?.style.setProperty("--done", String(Math.min(1, elapsed / maxSec)));
+  }, [elapsed, maxSec]);
+  return (
+    <div ref={ref} className={styles.timeBar} role="progressbar" aria-valuemin={0} aria-valuemax={maxSec} aria-valuenow={Math.round(elapsed)}>
+      <span className={styles.timeFill} />
+    </div>
+  );
+}
+
+function Stage({
   lang,
+  person,
+  heading,
   level,
   elapsed,
   maxSec,
@@ -42,6 +59,53 @@ export function ListeningView({
   onDone,
 }: {
   lang: LanguageCode;
+  person: Person | null;
+  heading: StringKey;
+  level: number | null;
+  elapsed: number;
+  maxSec: number | null;
+  instruction: StringKey;
+  onDone: () => void;
+}) {
+  return (
+    <>
+      <div className={styles.stage}>
+        {person && <p className={styles.stageFor}>{t(lang, "forPerson", { name: firstName(person.name) })}</p>}
+        {/* Announced once; the clock below is hidden from screen readers so it is not read every second. */}
+        <div role="status" aria-live="polite" className={styles.stageHeading}>
+          <L lang={lang} k={heading} big />
+        </div>
+        <Rings level={level} />
+        <p className={styles.timer} aria-hidden="true">
+          {formatClock(elapsed)}
+          {maxSec !== null && <span className={styles.timerMax}> / {formatClock(maxSec)}</span>}
+        </p>
+        {maxSec !== null && <TimeBar elapsed={elapsed} maxSec={maxSec} />}
+        <p className={styles.instruction} lang={htmlLang(lang)}>
+          {t(lang, instruction)}
+        </p>
+      </div>
+      <div className={styles.footer}>
+        <button type="button" className={styles.doneBtn} onClick={onDone}>
+          <Icon name="check" size={26} />
+          <L lang={lang} k="done" big />
+        </button>
+      </div>
+    </>
+  );
+}
+
+export function ListeningView({
+  lang,
+  person,
+  level,
+  elapsed,
+  maxSec,
+  instruction,
+  onDone,
+}: {
+  lang: LanguageCode;
+  person: Person | null;
   level: number;
   elapsed: number;
   maxSec: number;
@@ -49,23 +113,21 @@ export function ListeningView({
   onDone: () => void;
 }) {
   return (
-    <div className={styles.body}>
-      <div className={styles.listening} role="status" aria-live="polite">
-        <L lang={lang} k="listening" big />
-        <Bars level={level} />
-        <div className={styles.timer}>{formatClock(elapsed)}</div>
-        <progress className={styles.progress} max={maxSec} value={Math.min(elapsed, maxSec)} />
-        <p className={styles.instruction}>{t(lang, instruction)}</p>
-        <button type="button" className={styles.doneBtn} onClick={onDone}>
-          <L lang={lang} k="done" big />
-        </button>
-      </div>
-    </div>
+    <Stage
+      lang={lang}
+      person={person}
+      heading="listening"
+      level={level}
+      elapsed={elapsed}
+      maxSec={maxSec}
+      instruction={instruction}
+      onDone={onDone}
+    />
   );
 }
 
 /** Plays the sample doctor recording while showing the listening screen. */
-export function SampleListeningView({ lang, onSkip }: { lang: LanguageCode; onSkip: () => void }) {
+export function SampleListeningView({ lang, person, onSkip }: { lang: LanguageCode; person: Person | null; onSkip: () => void }) {
   const [elapsed, setElapsed] = useState(0);
   useEffect(() => {
     const started = Date.now();
@@ -73,16 +135,15 @@ export function SampleListeningView({ lang, onSkip }: { lang: LanguageCode; onSk
     return () => window.clearInterval(id);
   }, []);
   return (
-    <div className={styles.body}>
-      <div className={styles.listening} role="status" aria-live="polite">
-        <L lang={lang} k="playingSample" big />
-        <Bars level={null} />
-        <div className={styles.timer}>{formatClock(elapsed)}</div>
-        <p className={styles.instruction}>{t(lang, "listeningSteps")}</p>
-        <button type="button" className={styles.doneBtn} onClick={onSkip}>
-          <L lang={lang} k="done" big />
-        </button>
-      </div>
-    </div>
+    <Stage
+      lang={lang}
+      person={person}
+      heading="playingSample"
+      level={null}
+      elapsed={elapsed}
+      maxSec={null}
+      instruction="listeningSteps"
+      onDone={onSkip}
+    />
   );
 }

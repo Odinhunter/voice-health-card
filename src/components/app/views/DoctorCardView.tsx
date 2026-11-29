@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { buildDoctorCard, CARD_VISIT_LIMIT, type CardMedicine } from "@/lib/doctor-card";
-import { languageInfo, type LanguageCode } from "@/lib/languages";
+import { PersonSwitch } from "@/components/people/PersonSwitch";
+import { languageInfo } from "@/lib/languages";
+import { ageFrom, type Person } from "@/lib/people";
 import { isDoctorSaid, type Speaker } from "@/lib/plan";
-import type { Patient, Visit } from "@/lib/types";
+import type { Visit } from "@/lib/types";
 import styles from "../app.module.css";
 import { Icon, SourceDot } from "../ui";
 
@@ -50,19 +52,22 @@ function Source({ speaker, forWhom }: { speaker: Speaker; forWhom: string }) {
 }
 
 export function DoctorCardView({
-  patient,
-  language,
+  person,
+  people,
   visits,
   now,
+  onPick,
   onPlay,
-  onEditPatient,
+  onEditPerson,
 }: {
-  patient: Patient | null;
-  language: LanguageCode;
+  person: Person | null;
+  people: Person[];
+  /** This person's visits only. */
   visits: Visit[];
   now: number;
+  onPick: (id: string) => void;
   onPlay: (visit: Visit) => void;
-  onEditPatient: () => void;
+  onEditPerson: () => void;
 }) {
   const card = buildDoctorCard(visits, now);
   const [photo, setPhoto] = useState<{ id: string; src: string } | null>(null);
@@ -70,9 +75,12 @@ export function DoctorCardView({
   const shownVisits = showAll ? card.visits : card.visits.slice(0, CARD_VISIT_LIMIT);
 
   // Release the photo's temporary URL when it is closed or the screen is left.
-  useEffect(() => () => {
-    if (photo?.src.startsWith("blob:")) URL.revokeObjectURL(photo.src);
-  }, [photo]);
+  useEffect(
+    () => () => {
+      if (photo?.src.startsWith("blob:")) URL.revokeObjectURL(photo.src);
+    },
+    [photo],
+  );
 
   const togglePhoto = (visit: Visit) => {
     if (photo?.id === visit.id) return setPhoto(null);
@@ -81,21 +89,25 @@ export function DoctorCardView({
     } else if (visit.photoUrl) setPhoto({ id: visit.id, src: visit.photoUrl });
   };
 
+  const age = person ? ageFrom(person.birthYear, now) : null;
   const facts = [
-    patient?.age != null ? `${patient.age} years` : "age not given",
-    patient?.sex ? SEX_WORD[patient.sex] : "sex not given",
-    `speaks ${languageInfo(language).name}`,
-  ].join(" · ");
+    age !== null ? `${age} years` : "age not given",
+    person?.sex ? SEX_WORD[person.sex] : "sex not given",
+    person ? `speaks ${languageInfo(person.language).name}` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <div className={styles.body} lang="en">
+      <PersonSwitch lang="en-IN" people={people} active={person} onPick={onPick} label="Whose card" />
       <div className={styles.dcHead}>
         <div className={styles.dcWho}>
-          <p className={styles.dcName}>{patient?.name ?? "Name not given"}</p>
+          <p className={styles.dcName}>{person?.name ?? "Name not given"}</p>
           <p className={styles.dcFacts}>{facts}</p>
         </div>
-        <button type="button" className={styles.dcEdit} onClick={onEditPatient}>
-          {patient ? "Edit" : "Add details"}
+        <button type="button" className={styles.dcEdit} onClick={onEditPerson}>
+          Edit
         </button>
       </div>
       <p className={styles.dcDate}>Patient&apos;s own record · as of {formatDate(now)}</p>
@@ -192,8 +204,8 @@ export function DoctorCardView({
                     </div>
                   )}
                   {photo?.id === visit.id && (
-                    // eslint-disable-next-line @next/next/no-img-element -- local photo from this device
-                    <img className={styles.photoPreview} src={photo.src} alt={`Prescription from ${formatDate(cv.at)}`} />
+                    // eslint-disable-next-line @next/next/no-img-element -- local photo; next/image adds an inline style the CSP blocks
+                    <img className={styles.paperImg} src={photo.src} alt={`Prescription from ${formatDate(cv.at)}`} />
                   )}
                 </li>
               );

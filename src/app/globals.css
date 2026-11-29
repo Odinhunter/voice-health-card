@@ -1,16 +1,4 @@
-:root {
-  --green: #0f6b4f;
-  --green-dark: #0f3d30;
-  --bg: #f6f7f4;
-  --ink: #14201b;
-  --ink-soft: #4a5a53;
-  --amber: #b26a00;
-  --amber-light: #fff1dc;
-  --white: #ffffff;
-  --radius: 16px;
-  --touch: 48px;
-  --font: var(--font-latin), var(--font-devanagari), var(--font-bengali), var(--font-tamil), var(--font-telugu), var(--font-oriya), system-ui, sans-serif;
-}
+@import "../styles/tokens.css";
 
 *,
 *::before,
@@ -18,33 +6,167 @@
   box-sizing: border-box;
 }
 
+html {
+  font-size: 18px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  /* The app has its own scroll areas; no pull-to-refresh or page bounce behind them. */
+  overscroll-behavior: none;
+}
+
 html,
 body {
   margin: 0;
   padding: 0;
-  background: var(--bg);
-  color: var(--ink);
+  background: var(--c-bg);
+  color: var(--c-ink);
   font-family: var(--font);
-  font-size: 18px;
-  line-height: 1.4;
-  -webkit-text-size-adjust: 100%;
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Indic scripts need more room above and below the line. */
+:lang(hi),
+:lang(mr),
+:lang(bn),
+:lang(ta),
+:lang(te),
+:lang(or) {
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3 {
+  line-height: var(--lh-tight);
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
 }
 
 button {
-  font: inherit;
-  min-height: var(--touch);
-  min-width: var(--touch);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Never under 16px, or iPhone zooms into the field. */
+input,
+select,
+textarea {
+  font-size: max(16px, 1rem);
+}
+
+a {
+  color: var(--c-brand-strong);
+  text-underline-offset: 0.18em;
+  -webkit-tap-highlight-color: transparent;
 }
 
 :focus-visible {
-  outline: 3px solid var(--amber);
-  outline-offset: 2px;
+  outline: 3px solid var(--c-focus);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+::selection {
+  background: var(--c-brand-soft);
+  color: var(--c-ink);
+}
+
+input {
+  caret-color: var(--c-brand);
 }
 
 .app-loading {
   margin: 0;
-  padding: 48px 16px;
+  padding: var(--s-9) var(--s-4);
   text-align: center;
-  color: var(--ink-soft);
+  color: var(--c-ink-2);
 }
+
+/* Screen-to-screen motion (React <ViewTransition>). Kept global: CSS modules would rename these. */
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: var(--dur-3);
+  animation-timing-function: var(--ease-out);
+}
+
+::view-transition-old(.push) {
+  animation-name: vt-out-left;
+}
+::view-transition-new(.push) {
+  animation-name: vt-in-right;
+}
+::view-transition-old(.pop) {
+  animation-name: vt-out-right;
+}
+::view-transition-new(.pop) {
+  animation-name: vt-in-left;
+}
+::view-transition-old(.fade) {
+  animation-name: vt-fade-out;
+  animation-duration: var(--dur-2);
+}
+::view-transition-new(.fade) {
+  animation-name: vt-fade-in;
+  animation-duration: var(--dur-2);
+}
+
+@keyframes vt-in-right {
+  from {
+    transform: translateX(28%);
+    opacity: 0;
+  }
+}
+@keyframes vt-out-left {
+  to {
+    transform: translateX(-12%);
+    opacity: 0;
+  }
+}
+@keyframes vt-in-left {
+  from {
+    transform: translateX(-28%);
+    opacity: 0;
+  }
+}
+@keyframes vt-out-right {
+  to {
+    transform: translateX(12%);
+    opacity: 0;
+  }
+}
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+

@@ -1,56 +1,120 @@
 import { t } from "@/i18n";
-import type { LanguageCode } from "@/lib/languages";
+import { PersonSwitch, firstName } from "@/components/people/PersonSwitch";
+import { formatTime } from "@/lib/format";
+import { htmlLang, type LanguageCode } from "@/lib/languages";
+import type { Person } from "@/lib/people";
+import { nextDose } from "@/lib/schedule";
+import type { DoseTaken, MealTimes, Visit } from "@/lib/types";
 import styles from "../app.module.css";
-import { Icon, L } from "../ui";
+import { Icon, TIMING_ICON } from "../ui";
 
+/**
+ * Who the visit is for, what to take next, and the big Speak button. The
+ * phone holder picks a person, then hands the phone to the doctor.
+ */
 export function HomeView({
   lang,
+  people,
+  active,
   live,
   notice,
+  visits,
+  taken,
+  meals,
+  now,
+  onPick,
+  onAdd,
   onMic,
   onSample,
   onToday,
-  onHistory,
-  onDoctor,
+  onSettings,
 }: {
   lang: LanguageCode;
+  people: Person[];
+  active: Person | null;
   live: boolean;
   notice: string | null;
+  visits: Visit[];
+  taken: DoseTaken[];
+  meals: MealTimes;
+  now: number;
+  onPick: (id: string) => void;
+  onAdd: () => void;
   onMic: () => void;
   onSample: () => void;
   onToday: () => void;
-  onHistory: () => void;
-  onDoctor: () => void;
+  onSettings: () => void;
 }) {
+  const owner = people.find((p) => p.relation === "self") ?? people[0];
+  const theirs = active ? visits.filter((v) => v.personId === active.id) : [];
+  const next = nextDose(theirs, taken, now, meals);
+  const patientLang = active?.language ?? lang;
+
   return (
     <div className={styles.body}>
-      {!live && <p className={styles.banner}>{t(lang, "sampleBanner")}</p>}
-      {notice && <p className={styles.bannerError}>{notice}</p>}
-      <div className={styles.home}>
-        <button type="button" className={styles.mic} onClick={onMic} aria-describedby="mic-help">
-          <Icon name="mic" size={56} />
-          <L lang={lang} k="speak" big />
+      <div className={styles.homeTop}>
+        <h1 className={styles.greeting}>{t(lang, "greeting", { name: owner ? firstName(owner.name) : "" })}</h1>
+        <button type="button" className={styles.iconBtn} onClick={onSettings} aria-label={t(lang, "settingsTitle")}>
+          <Icon name="settings" />
         </button>
-        <p id="mic-help" className={styles.caption}>
-          {t(lang, "pressToSpeak")}
+      </div>
+
+      <section className={styles.homeSection} aria-labelledby="who-for">
+        <h2 id="who-for" className={styles.sectionLabel}>
+          {t(lang, "whoIsThisFor")}
+        </h2>
+        <PersonSwitch
+          lang={lang}
+          people={people}
+          active={active}
+          onPick={onPick}
+          onAdd={onAdd}
+          large
+          label={t(lang, "whoIsThisFor")}
+        />
+      </section>
+
+      {!live && <p className={styles.note}>{t(lang, "sampleBanner")}</p>}
+      {notice && (
+        <p className={styles.noticeError} role="alert">
+          {notice}
         </p>
-        <p className={styles.hint}>{t(lang, "whoIsItFor")}</p>
-        <div className={styles.homeActions}>
-          <button type="button" className={styles.tile} onClick={onToday}>
-            <Icon name="pill" />
-            <L lang={lang} k="todayMedicines" />
+      )}
+
+      {next && (
+        <button type="button" className={styles.nextCard} onClick={onToday}>
+          <span className={styles.nextIcon}>
+            <Icon name={TIMING_ICON[next.dose.timing]} size={26} />
+          </span>
+          <span className={styles.nextText}>
+            <span className={styles.nextLabel} lang={htmlLang(patientLang)}>
+              {t(patientLang, "nextDose")} · {next.tomorrow ? `${t(patientLang, "tomorrow")} · ` : ""}
+              {formatTime(next.dose.at, patientLang)}
+            </span>
+            <span className={styles.nextName} lang="en">
+              {next.dose.medicine.name} {next.dose.medicine.strength ?? ""}
+            </span>
+          </span>
+          <Icon name="chevron" className={styles.chev} />
+        </button>
+      )}
+
+      <div className={styles.micArea}>
+        <span className={styles.micWrap}>
+          <span className={styles.micHalo} aria-hidden="true" />
+          <button type="button" className={styles.mic} onClick={onMic} aria-describedby="mic-help">
+            <Icon name="mic" size={56} />
+            <span className={styles.micLabel} lang={htmlLang(patientLang)}>
+              {t(patientLang, "speak")}
+            </span>
           </button>
-          <button type="button" className={styles.tile} onClick={onHistory}>
-            <Icon name="list" />
-            <L lang={lang} k="pastVisits" />
-          </button>
-          <button type="button" className={styles.tileWide} onClick={onDoctor}>
-            <Icon name="doctor" />
-            <L lang={lang} k="showDoctor" />
-          </button>
-        </div>
+        </span>
+        <p id="mic-help" className={styles.micHelp}>
+          <strong>{t(lang, "handToDoctor")}</strong>
+          {active && <span>{t(lang, "forPerson", { name: firstName(active.name) })}</span>}
+        </p>
         {live && (
-          <button type="button" className={styles.ghostBtn} onClick={onSample}>
+          <button type="button" className={styles.linkBtn} onClick={onSample}>
             {t(lang, "trySample")}
           </button>
         )}

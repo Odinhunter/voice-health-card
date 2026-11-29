@@ -1,22 +1,13 @@
 import "server-only";
 import { NextResponse } from "next/server";
 
-/**
- * Error codes the browser understands. Responses never include upstream error
- * bodies, stack traces or the API key.
- */
-export type ApiErrorCode =
-  | "key_not_set"
-  | "forbidden"
-  | "bad_request"
-  | "too_large"
-  | "rate_limited"
-  | "budget_exhausted"
-  | "upstream_error"
-  | "upstream_quota"
-  | "timeout";
+import type { ServerErrorCode } from "@/lib/api-errors";
 
-const STATUS: Record<ApiErrorCode, number> = {
+/**
+ * Responses never include upstream error bodies, stack traces or the API key.
+ * The codes the browser understands are listed in src/lib/api-errors.ts.
+ */
+const STATUS: Record<ServerErrorCode, number> = {
   key_not_set: 503,
   forbidden: 403,
   bad_request: 400,
@@ -30,7 +21,7 @@ const STATUS: Record<ApiErrorCode, number> = {
 
 const NO_STORE = { "Cache-Control": "no-store" };
 
-export function apiError(code: ApiErrorCode, headers: Record<string, string> = {}) {
+export function apiError(code: ServerErrorCode, headers: Record<string, string> = {}) {
   return NextResponse.json({ error: code }, { status: STATUS[code], headers: { ...NO_STORE, ...headers } });
 }
 

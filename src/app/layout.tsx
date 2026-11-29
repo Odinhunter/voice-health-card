@@ -27,7 +27,11 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0F6B4F",
+  // Lets the app draw under the notch; screens pad themselves with env(safe-area-inset-*).
+  viewportFit: "cover",
+  // The Android keyboard shrinks the layout, so pinned buttons stay above it.
+  interactiveWidget: "resizes-content",
+  themeColor: "#ffffff",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {

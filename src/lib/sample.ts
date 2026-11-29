@@ -14,10 +14,7 @@ import { SAMPLE_NEXT_STEP, SAMPLE_PROBLEM } from "./sample-constants";
 export {
   SAMPLE_DOCTOR_AUDIO,
   SAMPLE_DOCTOR_TEXT,
-  SAMPLE_NEXT_STEP,
-  SAMPLE_PATIENT,
   SAMPLE_PRESCRIPTION_IMAGE,
-  SAMPLE_PROBLEM,
   SAMPLE_REPLY_AUDIO,
   SAMPLE_REPLY_ENGLISH,
   SAMPLE_REPLY_TEXT,
@@ -53,9 +50,10 @@ export function samplePlanCorrected(language: LanguageCode): Plan {
 }
 
 /** An earlier, patient-reported visit so the history and doctor card are not empty. */
-export function sampleEarlierVisit(now: number): Visit {
+export function sampleEarlierVisit(now: number, personId: string): Visit {
   return {
     id: "sample-earlier-visit",
+    personId,
     createdAt: now - 62 * DAY_MS,
     plan: {
       forWhom: "self",

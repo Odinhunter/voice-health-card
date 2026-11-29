@@ -1,5 +1,5 @@
 import { t } from "@/i18n";
-import type { LanguageCode } from "@/lib/languages";
+import { htmlLang, type LanguageCode } from "@/lib/languages";
 import { SAMPLE_PRESCRIPTION_IMAGE } from "@/lib/sample";
 import styles from "../app.module.css";
 import { Icon, L } from "../ui";
@@ -24,22 +24,22 @@ export function PhotoView({
   onUseSample: () => void;
 }) {
   return (
-    <div className={styles.body}>
-      <div className={styles.home}>
-        <L lang={lang} k="photoTitle" big />
-        <p className={styles.hint}>{t(lang, "photoHint")}</p>
+    <>
+      <div className={styles.body}>
+        <h1 className={styles.screenTitle}>
+          <L lang={lang} k="photoTitle" big />
+        </h1>
+        <p className={styles.lead} lang={htmlLang(lang)}>
+          {t(lang, "photoHint")}
+        </p>
         {sample ? (
-          <>
-            {/* eslint-disable-next-line @next/next/no-img-element -- static sample image */}
-            <img className={styles.photoPreview} src={SAMPLE_PRESCRIPTION_IMAGE} alt="Sample prescription" />
-            <button type="button" className={styles.primaryBtn} onClick={onUseSample}>
-              <Icon name="camera" />
-              <L lang={lang} k="useSamplePhoto" />
-            </button>
-          </>
+          <figure className={styles.paper}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- static sample image; next/image adds an inline style the CSP blocks */}
+            <img className={styles.paperImg} src={SAMPLE_PRESCRIPTION_IMAGE} alt="Sample prescription" />
+          </figure>
         ) : (
-          <>
-            <label className={styles.mic}>
+          <div className={styles.cameraArea}>
+            <label className={styles.camera}>
               <input
                 type="file"
                 accept="image/*"
@@ -51,17 +51,26 @@ export function PhotoView({
                   if (file) onPhoto(file);
                 }}
               />
-              <Icon name="camera" size={56} />
-              <L lang={lang} k="takePhoto" />
+              <Icon name="camera" size={48} />
+              <L lang={lang} k="takePhoto" big />
             </label>
-            {!photoOnly && (
-              <button type="button" className={styles.secondaryBtn} onClick={onSkip}>
-                <L lang={lang} k="skipPhoto" />
-              </button>
-            )}
-          </>
+          </div>
         )}
       </div>
-    </div>
+      <div className={styles.footer}>
+        {sample ? (
+          <button type="button" className={styles.primaryBtn} onClick={onUseSample}>
+            <Icon name="camera" />
+            <L lang={lang} k="useSamplePhoto" />
+          </button>
+        ) : (
+          !photoOnly && (
+            <button type="button" className={styles.secondaryBtn} onClick={onSkip}>
+              <L lang={lang} k="skipPhoto" />
+            </button>
+          )
+        )}
+      </div>
+    </>
   );
 }

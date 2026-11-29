@@ -1,49 +1,39 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { addTransitionType, startTransition, useCallback, useEffect, useRef, useState, ViewTransition } from "react";
 import { t, type StringKey } from "@/i18n";
 import { player } from "@/lib/audio/player";
 import { Recorder, recordingSupported, type RecordingResult } from "@/lib/audio/recorder";
-import {
-  ApiError,
-  extract,
-  fetchLiveAvailable,
-  readPrescription,
-  revise,
-  speech,
-  transcribe,
-  type TranscribeResult,
-} from "@/lib/client/api";
+import { ApiError, extract, readPrescription, revise, transcribe, type TranscribeResult } from "@/lib/client/api";
 import { prepareImage } from "@/lib/client/image";
-import { mergePhoto, planFromPhoto } from "@/lib/prescription";
-import * as db from "@/lib/client/db";
 import { wordCount } from "@/lib/format";
-import { languageInfo, type LanguageCode } from "@/lib/languages";
+import { htmlLang, type LanguageCode } from "@/lib/languages";
+import { makePerson, personTone, type Person, type PersonInput } from "@/lib/people";
+import { mergePhoto, planFromPhoto } from "@/lib/prescription";
 import { readbackText, reminderText } from "@/lib/readback";
 import {
   SAMPLE_DOCTOR_AUDIO,
   SAMPLE_DOCTOR_TEXT,
   SAMPLE_PRESCRIPTION_IMAGE,
   SAMPLE_REPLY_AUDIO,
-  SAMPLE_PATIENT,
-  sampleEarlierVisit,
   samplePlan,
   samplePlanCorrected,
 } from "@/lib/sample";
-import sampleAudio from "@/lib/sample-audio.json";
-import type { Dose } from "@/lib/schedule";
-import { DEFAULT_SETTINGS, type DoseTaken, type Draft, type Patient, type Settings, type Visit } from "@/lib/types";
+import type { Draft, Visit } from "@/lib/types";
 import styles from "./app.module.css";
-import { Icon } from "./ui";
+import { AppHeader, TabBar, type Tab } from "./chrome";
+import { useAppData } from "./useAppData";
+import { useSpeech } from "./useSpeech";
 import { ConfirmView } from "./views/ConfirmView";
 import { DoctorCardView } from "./views/DoctorCardView";
 import { FixView } from "./views/FixView";
-import { PatientView } from "./views/PatientView";
-import { PhotoView } from "./views/PhotoView";
 import { HistoryView } from "./views/HistoryView";
 import { HomeView } from "./views/HomeView";
-import { LanguageView } from "./views/LanguageView";
 import { ListeningView, SampleListeningView } from "./views/ListeningView";
+import { PersonView } from "./views/PersonView";
+import { PhotoView } from "./views/PhotoView";
+import { SettingsView } from "./views/SettingsView";
 import { ProblemView, ProcessingView, RetryView } from "./views/StatusViews";
 import { SummaryView } from "./views/SummaryView";
 import { TodayView } from "./views/TodayView";
@@ -53,7 +43,6 @@ type RetryReason = "unheard" | "notConsultation";
 
 type View =
   | { name: "loading" }
-  | { name: "language" }
   | { name: "home" }
   | { name: "listening"; maxSec: number; instruction: StringKey }
   | { name: "sampleListening" }
@@ -67,24 +56,27 @@ type View =
   | { name: "history" }
   | { name: "today" }
   | { name: "doctor" }
-  | { name: "patient" };
+  | { name: "settings" }
+  | { name: "person"; personId: string | null; from: "doctor" | "settings" | "home" };
 
+type Motion = "push" | "pop" | "fade" | "none";
+
+const TABS: Record<string, Tab> = { home: "home", today: "today", history: "history", doctor: "doctor" };
 // The consultation: up to 30 s, stops after 5 s of silence.
 const CONSULT = { maxSec: 30, silenceSec: 5 };
 // A spoken answer to "Is this right?": shorter.
 const ANSWER = { maxSec: 15, silenceSec: 3 };
-const sampleFiles = (sampleAudio as { files: Record<string, string> }).files;
 const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export default function VoiceApp() {
-  const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
-  const [visits, setVisits] = useState<Visit[]>([]);
-  const [taken, setTaken] = useState<DoseTaken[]>([]);
-  const [live, setLive] = useState(false);
-  const [view, setView] = useState<View>({ name: "loading" });
+  const router = useRouter();
+  const data = useAppData();
+  const { ready, settings, people, visits, taken, live, setLive, activePerson } = data;
+  const { say, speaking } = useSpeech(live);
+
+  const [view, setViewState] = useState<View>({ name: "loading" });
   const [level, setLevel] = useState(0);
   const [elapsed, setElapsed] = useState(0);
-  const [speaking, setSpeaking] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
 
@@ -95,30 +87,30 @@ export default function VoiceApp() {
   const pending = useRef<{ heard: Promise<TranscribeResult>; wav: Blob } | null>(null);
   const attempts = useRef(0);
   const viewRef = useRef<View>(view);
-  useEffect(() => {
-    viewRef.current = view;
-  }, [view]);
   // Async steps check this before moving on, in case the user has left the screen.
   const currentView = () => viewRef.current.name;
 
-  const lang: LanguageCode = settings.language ?? "en-IN";
-
-  // Load what this device remembers, and whether live speech is available.
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      const [s, v, d, isLive] = await Promise.all([db.loadSettings(), db.loadVisits(), db.loadDoses(), fetchLiveAvailable()]);
-      if (cancelled) return;
-      setSettings(s);
-      setVisits(v);
-      setTaken(d);
-      setLive(isLive);
-      setView(s.language ? { name: "home" } : { name: "language" });
-    })();
-    return () => {
-      cancelled = true;
-    };
+  /** Changes screen. Going deeper slides in, going back slides out, tabs cross-fade. */
+  const go = useCallback((next: View, motion: Motion = "push") => {
+    viewRef.current = next;
+    startTransition(() => {
+      if (motion !== "none") addTransitionType(motion);
+      setViewState(next);
+    });
   }, []);
+
+  const uiLang: LanguageCode = settings.language ?? "en-IN";
+  // Everything the patient hears or confirms is in the patient's own language.
+  const patientLang: LanguageCode = activePerson?.language ?? uiLang;
+  const personFor = useCallback((id: string) => people.find((p) => p.id === id) ?? null, [people]);
+  const langOf = useCallback((id: string) => personFor(id)?.language ?? uiLang, [personFor, uiLang]);
+
+  // No family on this phone yet: set one up first.
+  useEffect(() => {
+    if (!ready) return;
+    if (!settings.ownerId) router.replace("/start");
+    else if (viewRef.current.name === "loading") go({ name: "home" }, "none");
+  }, [go, ready, router, settings.ownerId]);
 
   // Keep "now" fresh so the next dose updates while the app is open.
   useEffect(() => {
@@ -127,71 +119,64 @@ export default function VoiceApp() {
   }, []);
 
   // Stop the microphone and any speech if the app unmounts.
-  useEffect(() => () => {
-    recorder.current?.cancel();
-    player.stop();
-  }, []);
-
-  /**
-   * Speaks a sentence: the bundled recording if the sample has one, otherwise
-   * Sarvam (live mode only). Speech is a bonus; the text is always on screen.
-   */
-  const say = useCallback(
-    async (text: string, language: LanguageCode = lang) => {
-      const bundled = sampleFiles[`${language}|${text}`];
-      setSpeaking(true);
-      try {
-        if (bundled) await player.play(bundled);
-        else if (live) await player.play(await speech(text, language));
-      } catch {
-        // Ignore: speaking failed, the screen still shows everything.
-      } finally {
-        setSpeaking(false);
-      }
+  useEffect(
+    () => () => {
+      recorder.current?.cancel();
+      player.stop();
     },
-    [lang, live],
+    [],
   );
 
   const goHome = useCallback(() => {
     recorder.current?.cancel();
     recorder.current = null;
     pending.current = null;
+    attempts.current = 0;
     player.stop();
-    setView({ name: "home" });
-  }, []);
+    go({ name: "home" }, "pop");
+  }, [go]);
 
   const showProblem = useCallback(
     (err: unknown) => {
       const code = err instanceof ApiError ? err.code : "upstream_error";
       if (code === "key_not_set") {
         setLive(false);
-        setNotice(t(lang, "keyNotSet"));
-        setView({ name: "home" });
+        setNotice(t(uiLang, "keyNotSet"));
+        go({ name: "home" }, "pop");
         return;
       }
       const message: StringKey =
-        code === "rate_limited" ? "rateLimited" : code === "budget_exhausted" ? "budgetUsed" : "somethingWrong";
-      setView({ name: "problem", message, canRetry: code !== "budget_exhausted" });
+        code === "rate_limited"
+          ? "rateLimited"
+          : code === "budget_exhausted"
+            ? "budgetUsed"
+            : code === "upstream_quota"
+              ? "creditsUsed"
+              : code === "offline"
+                ? "offline"
+                : "somethingWrong";
+      go({ name: "problem", message, canRetry: code !== "budget_exhausted" && code !== "upstream_quota" }, "fade");
     },
-    [lang],
+    [go, setLive, uiLang],
   );
 
   const askAgain = useCallback(
     (reason: RetryReason) => {
       attempts.current += 1;
-      setView({ name: "retry", attempts: attempts.current, reason });
-      void say(t(lang, reason === "unheard" ? "say.couldNotHear" : "say.notConsultation"));
+      go({ name: "retry", attempts: attempts.current, reason }, "fade");
+      void say(t(patientLang, reason === "unheard" ? "say.couldNotHear" : "say.notConsultation"), patientLang);
     },
-    [lang, say],
+    [go, patientLang, say],
   );
   const couldNotHear = useCallback(() => askAgain("unheard"), [askAgain]);
 
   const showConfirm = useCallback(
     (draft: Draft) => {
-      setView({ name: "confirm", draft });
-      void say(readbackText(draft.plan, lang));
+      go({ name: "confirm", draft }, "fade");
+      const lang = langOf(draft.personId);
+      void say(readbackText(draft.plan, lang), lang);
     },
-    [lang, say],
+    [go, langOf, say],
   );
 
   // ----- Recording -----
@@ -209,7 +194,7 @@ export default function VoiceApp() {
   const beginRecording = useCallback(
     async (limits: { maxSec: number; silenceSec: number }, instruction: StringKey, handle: (r: RecordingResult) => void) => {
       if (!recordingSupported()) {
-        setView({ name: "problem", message: "noMicSupport", canRetry: false });
+        go({ name: "problem", message: "noMicSupport", canRetry: false }, "fade");
         return;
       }
       player.stop(); // never record while the app is speaking
@@ -218,7 +203,7 @@ export default function VoiceApp() {
       onRecorded.current = handle;
       setLevel(0);
       setElapsed(0);
-      setView({ name: "listening", maxSec: limits.maxSec, instruction });
+      go({ name: "listening", maxSec: limits.maxSec, instruction });
       try {
         await rec.start({
           ...limits,
@@ -231,10 +216,10 @@ export default function VoiceApp() {
       } catch {
         recorder.current = null;
         onRecorded.current = null;
-        setView({ name: "problem", message: "micBlocked", canRetry: true });
+        go({ name: "problem", message: "micBlocked", canRetry: true }, "fade");
       }
     },
-    [stopRecording],
+    [go, stopRecording],
   );
 
   /**
@@ -247,9 +232,9 @@ export default function VoiceApp() {
       const heard = transcribe(result.wav);
       heard.catch(() => undefined); // handled when awaited
       pending.current = { heard, wav: result.wav };
-      setView({ name: "photo", sample: false, photoOnly: false });
+      go({ name: "photo", sample: false, photoOnly: false });
     },
-    [couldNotHear],
+    [couldNotHear, go],
   );
 
   /**
@@ -257,10 +242,11 @@ export default function VoiceApp() {
    * are matched against what was said (src/lib/prescription.ts).
    */
   const finishWithPhoto = useCallback(
-    async (file: File | null) => {
+    async (file: File | null, personId: string) => {
       const spoken = pending.current;
       pending.current = null;
-      setView({ name: "processing" });
+      go({ name: "processing" }, "fade");
+      const lang = langOf(personId);
       try {
         // Read the photo in parallel. If reading fails, carry on with speech alone.
         const photoTask = file
@@ -273,11 +259,12 @@ export default function VoiceApp() {
           const result = await photo;
           if (currentView() !== "processing") return;
           if (!result || result.reading.medicines.length === 0) {
-            setView({ name: "problem", message: "photoUnreadable", canRetry: false });
+            go({ name: "problem", message: "photoUnreadable", canRetry: false }, "fade");
             return;
           }
           attempts.current = 0;
           showConfirm({
+            personId,
             plan: planFromPhoto(result.reading.medicines, result.reading.diagnosis, newId),
             transcript: "",
             english: "",
@@ -301,6 +288,7 @@ export default function VoiceApp() {
         if (!isConsultation || (plan.medicines.length === 0 && !plan.problem)) return askAgain("notConsultation");
         attempts.current = 0;
         showConfirm({
+          personId,
           plan: result ? mergePhoto(plan, result.reading.medicines, newId) : plan,
           transcript: heard.transcript,
           english: heard.english,
@@ -313,7 +301,7 @@ export default function VoiceApp() {
         showProblem(err);
       }
     },
-    [askAgain, couldNotHear, lang, showConfirm, showProblem],
+    [askAgain, couldNotHear, go, langOf, showConfirm, showProblem],
   );
 
   const startConsultation = useCallback(
@@ -325,10 +313,11 @@ export default function VoiceApp() {
 
   const askWhatToChange = useCallback(
     (draft: Draft) => {
-      setView({ name: "fix", draft });
-      void say(t(lang, "say.whatToChange"));
+      go({ name: "fix", draft });
+      const lang = langOf(draft.personId);
+      void say(t(lang, "say.whatToChange"), lang);
     },
-    [lang, say],
+    [go, langOf, say],
   );
 
   // Declared below; referenced here through a ref to avoid a dependency cycle.
@@ -337,12 +326,13 @@ export default function VoiceApp() {
   /** Handles a spoken "yes", "no" or correction. Only the mentioned field changes. */
   const handleAnswer = useCallback(
     async (draft: Draft, result: RecordingResult) => {
+      const lang = langOf(draft.personId);
       const backToConfirm = () => {
-        setView({ name: "confirm", draft });
-        void say(t(lang, "say.couldNotHear"));
+        go({ name: "confirm", draft }, "fade");
+        void say(t(lang, "say.couldNotHear"), lang);
       };
       if (!result.speechDetected || result.durationSec < 0.5) return backToConfirm();
-      setView({ name: "processing" });
+      go({ name: "processing" }, "fade");
       try {
         const heard = await transcribe(result.wav);
         if (currentView() !== "processing") return;
@@ -357,7 +347,7 @@ export default function VoiceApp() {
         showProblem(err);
       }
     },
-    [askWhatToChange, lang, say, showConfirm, showProblem],
+    [askWhatToChange, go, langOf, say, showConfirm, showProblem],
   );
 
   const startAnswer = useCallback(
@@ -372,60 +362,71 @@ export default function VoiceApp() {
   const simulateCorrection = useCallback(
     async (draft: Draft) => {
       player.unlock();
-      setView({ name: "sampleListening" });
+      go({ name: "sampleListening" }, "fade");
       await player.play(SAMPLE_REPLY_AUDIO);
       if (currentView() !== "sampleListening") return;
-      showConfirm({ ...draft, plan: samplePlanCorrected(lang) });
+      showConfirm({ ...draft, plan: samplePlanCorrected(langOf(draft.personId)) });
     },
-    [lang, showConfirm],
+    [go, langOf, showConfirm],
   );
 
   // ----- Sample consultation -----
 
   const startSample = useCallback(async () => {
     attempts.current = 0;
-    setView({ name: "sampleListening" });
+    go({ name: "sampleListening" });
     await player.play(SAMPLE_DOCTOR_AUDIO);
     if (currentView() !== "sampleListening") return;
-    setView({ name: "photo", sample: true, photoOnly: false });
-  }, []);
+    go({ name: "photo", sample: true, photoOnly: false });
+  }, [go]);
 
   /** Sample mode: "read" the bundled sample prescription, then read back. */
-  const finishSample = useCallback(async () => {
-    setView({ name: "processing" });
-    await delay(1200);
-    if (currentView() !== "processing") return;
-    showConfirm({
-      plan: samplePlan(lang),
-      transcript: SAMPLE_DOCTOR_TEXT,
-      english: "",
-      audio: null,
-      photo: null,
-      createdAt: Date.now(),
-      sample: true,
-    });
-  }, [lang, showConfirm]);
+  const finishSample = useCallback(
+    async (personId: string) => {
+      go({ name: "processing" }, "fade");
+      await delay(1200);
+      if (currentView() !== "processing") return;
+      showConfirm({
+        personId,
+        plan: samplePlan(langOf(personId)),
+        transcript: SAMPLE_DOCTOR_TEXT,
+        english: "",
+        audio: null,
+        photo: null,
+        createdAt: Date.now(),
+        sample: true,
+      });
+    },
+    [go, langOf, showConfirm],
+  );
 
   // ----- Taps -----
+
+  // The person is fixed when the visit starts; switching later cannot move it.
+  const [visitFor, setVisitFor] = useState<string | null>(null);
 
   const onMic = useCallback(() => {
     // Must run inside the tap, before any await, so iPhone allows sound later.
     player.unlock();
     setNotice(null);
+    setVisitFor(activePerson?.id ?? null);
     if (live) void startConsultation();
     else void startSample();
-  }, [live, startConsultation, startSample]);
+  }, [activePerson, live, startConsultation, startSample]);
 
   const onSample = useCallback(() => {
     player.unlock();
+    setVisitFor(activePerson?.id ?? null);
     void startSample();
-  }, [startSample]);
+  }, [activePerson, startSample]);
 
   const onConfirmYes = useCallback(
     async (draft: Draft) => {
       player.stop();
+      const lang = langOf(draft.personId);
       const visit: Visit = {
         id: crypto.randomUUID(),
+        personId: draft.personId,
         createdAt: draft.createdAt,
         plan: draft.plan,
         transcript: draft.transcript,
@@ -439,59 +440,41 @@ export default function VoiceApp() {
         photoUrl: draft.sample ? SAMPLE_PRESCRIPTION_IMAGE : undefined,
         sample: draft.sample,
       };
-      await db.saveVisit(visit);
-      setVisits((v) => [visit, ...v]);
-      setView({ name: "summary", visitId: visit.id, justSaved: true });
-      void player.chime().then(() => say(t(lang, "say.saved")));
+      await data.saveVisit(visit);
+      go({ name: "summary", visitId: visit.id, justSaved: true }, "fade");
+      void player.chime().then(() => say(t(lang, "say.saved"), lang));
     },
-    [lang, say],
+    [data, go, langOf, say],
   );
   useEffect(() => {
     confirmRef.current = (draft) => void onConfirmYes(draft);
   }, [onConfirmYes]);
 
-  const onPickLanguage = useCallback(
-    async (code: LanguageCode) => {
-      const next: Settings = { ...settings, language: code };
-      // In sample mode, add one earlier visit so history and reminders aren't empty.
-      if (!live && !next.seeded) {
-        const earlier = sampleEarlierVisit(Date.now());
-        await db.saveVisit(earlier);
-        setVisits((v) => (v.some((x) => x.id === earlier.id) ? v : [...v, earlier]));
-        next.seeded = true;
-        // The made-up sample patient, only if no real details were typed in.
-        if (!next.patient) next.patient = { name: SAMPLE_PATIENT.name, age: SAMPLE_PATIENT.age, sex: SAMPLE_PATIENT.sex };
-      }
-      await db.saveSettings(next);
-      setSettings(next);
-      setView({ name: "home" });
+  const onPickPerson = useCallback((id: string) => void data.updateSettings({ activePersonId: id }), [data]);
+
+  const onSavePerson = useCallback(
+    async (input: PersonInput, existing: Person | null, from: "doctor" | "settings" | "home") => {
+      const fresh = makePerson(input, Date.now(), existing?.id);
+      // An edit keeps who they are to the phone holder, whether they are a sample, and when they were added.
+      const person: Person = existing
+        ? { ...fresh, relation: existing.relation === "self" ? "self" : input.relation, sample: existing.sample, createdAt: existing.createdAt }
+        : fresh;
+      await data.savePerson(person);
+      if (!existing) await data.updateSettings({ activePersonId: person.id });
+      go({ name: from }, "pop");
     },
-    [live, settings],
+    [data, go],
   );
 
-  const onClearData = useCallback(async () => {
-    await db.clearAll();
-    setVisits([]);
-    setTaken([]);
-    setSettings(DEFAULT_SETTINGS);
-    setView({ name: "language" });
-  }, []);
+  const onClearEverything = useCallback(async () => {
+    await data.clearEverything();
+    router.replace("/start");
+  }, [data, router]);
 
-  const onSavePatient = useCallback(
-    async (patient: Patient) => {
-      const next: Settings = { ...settings, patient };
-      await db.saveSettings(next);
-      setSettings(next);
-      setView({ name: "doctor" });
-    },
-    [settings],
-  );
-
-  const onTaken = useCallback(async (dose: Dose) => {
-    const record = { key: dose.key, takenAt: Date.now() };
-    await db.saveDose(record);
-    setTaken((d) => [...d.filter((x) => x.key !== dose.key), record]);
-  }, []);
+  const onDropSample = useCallback(async () => {
+    const next = await data.dropSampleFamily();
+    if (!next.ownerId) router.replace("/start");
+  }, [data, router]);
 
   const playVisitRecording = (visit: Visit) => {
     player.unlock();
@@ -501,41 +484,57 @@ export default function VoiceApp() {
 
   // ----- Render -----
 
-  const showBack = !["loading", "home", "listening", "sampleListening", "processing"].includes(view.name)
-    && !(view.name === "language" && !settings.language);
+  const personId = visitFor ?? activePerson?.id ?? "";
+  const personVisits = activePerson ? visits.filter((v) => v.personId === activePerson.id) : [];
+  const tab = TABS[view.name] ?? null;
+
+  // Where the back button goes from this screen; null hides it.
+  const backTo: View | "home" | null =
+    view.name === "fix"
+      ? { name: "confirm", draft: view.draft }
+      : view.name === "person"
+        ? { name: view.from }
+        : view.name === "summary"
+          ? view.justSaved
+            ? null
+            : { name: "history" }
+          : ["settings", "photo", "confirm", "retry", "problem"].includes(view.name)
+            ? "home"
+            : null;
+  const onBack = backTo === null ? null : backTo === "home" ? goHome : () => go(backTo, "pop");
 
   let content: React.ReactNode = null;
+  let title: string | null = null;
   switch (view.name) {
     case "loading":
       content = <p className="app-loading">…</p>;
       break;
-    case "language":
-      content = (
-        <LanguageView
-          current={settings.language}
-          onPick={(c) => void onPickLanguage(c)}
-          onClearData={settings.language ? () => void onClearData() : undefined}
-        />
-      );
-      break;
     case "home":
       content = (
         <HomeView
-          lang={lang}
+          lang={uiLang}
+          people={people}
+          active={activePerson}
           live={live}
           notice={notice}
+          visits={visits}
+          taken={taken}
+          meals={settings.meals}
+          now={now}
+          onPick={onPickPerson}
+          onAdd={() => go({ name: "person", personId: null, from: "home" })}
           onMic={onMic}
           onSample={onSample}
-          onToday={() => setView({ name: "today" })}
-          onHistory={() => setView({ name: "history" })}
-          onDoctor={() => setView({ name: "doctor" })}
+          onToday={() => go({ name: "today" }, "fade")}
+          onSettings={() => go({ name: "settings" })}
         />
       );
       break;
     case "listening":
       content = (
         <ListeningView
-          lang={lang}
+          lang={langOf(personId)}
+          person={personFor(personId)}
           level={level}
           elapsed={elapsed}
           maxSec={view.maxSec}
@@ -545,15 +544,15 @@ export default function VoiceApp() {
       );
       break;
     case "sampleListening":
-      content = <SampleListeningView lang={lang} onSkip={() => player.stop()} />;
+      content = <SampleListeningView lang={langOf(personId)} person={personFor(personId)} onSkip={() => player.stop()} />;
       break;
     case "processing":
-      content = <ProcessingView lang={lang} />;
+      content = <ProcessingView lang={langOf(personId)} />;
       break;
     case "retry":
       content = (
         <RetryView
-          lang={lang}
+          lang={langOf(personId)}
           attempts={view.attempts}
           reason={view.reason}
           onRetry={onMic}
@@ -562,7 +561,7 @@ export default function VoiceApp() {
             live
               ? () => {
                   pending.current = null;
-                  setView({ name: "photo", sample: false, photoOnly: true });
+                  go({ name: "photo", sample: false, photoOnly: true });
                 }
               : null
           }
@@ -570,16 +569,21 @@ export default function VoiceApp() {
       );
       break;
     case "problem":
-      content = <ProblemView lang={lang} message={view.message} canRetry={view.canRetry} onRetry={onMic} onHome={goHome} />;
+      content = (
+        <ProblemView lang={langOf(personId)} message={view.message} canRetry={view.canRetry} onRetry={onMic} onHome={goHome} />
+      );
       break;
     case "confirm": {
       const draft = view.draft;
+      const lang = langOf(draft.personId);
       content = (
         <ConfirmView
           lang={lang}
           draft={draft}
+          person={personFor(draft.personId)}
+          tone={personTone(people, draft.personId)}
           speaking={speaking}
-          onHearAgain={() => void say(readbackText(draft.plan, lang))}
+          onHearAgain={() => void say(readbackText(draft.plan, lang), lang)}
           onYes={() => void onConfirmYes(draft)}
           onNo={() => askWhatToChange(draft)}
           onVoiceAnswer={live && !draft.sample ? () => startAnswer(draft, "sayYesOrNo") : null}
@@ -590,12 +594,12 @@ export default function VoiceApp() {
     case "photo":
       content = (
         <PhotoView
-          lang={lang}
+          lang={langOf(personId)}
           sample={view.sample}
           photoOnly={view.photoOnly}
-          onPhoto={(file) => void finishWithPhoto(file)}
-          onSkip={() => void finishWithPhoto(null)}
-          onUseSample={() => void finishSample()}
+          onPhoto={(file) => void finishWithPhoto(file, personId)}
+          onSkip={() => void finishWithPhoto(null, personId)}
+          onUseSample={() => void finishSample(personId)}
         />
       );
       break;
@@ -603,7 +607,7 @@ export default function VoiceApp() {
       const draft = view.draft;
       content = (
         <FixView
-          lang={lang}
+          lang={langOf(draft.personId)}
           sample={draft.sample || !live}
           onSpeak={() => startAnswer(draft, "whatToChange")}
           onSimulate={() => void simulateCorrection(draft)}
@@ -615,82 +619,124 @@ export default function VoiceApp() {
       const visit = visits.find((v) => v.id === view.visitId);
       content = visit ? (
         <SummaryView
-          lang={lang}
+          lang={visit.language}
           visit={visit}
+          person={personFor(visit.personId)}
           justSaved={view.justSaved}
           now={now}
           onPlayRecording={visit.audio || visit.audioUrl ? () => playVisitRecording(visit) : null}
-          onToday={() => setView({ name: "today" })}
+          onToday={() => go({ name: "today" }, "fade")}
+          onHome={goHome}
         />
       ) : null;
       break;
     }
     case "history":
-      content = <HistoryView lang={lang} visits={visits} onOpen={(id) => setView({ name: "summary", visitId: id, justSaved: false })} />;
-      break;
-    case "doctor":
+      title = t(uiLang, "pastVisits");
       content = (
-        <DoctorCardView
-          patient={settings.patient}
-          language={lang}
-          visits={visits}
-          now={now}
-          onPlay={playVisitRecording}
-          onEditPatient={() => setView({ name: "patient" })}
+        <HistoryView
+          lang={uiLang}
+          people={people}
+          active={activePerson}
+          visits={personVisits}
+          onPick={onPickPerson}
+          onOpen={(id) => go({ name: "summary", visitId: id, justSaved: false })}
         />
       );
       break;
-    case "patient":
-      content = <PatientView lang={lang} patient={settings.patient} onSave={(p) => void onSavePatient(p)} />;
+    case "doctor":
+      title = "Doctor card";
+      content = (
+        <DoctorCardView
+          person={activePerson}
+          people={people}
+          visits={personVisits}
+          now={now}
+          onPick={onPickPerson}
+          onPlay={playVisitRecording}
+          onEditPerson={() => activePerson && go({ name: "person", personId: activePerson.id, from: "doctor" })}
+        />
+      );
+      break;
+    case "person": {
+      const existing = view.personId ? personFor(view.personId) : null;
+      const from = view.from;
+      title = existing ? t(uiLang, "editPerson") : t(uiLang, "addPerson");
+      content = (
+        <PersonView
+          lang={uiLang}
+          person={existing}
+          canRemove={!!existing && existing.id !== settings.ownerId}
+          onSave={(input) => void onSavePerson(input, existing, from)}
+          onRemove={async () => {
+            if (!existing) return;
+            await data.removePerson(existing.id);
+            if (settings.activePersonId === existing.id) await data.updateSettings({ activePersonId: settings.ownerId });
+            go({ name: from }, "pop");
+          }}
+        />
+      );
+      break;
+    }
+    case "settings":
+      title = t(uiLang, "settingsTitle");
+      content = (
+        <SettingsView
+          lang={uiLang}
+          people={people}
+          sampleFamily={settings.sampleFamily}
+          onLanguage={(code) => void data.updateSettings({ language: code })}
+          onEditPerson={(id) => go({ name: "person", personId: id, from: "settings" })}
+          onAddPerson={() => go({ name: "person", personId: null, from: "settings" })}
+          onDropSample={() => void onDropSample()}
+          onClearEverything={() => void onClearEverything()}
+        />
+      );
       break;
     case "today":
+      title = t(uiLang, "todayMedicines");
       content = (
         <TodayView
-          lang={lang}
-          visits={visits}
+          lang={patientLang}
+          people={people}
+          active={activePerson}
+          visits={personVisits}
           taken={taken}
           meals={settings.meals}
           now={now}
+          onPick={onPickPerson}
           onHear={(dose) => {
             player.unlock();
-            void say(reminderText(dose.medicine, lang));
+            void say(reminderText(dose.medicine, patientLang), patientLang);
           }}
-          onTaken={(dose) => void onTaken(dose)}
+          onTaken={(dose) => void data.markTaken(dose)}
         />
       );
       break;
   }
 
   const dark = view.name === "listening" || view.name === "sampleListening";
+  const tone = activePerson ? personTone(people, activePerson.id) : 0;
   return (
-    <div className={`${styles.app} ${dark ? styles.dark : ""}`} lang={lang.slice(0, 2)}>
-      <header className={styles.top}>
-        {showBack && (
-          <button
-            type="button"
-            className={styles.iconBtn}
-            // From "what should I change?" go back to the read-back, not home.
-            onClick={
-              view.name === "fix"
-                ? () => setView({ name: "confirm", draft: view.draft })
-                : view.name === "patient"
-                  ? () => setView({ name: "doctor" })
-                  : goHome
-            }
-            aria-label={t(lang, "back")}
-          >
-            <Icon name="back" size={20} />
-          </button>
-        )}
-        <h1 className={styles.topTitle}>Voice Health Card</h1>
-        {settings.language && view.name === "home" && (
-          <button type="button" className={styles.iconBtn} onClick={() => setView({ name: "language" })}>
-            <Icon name="globe" size={18} />
-            <span lang={lang.slice(0, 2)}>{languageInfo(lang).native}</span>
-          </button>
-        )}
-      </header>
-      {content}
+    <div className={`${styles.app} ${dark ? styles.dark : ""}`} lang={htmlLang(uiLang)} data-tone={tone}>
+      {(title || backTo) && <AppHeader lang={uiLang} title={title} onBack={onBack} />}
+      <ViewTransition
+        key={view.name}
+        enter={{ push: "push", pop: "pop", fade: "fade", default: "none" }}
+        exit={{ push: "push", pop: "pop", fade: "fade", default: "none" }}
+        default="none"
+      >
+        <div className={styles.viewport}>{content}</div>
+      </ViewTransition>
+      {tab && (
+        <TabBar
+          lang={uiLang}
+          current={tab}
+          onSelect={(next) => {
+            if (next !== tab) go({ name: next }, "fade");
+          }}
+        />
+      )}
     </div>
   );
 }

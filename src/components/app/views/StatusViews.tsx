@@ -1,5 +1,5 @@
 import { t, type StringKey } from "@/i18n";
-import type { LanguageCode } from "@/lib/languages";
+import { htmlLang, type LanguageCode } from "@/lib/languages";
 import styles from "../app.module.css";
 import { Icon, L } from "../ui";
 
@@ -7,7 +7,11 @@ export function ProcessingView({ lang }: { lang: LanguageCode }) {
   return (
     <div className={styles.body}>
       <div className={styles.center} role="status" aria-live="polite">
-        <div className={styles.spinner} aria-hidden="true" />
+        <span className={styles.thinking} aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </span>
         <L lang={lang} k="understanding" big />
       </div>
     </div>
@@ -35,14 +39,21 @@ export function RetryView({
   onPhotoOnly: (() => void) | null;
 }) {
   return (
-    <div className={styles.body}>
-      <div className={styles.center} role="alert">
-        <Icon name={reason === "unheard" ? "mic" : "doctor"} size={48} />
-        <L lang={lang} k={reason === "unheard" ? "couldNotHear" : "notConsultation"} big />
-        <p className={styles.rowText}>{t(lang, reason === "unheard" ? "holdCloser" : "notConsultationHint")}</p>
+    <>
+      <div className={styles.body}>
+        <div className={styles.center} role="alert">
+          <span className={styles.statusIcon}>
+            <Icon name={reason === "unheard" ? "mic" : "doctor"} size={36} />
+          </span>
+          <L lang={lang} k={reason === "unheard" ? "couldNotHear" : "notConsultation"} big />
+          <p className={styles.centerText} lang={htmlLang(lang)}>
+            {t(lang, reason === "unheard" ? "holdCloser" : "notConsultationHint")}
+          </p>
+        </div>
       </div>
       <div className={styles.footer}>
         <button type="button" className={styles.primaryBtn} onClick={onRetry}>
+          <Icon name="mic" />
           <L lang={lang} k="tryAgain" />
         </button>
         {attempts >= 2 && onPhotoOnly && (
@@ -57,7 +68,7 @@ export function RetryView({
           </button>
         )}
       </div>
-    </div>
+    </>
   );
 }
 
@@ -76,9 +87,16 @@ export function ProblemView({
   onHome: () => void;
 }) {
   return (
-    <div className={styles.body}>
-      <div className={styles.center} role="alert">
-        <p className={styles.gist}>{t(lang, message)}</p>
+    <>
+      <div className={styles.body}>
+        <div className={styles.center} role="alert">
+          <span className={styles.statusIconWarn}>
+            <Icon name="alert" size={36} />
+          </span>
+          <p className={styles.centerTitle} lang={htmlLang(lang)}>
+            {t(lang, message)}
+          </p>
+        </div>
       </div>
       <div className={styles.footer}>
         {canRetry && (
@@ -87,9 +105,10 @@ export function ProblemView({
           </button>
         )}
         <button type="button" className={styles.secondaryBtn} onClick={onHome}>
+          <Icon name="home" />
           <L lang={lang} k="home" />
         </button>
       </div>
-    </div>
+    </>
   );
 }

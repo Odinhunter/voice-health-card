@@ -4,13 +4,13 @@
  * native speaker's review (see src/i18n/README.md).
  */
 export const LANGUAGES = [
-  { code: "hi-IN", name: "Hindi", native: "हिन्दी" },
-  { code: "bn-IN", name: "Bengali", native: "বাংলা" },
-  { code: "mr-IN", name: "Marathi", native: "मराठी" },
-  { code: "ta-IN", name: "Tamil", native: "தமிழ்" },
-  { code: "te-IN", name: "Telugu", native: "తెలుగు" },
-  { code: "od-IN", name: "Odia", native: "ଓଡ଼ିଆ" },
-  { code: "en-IN", name: "English", native: "English" },
+  { code: "hi-IN", html: "hi", name: "Hindi", native: "हिन्दी" },
+  { code: "bn-IN", html: "bn", name: "Bengali", native: "বাংলা" },
+  { code: "mr-IN", html: "mr", name: "Marathi", native: "मराठी" },
+  { code: "ta-IN", html: "ta", name: "Tamil", native: "தமிழ்" },
+  { code: "te-IN", html: "te", name: "Telugu", native: "తెలుగు" },
+  { code: "od-IN", html: "or", name: "Odia", native: "ଓଡ଼ିଆ" },
+  { code: "en-IN", html: "en", name: "English", native: "English" },
 ] as const;
 
 export type LanguageCode = (typeof LANGUAGES)[number]["code"];
@@ -19,6 +19,11 @@ export const LANGUAGE_CODES = LANGUAGES.map((l) => l.code) as [LanguageCode, ...
 
 export function isLanguageCode(value: unknown): value is LanguageCode {
   return typeof value === "string" && (LANGUAGE_CODES as readonly string[]).includes(value);
+}
+
+/** The HTML lang value. Sarvam calls Odia "od-IN", but its ISO 639 code is "or". */
+export function htmlLang(code: LanguageCode): string {
+  return languageInfo(code).html;
 }
 
 export function languageInfo(code: LanguageCode) {

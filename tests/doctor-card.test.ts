@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildDoctorCard, CARD_VISIT_LIMIT } from "@/lib/doctor-card";
 import { DAY_MS, type Medicine, type Plan } from "@/lib/plan";
-import { PatientSchema, type Visit } from "@/lib/types";
+import type { Visit } from "@/lib/types";
 
 const today = new Date(2026, 10, 28, 10, 0, 0).getTime();
 
@@ -18,6 +18,7 @@ const med = (name: string, overrides: Partial<Medicine> = {}): Medicine => ({
 
 const visit = (id: string, daysAgo: number, plan: Partial<Plan>): Visit => ({
   id,
+  personId: "p1",
   createdAt: today - daysAgo * DAY_MS,
   transcript: "",
   english: "",
@@ -86,15 +87,5 @@ describe("buildDoctorCard", () => {
   it("returns all visits so none are silently dropped", () => {
     const many = Array.from({ length: CARD_VISIT_LIMIT + 3 }, (_, i) => visit(`v${i}`, i + 1, {}));
     expect(buildDoctorCard(many, today).visits).toHaveLength(CARD_VISIT_LIMIT + 3);
-  });
-});
-
-describe("PatientSchema", () => {
-  it("accepts typed details and rejects bad ones", () => {
-    expect(PatientSchema.safeParse({ name: " Sunita ", age: 58, sex: "F" }).data?.name).toBe("Sunita");
-    expect(PatientSchema.safeParse({ name: "", age: null, sex: null }).success).toBe(false);
-    expect(PatientSchema.safeParse({ name: "A", age: 200, sex: null }).success).toBe(false);
-    expect(PatientSchema.safeParse({ name: "A", age: 4.5, sex: null }).success).toBe(false);
-    expect(PatientSchema.safeParse({ name: "A".repeat(61), age: null, sex: null }).success).toBe(false);
   });
 });

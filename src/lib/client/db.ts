@@ -1,7 +1,8 @@
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
-import { isLanguageCode } from "@/lib/languages";
+import { isLanguageCode, type LanguageCode } from "@/lib/languages";
+import { PersonSchema, type Person } from "@/lib/people";
 import { PlanSchema } from "@/lib/plan";
-import { DEFAULT_SETTINGS, PatientSchema, type DoseTaken, type Settings, type Visit } from "@/lib/types";
+import { DEFAULT_SETTINGS, type DoseTaken, type Settings, type Visit } from "@/lib/types";
 
 /**
  * Everything the app remembers lives here, in the browser on this device.
@@ -11,12 +12,16 @@ import { DEFAULT_SETTINGS, PatientSchema, type DoseTaken, type Settings, type Vi
 
 interface Schema extends DBSchema {
   kv: { key: string; value: unknown };
-  visits: { key: string; value: Visit };
+  visits: { key: string; value: Visit; indexes: { byPerson: string } };
   doses: { key: string; value: DoseTaken };
   tts: { key: string; value: { audio: ArrayBuffer; type: string; savedAt: number } };
+  people: { key: string; value: Person };
 }
 
-type Store = "kv" | "visits" | "doses" | "tts";
+type Store = "kv" | "visits" | "doses" | "tts" | "people";
+const STORES: readonly Store[] = ["kv", "visits", "doses", "tts", "people"];
+const DB_NAME = "voice-health-card";
+const DB_VERSION = 2;
 
 let dbPromise: Promise<IDBPDatabase<Schema> | null> | null = null;
 const memory: Record<Store, Map<string, unknown>> = {
@@ -24,19 +29,69 @@ const memory: Record<Store, Map<string, unknown>> = {
   visits: new Map(),
   doses: new Map(),
   tts: new Map(),
+  people: new Map(),
 };
+
+/**
+ * Version 1 kept one patient inside the settings. Version 2 keeps a family:
+ * the old patient becomes the phone holder and every old visit is theirs.
+ * Runs inside the upgrade transaction, so it either all happens or none of it.
+ */
+export function legacyOwner(raw: unknown, hasVisits: boolean, now: number): Person | null {
+  const old = (raw ?? {}) as { language?: unknown; patient?: { name?: unknown; age?: unknown; sex?: unknown } | null };
+  if (!old.patient && !hasVisits) return null;
+  const language: LanguageCode = isLanguageCode(old.language) ? old.language : "en-IN";
+  const name = typeof old.patient?.name === "string" && old.patient.name.trim() ? old.patient.name.trim().slice(0, 60) : "Me";
+  const age = typeof old.patient?.age === "number" && old.patient.age >= 0 && old.patient.age <= 120 ? old.patient.age : null;
+  const sex = old.patient?.sex === "F" || old.patient?.sex === "M" || old.patient?.sex === "other" ? old.patient.sex : null;
+  return {
+    id: crypto.randomUUID(),
+    name,
+    relation: "self",
+    language,
+    birthYear: age === null ? null : new Date(now).getFullYear() - age,
+    sex,
+    createdAt: now,
+    sample: false,
+  };
+}
 
 function db(): Promise<IDBPDatabase<Schema> | null> {
   if (!dbPromise) {
     dbPromise = (async () => {
       try {
         if (typeof indexedDB === "undefined") return null;
-        const opened = await openDB<Schema>("voice-health-card", 1, {
-          upgrade(database) {
-            database.createObjectStore("kv");
-            database.createObjectStore("visits", { keyPath: "id" });
-            database.createObjectStore("doses", { keyPath: "key" });
-            database.createObjectStore("tts");
+        const opened = await openDB<Schema>(DB_NAME, DB_VERSION, {
+          async upgrade(database, oldVersion, _newVersion, tx) {
+            if (oldVersion < 1) {
+              database.createObjectStore("kv");
+              database.createObjectStore("visits", { keyPath: "id" });
+              database.createObjectStore("doses", { keyPath: "key" });
+              database.createObjectStore("tts");
+            }
+            if (oldVersion < 2) {
+              database.createObjectStore("people", { keyPath: "id" });
+              const visits = tx.objectStore("visits");
+              visits.createIndex("byPerson", "personId");
+              const kv = tx.objectStore("kv");
+              const raw = (await kv.get("settings")) as Record<string, unknown> | undefined;
+              const hasVisits = (await visits.count()) > 0;
+              const owner = legacyOwner(raw, hasVisits, Date.now());
+              if (owner) {
+                await tx.objectStore("people").put(owner);
+                let cursor = await visits.openCursor();
+                while (cursor) {
+                  await cursor.update({ ...cursor.value, personId: owner.id });
+                  cursor = await cursor.continue();
+                }
+              }
+              if (raw) {
+                const rest = { ...raw };
+                delete rest.patient;
+                delete rest.seeded;
+                await kv.put({ ...rest, ownerId: owner?.id ?? null, activePersonId: owner?.id ?? null, sampleFamily: false }, "settings");
+              }
+            }
           },
         });
         // Ask the browser not to clear our data under storage pressure.
@@ -50,7 +105,15 @@ function db(): Promise<IDBPDatabase<Schema> | null> {
   return dbPromise;
 }
 
-async function getAll<T>(store: "visits" | "doses"): Promise<T[]> {
+/** Tests only: forget the open connection so the next call opens the database again. */
+export async function resetForTests(): Promise<void> {
+  const d = await dbPromise;
+  d?.close();
+  dbPromise = null;
+  for (const m of Object.values(memory)) m.clear();
+}
+
+async function getAll<T>(store: "visits" | "doses" | "people"): Promise<T[]> {
   const d = await db();
   if (!d) return [...memory[store].values()] as T[];
   try {
@@ -87,22 +150,60 @@ export async function loadSettings(): Promise<Settings> {
   return {
     language: isLanguageCode(s.language) ? s.language : null,
     meals: s.meals && typeof s.meals.breakfast === "number" ? s.meals : DEFAULT_SETTINGS.meals,
-    seeded: s.seeded === true,
-    patient: PatientSchema.nullable().catch(null).parse(s.patient ?? null),
+    ownerId: typeof s.ownerId === "string" ? s.ownerId : null,
+    activePersonId: typeof s.activePersonId === "string" ? s.activePersonId : null,
+    sampleFamily: s.sampleFamily === true,
   };
 }
 
 export const saveSettings = (settings: Settings) => put("kv", settings, "settings");
 
-/** Loads visits, skipping any record that does not match the expected shape. */
-export async function loadVisits(): Promise<Visit[]> {
+/**
+ * Loads visits, skipping any record that does not match the expected shape.
+ * A visit with no person (should not happen after the upgrade) goes to the phone holder.
+ */
+export async function loadVisits(ownerId: string | null): Promise<Visit[]> {
   const all = await getAll<Visit>("visits");
   return all
     .filter((v) => typeof v?.id === "string" && typeof v.createdAt === "number" && PlanSchema.safeParse(v.plan).success)
+    .map((v) => (typeof v.personId === "string" ? v : { ...v, personId: ownerId ?? "" }))
     .sort((a, b) => b.createdAt - a.createdAt);
 }
 
 export const saveVisit = (visit: Visit) => put("visits", visit);
+
+/** Loads the family, skipping any record that does not match the expected shape. */
+export async function loadPeople(): Promise<Person[]> {
+  const all = await getAll<unknown>("people");
+  return all.flatMap((p) => {
+    const parsed = PersonSchema.safeParse(p);
+    return parsed.success ? [parsed.data] : [];
+  });
+}
+
+export const savePerson = (person: Person) => put("people", person);
+
+async function remove(store: Store, key: string): Promise<void> {
+  memory[store].delete(key);
+  const d = await db();
+  if (!d) return;
+  try {
+    await d.delete(store, key);
+  } catch {
+    // The in-memory copy is already gone.
+  }
+}
+
+/** Removes a person with everything recorded for them: visits and doses marked taken. */
+export async function deletePerson(personId: string, visits: readonly Visit[], doses: readonly DoseTaken[]): Promise<void> {
+  const theirVisits = visits.filter((v) => v.personId === personId).map((v) => v.id);
+  const theirDoses = doses.filter((d) => theirVisits.some((id) => d.key.startsWith(`${id}:`))).map((d) => d.key);
+  await Promise.all([
+    ...theirVisits.map((id) => remove("visits", id)),
+    ...theirDoses.map((key) => remove("doses", key)),
+    remove("people", personId),
+  ]);
+}
 
 export const loadDoses = () => getAll<DoseTaken>("doses");
 export const saveDose = (dose: DoseTaken) => put("doses", dose);
@@ -130,7 +231,7 @@ export async function clearAll(): Promise<void> {
   const d = await db();
   if (!d) return;
   try {
-    await Promise.all((["kv", "visits", "doses", "tts"] as const).map((s) => d.clear(s)));
+    await Promise.all(STORES.map((s) => d.clear(s)));
   } catch {
     // ignore
   }

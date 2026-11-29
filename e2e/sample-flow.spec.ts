@@ -1,0 +1,62 @@
+import { expect, test } from "@playwright/test";
+import { t } from "../src/i18n";
+import { watchForErrors } from "./helpers";
+
+// Sunita (the sample phone holder) hears read-backs in Hindi; the screens are in English.
+const hi = (key: Parameters<typeof t>[1]) => t("hi-IN", key);
+
+test("a judge with no key can run the whole sample visit", async ({ page }) => {
+  const noErrors = watchForErrors(page);
+
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Voice Health Card");
+  await page.getByRole("button", { name: "Try with a sample family" }).click();
+
+  // Home: the family, with Sunita picked.
+  await expect(page).toHaveURL(/\/app$/);
+  await expect(page.getByRole("heading", { name: "Hello, Sunita" })).toBeVisible();
+  const family = page.getByRole("radiogroup", { name: "Who is this visit for?" });
+  await expect(family.getByRole("radio")).toHaveCount(3);
+  await expect(family.getByRole("radio", { name: /Sunita/ })).toHaveAttribute("aria-checked", "true");
+
+  // The doctor "speaks" (a recording plays), then the sample prescription.
+  await page.getByRole("button", { name: hi("speak") }).click();
+  await page.getByRole("button", { name: new RegExp(hi("done")) }).click();
+  await page.getByRole("button", { name: new RegExp(hi("useSamplePhoto")) }).click();
+
+  // The read-back, in Hindi, with the unclear name flagged.
+  await expect(page.getByRole("heading", { name: new RegExp(hi("isThisRight")) })).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText("Amlodipine", { exact: true })).toBeVisible();
+  await expect(page.getByText("Metformin", { exact: true })).toBeVisible();
+  await expect(page.getByText(hi("pleaseCheck")).first()).toBeVisible();
+  await expect(page.locator('[lang="hi"]').first()).toBeVisible();
+
+  await page.getByRole("button", { name: new RegExp(hi("yesCorrect")) }).click();
+  await expect(page.getByRole("status").filter({ hasText: hi("saved") })).toBeVisible();
+
+  // Medicines: mark one taken, and it stays taken after a reload.
+  await page.getByRole("button", { name: new RegExp(hi("todayMedicines")) }).click();
+  await expect(page.getByRole("heading", { name: "Today's medicines", level: 1 })).toBeVisible();
+  const takeButtons = page.getByRole("button", { name: hi("taken"), exact: true });
+  const before = await takeButtons.count();
+  expect(before).toBeGreaterThan(0);
+  await takeButtons.last().click();
+  await expect(takeButtons).toHaveCount(before - 1);
+
+  await page.reload();
+  await page.getByRole("button", { name: "Medicines" }).click();
+  await expect(page.getByRole("heading", { name: "Today's medicines", level: 1 })).toBeVisible();
+  await expect(page.getByRole("button", { name: hi("taken"), exact: true })).toHaveCount(before - 1);
+
+  // Doctor card: in English, both medicines, the unclear name called out.
+  await page.getByRole("button", { name: "Doctor card" }).click();
+  await expect(page.getByText("Sunita Sharma")).toBeVisible();
+  await expect(page.getByText("name unclear, check prescription")).toBeVisible();
+
+  // Ramesh's card shows his own earlier visit, not Sunita's.
+  await page.getByRole("radio", { name: /Ramesh/ }).click();
+  await expect(page.getByText("Ramesh Sharma")).toBeVisible();
+  await expect(page.getByText("Fever and cough").first()).toBeVisible();
+
+  noErrors();
+});

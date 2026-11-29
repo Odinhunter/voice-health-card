@@ -1,5 +1,5 @@
 import { t } from "@/i18n";
-import type { LanguageCode } from "@/lib/languages";
+import { htmlLang, type LanguageCode } from "@/lib/languages";
 import { SAMPLE_REPLY_ENGLISH, SAMPLE_REPLY_TEXT } from "@/lib/sample";
 import styles from "../app.module.css";
 import { Icon, L } from "../ui";
@@ -20,29 +20,43 @@ export function FixView({
   onSimulate: () => void;
 }) {
   return (
-    <div className={styles.body}>
-      <div className={styles.home}>
-        <L lang={lang} k="whatToChange" big />
+    <>
+      <div className={styles.body}>
+        <h1 className={styles.screenTitle}>
+          <L lang={lang} k="whatToChange" big />
+        </h1>
         {sample ? (
           <>
-            <p className={styles.banner}>{t(lang, "fixNeedsKey")}</p>
-            <button type="button" className={styles.primaryBtn} onClick={onSimulate}>
-              <Icon name="play" />
-              <span className={styles.label}>
-                <span className={styles.native}>
-                  {t(lang, "simulatedReply")}: <span lang="hi">“{SAMPLE_REPLY_TEXT}”</span>
-                </span>
-                <span className={styles.caption}>“{SAMPLE_REPLY_ENGLISH}”</span>
+            <p className={styles.note} lang={htmlLang(lang)}>
+              {t(lang, "fixNeedsKey")}
+            </p>
+            <blockquote className={styles.quote}>
+              <span lang="hi">“{SAMPLE_REPLY_TEXT}”</span>
+              <span className={styles.quoteEnglish} lang="en">
+                “{SAMPLE_REPLY_ENGLISH}”
               </span>
-            </button>
+            </blockquote>
           </>
         ) : (
-          <button type="button" className={styles.mic} onClick={onSpeak}>
-            <Icon name="mic" size={56} />
-            <L lang={lang} k="speakNow" />
-          </button>
+          <div className={styles.micArea}>
+            <span className={styles.micWrap}>
+              <span className={styles.micHalo} aria-hidden="true" />
+              <button type="button" className={styles.mic} onClick={onSpeak}>
+                <Icon name="mic" size={56} />
+                <span className={styles.micLabel}>{t(lang, "speakNow")}</span>
+              </button>
+            </span>
+          </div>
         )}
       </div>
-    </div>
+      {sample && (
+        <div className={styles.footer}>
+          <button type="button" className={styles.primaryBtn} onClick={onSimulate}>
+            <Icon name="play" />
+            <L lang={lang} k="simulatedReply" />
+          </button>
+        </div>
+      )}
+    </>
   );
 }
