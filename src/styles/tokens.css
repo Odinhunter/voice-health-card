@@ -45,6 +45,31 @@
   --tone-3: #4d7c0f;
   --tone-3-soft: #ecf5dd;
 
+  /*
+   * Time of day: one gentle colour per part of the day, so a glance tells
+   * morning from night. Used only on the time icon, the section heading and
+   * the next-dose card's tint; never on buttons, and never orange or red
+   * (amber means "please check", red means an error).
+   * ink: heading text and icon outline (AA on white); fill: the sun or moon
+   * itself; soft: tile and card tint; line: the border of that part's list.
+   */
+  --time-morning-ink: #8a5a00;
+  --time-morning-fill: #f6bd16;
+  --time-morning-soft: #fffaea;
+  --time-morning-line: #f6e7b8;
+  --time-afternoon-ink: #0b5f8a;
+  --time-afternoon-fill: #f6bd16;
+  --time-afternoon-soft: #e8f5fd;
+  --time-afternoon-line: #bfe3f7;
+  --time-evening-ink: #7a2fb8;
+  --time-evening-fill: #c99bf2;
+  --time-evening-soft: #f6efff;
+  --time-evening-line: #e4d2fb;
+  --time-night-ink: #3b3a9e;
+  --time-night-fill: #a9b2f5;
+  --time-night-soft: #eef0fe;
+  --time-night-line: #cfd5fb;
+
   /* Type: Noto Sans covers every script the app speaks */
   --font: var(--font-latin), var(--font-devanagari), var(--font-bengali), var(--font-tamil), var(--font-telugu),
     var(--font-oriya), system-ui, sans-serif;

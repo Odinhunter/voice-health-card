@@ -3,10 +3,11 @@ import { PersonSwitch } from "@/components/people/PersonSwitch";
 import { formatTime } from "@/lib/format";
 import { htmlLang, type LanguageCode } from "@/lib/languages";
 import type { Person } from "@/lib/people";
+import { TIMINGS } from "@/lib/plan";
 import { dosesForDay, nextDose, type Dose } from "@/lib/schedule";
 import type { DoseTaken, MealTimes, Visit } from "@/lib/types";
 import styles from "../app.module.css";
-import { CheckTag, Icon, L, TIMING_ICON } from "../ui";
+import { CheckTag, Icon, L, TimeTile } from "../ui";
 
 /** What to take now and the rest of today, for the person whose card is open. */
 export function TodayView({
@@ -37,25 +38,32 @@ export function TodayView({
   const doneKeys = new Set(taken.map((d) => d.key));
   const today = dosesForDay(visits, now, meals);
   const doneCount = today.filter((d) => doneKeys.has(d.key)).length;
+  // Today's doses in the order of the day, one group per part of the day.
+  const slots = TIMINGS.map((timing) => ({ timing, doses: today.filter((d) => d.timing === timing) })).filter((s) => s.doses.length > 0);
 
   return (
     <div className={styles.body} lang={htmlLang(lang)}>
       <PersonSwitch lang={lang} people={people} active={active} onPick={onPick} label={t(lang, "whoIsThisFor")} />
 
       {next ? (
-        <section className={styles.doseCard} aria-labelledby="next-dose">
+        <section className={`${styles.doseCard} ${styles.timed}`} data-time={next.dose.timing} aria-labelledby="next-dose">
+          <p className={styles.doseWhen}>
+            <TimeTile timing={next.dose.timing} />
+            <span>
+              {t(lang, "nextDose")} · {next.tomorrow && <>{t(lang, "tomorrow")} · </>}
+              {t(lang, `timing.${next.dose.timing}`)} · {formatTime(next.dose.at, lang)}
+            </span>
+          </p>
           <h2 id="next-dose" className={styles.doseName} lang="en">
             {next.dose.medicine.name}
             {next.dose.medicine.strength && <span className={styles.doseStrength}>{next.dose.medicine.strength}</span>}
           </h2>
-          <p className={styles.doseMeta}>
-            <span>
-              {t(lang, "nextDose")} · {next.tomorrow && <>{t(lang, "tomorrow")} · </>}
-              {formatTime(next.dose.at, lang)} · {t(lang, `timing.${next.dose.timing}`)}
-              {next.dose.medicine.food && <> · {t(lang, `food.${next.dose.medicine.food}`)}</>}
-            </span>
-            {next.dose.medicine.nameStatus === "unclear" && <CheckTag lang={lang} />}
-          </p>
+          {(next.dose.medicine.food || next.dose.medicine.nameStatus === "unclear") && (
+            <p className={styles.doseMeta}>
+              {next.dose.medicine.food && <span>{t(lang, `food.${next.dose.medicine.food}`)}</span>}
+              {next.dose.medicine.nameStatus === "unclear" && <CheckTag lang={lang} />}
+            </p>
+          )}
           <div className={styles.doseActions}>
             <button type="button" className={styles.secondaryBtn} onClick={() => onHear(next.dose)}>
               <Icon name="speaker" />
@@ -84,43 +92,64 @@ export function TodayView({
               {doneCount}/{today.length}
             </span>
           </h2>
-          <ul className={styles.group}>
-            {today.map((d) => {
-              const done = doneKeys.has(d.key);
+          <div className={styles.slots}>
+            {slots.map(({ timing, doses }) => {
+              const slotDone = doses.filter((d) => doneKeys.has(d.key)).length;
               return (
-                <li key={d.key} className={done ? styles.doseRowTaken : styles.doseRow}>
-                  <span className={styles.doseRowIcon} aria-hidden="true">
-                    <Icon name={TIMING_ICON[d.timing]} size={20} />
-                  </span>
-                  <span className={styles.doseRowText}>
-                    <span className={styles.doseRowName} lang="en">
-                      {d.medicine.name}
-                      {d.medicine.strength && <span className={styles.medStrength}> {d.medicine.strength}</span>}
-                    </span>
-                    {d.medicine.nameStatus === "unclear" && (
-                      <span className={styles.rowFlag}>
-                        <CheckTag lang={lang} />
+                <section key={timing} className={styles.timed} data-time={timing} aria-labelledby={`slot-${timing}`}>
+                  <h3 id={`slot-${timing}`} className={styles.slotHead}>
+                    <TimeTile timing={timing} size="sm" />
+                    <span className={styles.slotName}>{t(lang, `timing.${timing}`)}</span>
+                    {slotDone === doses.length ? (
+                      <span className={styles.slotDone}>
+                        <Icon name="check" size={16} />
+                        {t(lang, "taken")}
+                      </span>
+                    ) : (
+                      <span className={styles.slotCount} aria-label={`${slotDone} / ${doses.length}`}>
+                        {slotDone}/{doses.length}
                       </span>
                     )}
-                    <span className={styles.doseRowMeta}>
-                      {formatTime(d.at, lang)} · {t(lang, `timing.${d.timing}`)}
-                    </span>
-                  </span>
-                  {done ? (
-                    <span className={styles.doneMark} role="img" aria-label={t(lang, "taken")}>
-                      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-                        <path d="M5 12.5l4.5 4.5L19 7.5" />
-                      </svg>
-                    </span>
-                  ) : (
-                    <button type="button" className={styles.takeBtn} onClick={() => onTaken(d)}>
-                      {t(lang, "taken")}
-                    </button>
-                  )}
-                </li>
+                  </h3>
+                  <ul className={styles.slotList}>
+                    {doses.map((d) => {
+                      const done = doneKeys.has(d.key);
+                      return (
+                        <li key={d.key} className={done ? styles.doseRowTaken : styles.doseRow}>
+                          <span className={styles.doseRowText}>
+                            <span className={styles.doseRowName} lang="en">
+                              {d.medicine.name}
+                              {d.medicine.strength && <span className={styles.medStrength}> {d.medicine.strength}</span>}
+                            </span>
+                            {d.medicine.nameStatus === "unclear" && (
+                              <span className={styles.rowFlag}>
+                                <CheckTag lang={lang} />
+                              </span>
+                            )}
+                            <span className={styles.doseRowMeta}>
+                              {formatTime(d.at, lang)}
+                              {d.medicine.food && <> · {t(lang, `food.${d.medicine.food}`)}</>}
+                            </span>
+                          </span>
+                          {done ? (
+                            <span className={styles.doneMark} role="img" aria-label={t(lang, "taken")}>
+                              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                                <path d="M5 12.5l4.5 4.5L19 7.5" />
+                              </svg>
+                            </span>
+                          ) : (
+                            <button type="button" className={styles.takeBtn} onClick={() => onTaken(d)}>
+                              {t(lang, "taken")}
+                            </button>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
               );
             })}
-          </ul>
+          </div>
         </section>
       )}
     </div>

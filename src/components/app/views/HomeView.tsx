@@ -6,7 +6,7 @@ import type { Person } from "@/lib/people";
 import { nextDose, type Dose } from "@/lib/schedule";
 import type { DoseTaken, MealTimes, Visit } from "@/lib/types";
 import styles from "../app.module.css";
-import { CheckTag, Icon, TIMING_ICON } from "../ui";
+import { CheckTag, Icon, TimeTile } from "../ui";
 
 /**
  * Who the visit is for, what to take next, and the big Speak button. The
@@ -95,7 +95,7 @@ export function HomeView({
         <section className={styles.nextCard} aria-labelledby="home-next">
           <button type="button" className={styles.nextOpen} onClick={onToday}>
             <span className={styles.nextIcon} aria-hidden="true">
-              <Icon name={TIMING_ICON[next.dose.timing]} size={26} />
+              <TimeTile timing={next.dose.timing} size="lg" />
             </span>
             <span className={styles.nextText}>
               <span id="home-next" className={styles.nextName} lang="en">

@@ -497,14 +497,7 @@
 
 .nextIcon {
   display: grid;
-  place-items: center;
   flex: 0 0 auto;
-  width: 52px;
-  height: 52px;
-  border-radius: var(--r-md);
-  background: var(--c-bg);
-  color: var(--c-brand);
-  box-shadow: var(--shadow-1);
 }
 
 .nextText {
@@ -1139,6 +1132,11 @@
   color: var(--c-ink);
 }
 
+/* A time chip ("Morning", "Night") keeps its grey pill; only its icon takes the time colour. */
+.chip.timed svg {
+  color: var(--t-ink);
+}
+
 .chipMissing,
 .checkTag {
   background: var(--c-warn-soft);
@@ -1310,11 +1308,141 @@
 }
 
 /* ---------- Medicines today ---------- */
+/* ---------- Time of day ---------- */
+/* Any element marked .timed with data-time picks up that part of the day's colours. */
+.timed[data-time="morning"] {
+  --t-ink: var(--time-morning-ink);
+  --t-fill: var(--time-morning-fill);
+  --t-soft: var(--time-morning-soft);
+  --t-line: var(--time-morning-line);
+}
+.timed[data-time="afternoon"] {
+  --t-ink: var(--time-afternoon-ink);
+  --t-fill: var(--time-afternoon-fill);
+  --t-soft: var(--time-afternoon-soft);
+  --t-line: var(--time-afternoon-line);
+}
+.timed[data-time="evening"] {
+  --t-ink: var(--time-evening-ink);
+  --t-fill: var(--time-evening-fill);
+  --t-soft: var(--time-evening-soft);
+  --t-line: var(--time-evening-line);
+}
+.timed[data-time="night"] {
+  --t-ink: var(--time-night-ink);
+  --t-fill: var(--time-night-fill);
+  --t-soft: var(--time-night-soft);
+  --t-line: var(--time-night-line);
+}
+
+.timeTile,
+.timeTileSm,
+.timeTileLg {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--t-soft);
+  color: var(--t-ink);
+}
+
+.timeTile {
+  width: 40px;
+  height: 40px;
+}
+
+.timeTileSm {
+  width: 30px;
+  height: 30px;
+}
+
+.timeTileLg {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--r-md);
+}
+
+/* The sun's disc, the setting sun and the moon are filled; the rays stay as lines. */
+.timeTile svg > circle:first-child,
+.timeTile svg > path:first-child,
+.timeTileSm svg > circle:first-child,
+.timeTileSm svg > path:first-child,
+.timeTileLg svg > circle:first-child,
+.timeTileLg svg > path:first-child,
+.chip.timed svg > circle:first-child,
+.chip.timed svg > path:first-child {
+  fill: var(--t-fill);
+}
+
+/* ---------- Medicines (today) ---------- */
+/* The next dose, tinted with its time of day; the buttons stay teal. */
 .doseCard {
   margin: var(--s-2) 0 0;
   padding: var(--s-5);
+  border: 1px solid var(--t-line, transparent);
   border-radius: var(--r-lg);
-  background: var(--c-brand-soft);
+  background: var(--t-soft, var(--c-brand-soft));
+}
+
+.doseWhen {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin: 0 0 var(--s-4);
+  color: var(--t-ink, var(--c-ink-2));
+  font-size: var(--t-sm);
+  font-weight: 700;
+}
+
+/* One group per part of the day: a coloured heading, then that part's medicines. */
+.slots {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-6);
+}
+
+.slotHead {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin: 0 0 var(--s-3);
+  color: var(--t-ink);
+  font-size: var(--t-md);
+  font-weight: 700;
+}
+
+.slotName {
+  flex: 1 1 auto;
+}
+
+.slotCount {
+  color: var(--c-ink-3);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.slotDone {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--c-ok);
+  font-size: var(--t-sm);
+  font-weight: 700;
+}
+
+.slotList {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--t-line);
+  border-radius: var(--r-lg);
+  background: var(--c-bg);
+  list-style: none;
+}
+
+.slotList > li + li {
+  border-top: 1px solid var(--c-line);
 }
 
 .doseMeta {
@@ -1322,7 +1450,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--s-2);
-  margin: 0 0 var(--s-5);
+  margin: 0;
   color: var(--c-ink-2);
   font-weight: 600;
 }
@@ -1347,6 +1475,7 @@
 }
 
 .doseActions {
+  margin-top: var(--s-4);
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--s-3);
@@ -1370,8 +1499,8 @@
   display: flex;
   align-items: center;
   gap: var(--s-3);
-  min-height: 72px;
-  padding: var(--s-3) var(--s-4);
+  min-height: 76px;
+  padding: var(--s-3) var(--s-4) var(--s-3) var(--s-5);
   transition: background var(--dur-2) var(--ease-out);
 }
 

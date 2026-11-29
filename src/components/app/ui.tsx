@@ -163,3 +163,17 @@ export function Icon({ name, size = 24, className }: { name: IconName; size?: nu
 }
 
 export const TIMING_ICON = { morning: "sun", afternoon: "noon", evening: "sunset", night: "moon" } as const;
+
+/**
+ * The time of day as a coloured tile: a gold sun for morning, a sun on pale
+ * sky for afternoon, a violet sunset for evening, an indigo moon for night.
+ * Always shown next to the time's name, so colour is never the only clue.
+ */
+export function TimeTile({ timing, size = "md" }: { timing: keyof typeof TIMING_ICON; size?: "sm" | "md" | "lg" }) {
+  const px = size === "sm" ? 18 : size === "lg" ? 26 : 22;
+  return (
+    <span className={`${styles.timed} ${size === "sm" ? styles.timeTileSm : size === "lg" ? styles.timeTileLg : styles.timeTile}`} data-time={timing} aria-hidden="true">
+      <Icon name={TIMING_ICON[timing]} size={px} />
+    </span>
+  );
+}

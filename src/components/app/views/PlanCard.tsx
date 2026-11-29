@@ -88,7 +88,7 @@ function MedicineRow({ m, lang, course, onRemove, onPick }: { m: Medicine; lang:
         {!m.strength && <span className={styles.chipMissing}>{t(lang, "strengthNotSaid")}</span>}
         {timings.length > 0 ? (
           timings.map((x) => (
-            <span key={x} className={styles.chip}>
+            <span key={x} className={`${styles.chip} ${styles.timed}`} data-time={x}>
               <Icon name={TIMING_ICON[x]} size={16} />
               {t(lang, `timing.${x}`)}
             </span>
