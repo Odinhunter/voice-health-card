@@ -13,9 +13,22 @@
 }
 
 .screen {
+  display: flex;
+  flex-direction: column;
   height: 100%;
   overflow: hidden;
   background: var(--c-bg);
+}
+
+.content {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* The drawn status bar is only for the laptop frame. */
+.statusBar {
+  display: none;
 }
 
 /* Laptop and wider: a short guide on the left, the app in a phone frame on the right. */
@@ -24,30 +37,174 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: var(--s-10);
+    gap: 96px;
     padding: var(--s-7);
-    background: var(--c-surface);
+    background:
+      radial-gradient(640px 520px at 78% 30%, rgb(14 124 134 / 0.16), transparent 70%),
+      radial-gradient(520px 480px at 18% 80%, rgb(29 78 216 / 0.08), transparent 70%),
+      radial-gradient(480px 420px at 95% 95%, rgb(190 24 93 / 0.06), transparent 70%),
+      #f4f8f9;
   }
 
   .about {
     display: block;
-    max-width: 400px;
+    max-width: 380px;
   }
 
+  /* A thin metal edge, side buttons and a soft two-layer shadow. */
   .device {
+    position: relative;
     flex: 0 0 auto;
-    width: 404px;
-    height: min(868px, calc(100dvh - 64px));
-    padding: 12px;
-    border-radius: 56px;
-    background: var(--c-ink);
-    box-shadow: var(--shadow-2), 0 40px 80px rgb(15 23 42 / 0.18);
+    width: 396px;
+    height: min(856px, calc(100dvh - 64px));
+    padding: 9px;
+    border-radius: 58px;
+    background: linear-gradient(150deg, #3b4656, #121a26 35%, #1f2937 70%, #0b111b);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.12),
+      inset 0 0 0 3px #0b111b,
+      0 2px 4px rgb(15 23 42 / 0.12),
+      0 24px 48px -12px rgb(15 23 42 / 0.28),
+      0 60px 120px -40px rgb(14 124 134 / 0.35);
+  }
+
+  .device::before,
+  .device::after {
+    content: "";
+    position: absolute;
+    width: 4px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #0b111b, #3b4656);
+  }
+
+  /* Volume on the left, power on the right. */
+  .device::before {
+    left: -3px;
+    top: 168px;
+    height: 116px;
+    box-shadow: 0 -56px 0 -18px #2a3442;
+  }
+
+  .device::after {
+    right: -3px;
+    top: 210px;
+    height: 84px;
+    background: linear-gradient(270deg, #0b111b, #3b4656);
   }
 
   .screen {
-    border-radius: 44px;
-    /* Keeps fixed and sticky children inside the frame. */
+    position: relative;
+    border-radius: 49px;
+  }
+
+  /* The home bar at the bottom of the screen. */
+  .screen::after {
+    content: "";
+    position: absolute;
+    bottom: 7px;
+    left: 50%;
+    z-index: 5;
+    width: 128px;
+    height: 5px;
+    border-radius: 999px;
+    background: rgb(15 23 42 / 0.85);
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  .screen:has([data-dark])::after {
+    background: rgb(255 255 255 / 0.8);
+  }
+
+  .content {
+    /* Keeps fixed and sticky children inside the frame, under the status bar. */
     transform: translateZ(0);
+    /* Room for the drawn home bar, as a real phone's safe area gives. */
+    --frame-bottom: 14px;
+  }
+
+  /* Time on the left, the Dynamic Island in the middle, signal, Wi-Fi and battery on the right. */
+  .statusBar {
+    position: relative;
+    display: grid;
+    flex: 0 0 auto;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    height: 54px;
+    padding: 0 30px 0 34px;
+    background: var(--c-bg);
+    color: var(--c-ink);
+    transition:
+      background var(--dur-3) var(--ease-out),
+      color var(--dur-3) var(--ease-out);
+  }
+
+  /* On the dark listening screen the bar turns dark with it. */
+  .screen:has([data-dark]) .statusBar {
+    background: var(--c-stage);
+    color: #ffffff;
+  }
+
+  .clock {
+    justify-self: start;
+    padding-left: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .island {
+    width: 122px;
+    height: 35px;
+    margin-top: 2px;
+    border-radius: 999px;
+    background: #000000;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04);
+  }
+
+  .sysIcons {
+    display: inline-flex;
+    justify-self: end;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .sysIcons svg {
+    fill: currentColor;
+  }
+
+  .battery {
+    position: relative;
+    display: inline-block;
+    width: 25px;
+    height: 12px;
+    margin-right: 3px;
+    padding: 1.5px;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    opacity: 0.95;
+  }
+
+  /* The battery's small cap on the right. */
+  .battery::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    right: -3.5px;
+    width: 2px;
+    height: 4px;
+    border-radius: 0 1px 1px 0;
+    background: currentColor;
+    opacity: 0.5;
+  }
+
+  .batteryFill {
+    display: block;
+    width: 78%;
+    height: 100%;
+    border-radius: 2px;
+    background: currentColor;
   }
 }
 
@@ -65,18 +222,47 @@
 }
 
 .title {
-  margin: 0 0 var(--s-4);
-  font-size: var(--t-xl);
+  margin: 0 0 var(--s-5);
+  font-family: var(--display);
+  font-size: var(--t-2xl);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
 }
 
 .steps {
-  margin: 0 0 var(--s-6);
-  padding-left: var(--s-5);
+  margin: 0 0 var(--s-7);
+  padding: 0;
   color: var(--c-ink-2);
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  position: relative;
+  padding-left: 44px;
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--c-bg);
+  color: var(--c-brand-strong);
+  font-size: var(--t-xs);
+  font-weight: 700;
+  box-shadow: var(--shadow-1);
 }
 
 .steps li + li {
-  margin-top: var(--s-2);
+  margin-top: var(--s-4);
 }
 
 .live,

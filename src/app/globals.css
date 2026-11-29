@@ -111,6 +111,27 @@ input {
   animation-fill-mode: both;
 }
 
+/*
+ * Screens slide inside their own box. The browser draws transitions above the
+ * whole page, so without this a sliding screen shows outside the phone frame
+ * on a laptop. The page-wide (root) snapshot is left unclipped.
+ */
+::view-transition-image-pair(*) {
+  overflow: clip;
+}
+::view-transition-image-pair(root) {
+  overflow: visible;
+}
+/* In the laptop frame the screen's bottom corners are rounded; match them while sliding. */
+@media (min-width: 900px) {
+  ::view-transition-image-pair(*) {
+    border-radius: 0 0 49px 49px;
+  }
+  ::view-transition-image-pair(root) {
+    border-radius: 0;
+  }
+}
+
 ::view-transition-new(.push) {
   animation-name: vt-in-right;
   animation-duration: var(--dur-3);
