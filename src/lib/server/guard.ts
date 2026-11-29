@@ -33,19 +33,24 @@ export function createGuard(env: Readonly<Record<string, string | undefined>> = 
     return { count: current.count + 1, resetAt: current.resetAt };
   }
 
+  function startOfDay(t: number) {
+    const todayKey = new Date(t).toISOString().slice(0, 10);
+    if (day.key !== todayKey) day = { key: todayKey, used: 0 };
+  }
+
   return {
     /**
-     * Call once per incoming request. `cost` is how many Sarvam calls the
-     * request will make.
+     * The cheap checks, before a request's body is even read: same origin,
+     * the per-minute limits (every request counts, valid or not), and enough
+     * of today's budget left for `cost` Sarvam calls. Nothing is charged yet.
      */
-    check(request: Request, cost: number): GuardResult {
+    admit(request: Request, cost: number): GuardResult {
       // Browsers send Sec-Fetch-Site on every request and pages cannot fake it.
       const site = request.headers.get("sec-fetch-site");
       if (site && site !== "same-origin" && site !== "none") return { ok: false, reason: "forbidden" };
 
       const t = now();
-      const todayKey = new Date(t).toISOString().slice(0, 10);
-      if (day.key !== todayKey) day = { key: todayKey, used: 0 };
+      startOfDay(t);
       if (day.used + cost > dailyCalls) return { ok: false, reason: "budget_exhausted" };
 
       // The forwarded address can be spoofed, so the global cap is the real backstop.
@@ -56,9 +61,20 @@ export function createGuard(env: Readonly<Record<string, string | undefined>> = 
 
       clients.set(client, nextClient);
       global = nextGlobal;
-      day.used += cost;
       if (clients.size > 10_000) clients.clear(); // bound memory
       return { ok: true };
+    },
+    /** Charges today's budget, once the request has proved valid and is about to call Sarvam. */
+    charge(cost: number): GuardResult {
+      startOfDay(now());
+      if (day.used + cost > dailyCalls) return { ok: false, reason: "budget_exhausted" };
+      day.used += cost;
+      return { ok: true };
+    },
+    /** Both at once, for a request with nothing to validate. */
+    check(request: Request, cost: number): GuardResult {
+      const admitted = this.admit(request, cost);
+      return admitted.ok ? this.charge(cost) : admitted;
     },
     usage() {
       return { day: day.key, used: day.used, limit: dailyCalls };

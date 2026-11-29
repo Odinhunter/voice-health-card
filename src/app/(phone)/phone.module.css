@@ -1,0 +1,104 @@
+/* Phone: the screen is the app. */
+.stage {
+  min-height: 100dvh;
+  background: var(--c-bg);
+}
+
+.about {
+  display: none;
+}
+
+.device {
+  height: 100dvh;
+}
+
+.screen {
+  height: 100%;
+  overflow: hidden;
+  background: var(--c-bg);
+}
+
+/* Laptop and wider: a short guide on the left, the app in a phone frame on the right. */
+@media (min-width: 900px) {
+  .stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-10);
+    padding: var(--s-7);
+    background: var(--c-surface);
+  }
+
+  .about {
+    display: block;
+    max-width: 400px;
+  }
+
+  .device {
+    flex: 0 0 auto;
+    width: 404px;
+    height: min(868px, calc(100dvh - 64px));
+    padding: 12px;
+    border-radius: 56px;
+    background: var(--c-ink);
+    box-shadow: var(--shadow-2), 0 40px 80px rgb(15 23 42 / 0.18);
+  }
+
+  .screen {
+    border-radius: 44px;
+    /* Keeps fixed and sticky children inside the frame. */
+    transform: translateZ(0);
+  }
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-sm);
+  margin-bottom: var(--s-5);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+.title {
+  margin: 0 0 var(--s-4);
+  font-size: var(--t-xl);
+}
+
+.steps {
+  margin: 0 0 var(--s-6);
+  padding-left: var(--s-5);
+  color: var(--c-ink-2);
+}
+
+.steps li + li {
+  margin-top: var(--s-2);
+}
+
+.live,
+.sample {
+  margin: 0;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-sm);
+  font-size: var(--t-sm);
+}
+
+.live {
+  background: var(--c-ok-soft);
+  color: var(--c-ok);
+}
+
+.sample {
+  background: var(--c-brand-soft);
+  color: var(--c-brand-strong);
+}
+
+.note {
+  margin: var(--s-5) 0 0;
+  font-size: var(--t-xs);
+  color: var(--c-ink-3);
+}

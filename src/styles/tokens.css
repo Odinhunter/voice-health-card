@@ -1,0 +1,116 @@
+/*
+ * Design tokens shared by the landing page, onboarding and the app.
+ * The look: a clean health app played straight (see DESIGN.md).
+ * 1rem = 18px (set on html in globals.css) so body text is 18px for older eyes.
+ */
+:root {
+  color-scheme: light;
+
+  /* Colour roles */
+  --c-bg: #ffffff;
+  --c-surface: #f1f5f9;
+  --c-surface-2: #e2e8f0;
+  --c-line: #e2e8f0;
+  --c-line-strong: #cbd5e1;
+  --c-ink: #0f172a;
+  --c-ink-2: #475569;
+  --c-ink-3: #5a6578;
+  --c-brand: #0e7c86;
+  --c-brand-strong: #0a5f67;
+  --c-brand-soft: #e3f3f4;
+  --c-on-brand: #ffffff;
+  --c-warn: #b45309;
+  --c-warn-ink: #78350f;
+  --c-warn-soft: #fef3c7;
+  --c-danger: #b91c1c;
+  --c-danger-soft: #fee2e2;
+  /* Done and saved use the brand teal: the world has teal, amber for doubt, red for errors. */
+  --c-ok: #0a5f67;
+  --c-ok-soft: #e3f3f4;
+  --c-focus: #0e7c86;
+
+  /* The calm dark stage while the app listens */
+  --c-stage: #0b2a30;
+  --c-stage-2: #123b42;
+  --c-stage-ink: #e3f3f4;
+  --c-stage-ink-2: #a7c9cc;
+
+  /* One fixed colour per family member */
+  --tone-0: #0e7c86;
+  --tone-0-soft: #e3f3f4;
+  --tone-1: #1d4ed8;
+  --tone-1-soft: #e0e9fd;
+  --tone-2: #be185d;
+  --tone-2-soft: #fce7f1;
+  --tone-3: #4d7c0f;
+  --tone-3-soft: #ecf5dd;
+
+  /* Type: Noto Sans covers every script the app speaks */
+  --font: var(--font-latin), var(--font-devanagari), var(--font-bengali), var(--font-tamil), var(--font-telugu),
+    var(--font-oriya), system-ui, sans-serif;
+  --t-xs: 0.7778rem; /* 14px */
+  --t-sm: 0.8889rem; /* 16px */
+  --t-md: 1rem; /* 18px */
+  --t-lg: 1.2222rem; /* 22px */
+  --t-xl: 1.5556rem; /* 28px */
+  --t-2xl: 2rem; /* 36px */
+  --t-display: clamp(2.25rem, 1.4rem + 3.6vw, 4rem);
+  --lh-tight: 1.2;
+  --lh-body: 1.45;
+
+  /* Space: a 4px step */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-7: 32px;
+  --s-8: 40px;
+  --s-9: 56px;
+  --s-10: 80px;
+
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 24px;
+  --r-pill: 999px;
+
+  --shadow-1: 0 1px 2px rgb(15 23 42 / 0.06), 0 4px 12px rgb(15 23 42 / 0.06);
+  --shadow-2: 0 2px 6px rgb(15 23 42 / 0.06), 0 12px 32px rgb(15 23 42 / 0.12);
+  --shadow-brand: 0 6px 16px rgb(14 124 134 / 0.28), 0 18px 40px rgb(14 124 134 / 0.18);
+
+  /* Front page container: one column of 1200px with equal margins */
+  --l-wrap: 1200px;
+  --l-gutter: 16px;
+  --l-padt: 96px;
+  --l-padb: 48px;
+  --l-nav: 64px;
+  --display: var(--font-display), var(--font);
+
+  /* Big targets for older hands */
+  --touch: 56px;
+  --touch-sm: 48px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-1: 120ms;
+  --dur-2: 220ms;
+  --dur-3: 380ms;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --l-gutter: 48px;
+    --l-padt: 120px;
+    --l-padb: 72px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-1: 1ms;
+    --dur-2: 1ms;
+    --dur-3: 1ms;
+  }
+}

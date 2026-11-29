@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { connection } from "next/server";
 import {
+  Instrument_Sans,
   Noto_Sans,
   Noto_Sans_Bengali,
   Noto_Sans_Devanagari,
@@ -17,6 +18,8 @@ const devanagari = Noto_Sans_Devanagari({ variable: "--font-devanagari", subsets
 const bengali = Noto_Sans_Bengali({ variable: "--font-bengali", subsets: ["bengali"], weight: ["400", "600", "700"], preload: false });
 const tamil = Noto_Sans_Tamil({ variable: "--font-tamil", subsets: ["tamil"], weight: ["400", "600", "700"], preload: false });
 const telugu = Noto_Sans_Telugu({ variable: "--font-telugu", subsets: ["telugu"], weight: ["400", "600", "700"], preload: false });
+// Headings on the front page only.
+const display = Instrument_Sans({ variable: "--font-display", subsets: ["latin"], weight: ["500", "600"] });
 const oriya = Noto_Sans_Oriya({ variable: "--font-oriya", subsets: ["oriya"], weight: ["400", "600", "700"], preload: false });
 
 export const metadata: Metadata = {
@@ -27,13 +30,17 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0F6B4F",
+  // Lets the app draw under the notch; screens pad themselves with env(safe-area-inset-*).
+  viewportFit: "cover",
+  // The Android keyboard shrinks the layout, so pinned buttons stay above it.
+  interactiveWidget: "resizes-content",
+  themeColor: "#ffffff",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   // Render per request so each page gets a fresh CSP nonce (see src/proxy.ts).
   await connection();
-  const fonts = [latin, devanagari, bengali, tamil, telugu, oriya].map((f) => f.variable).join(" ");
+  const fonts = [latin, devanagari, bengali, tamil, telugu, oriya, display].map((f) => f.variable).join(" ");
   return (
     <html lang="en" className={fonts}>
       <body>{children}</body>

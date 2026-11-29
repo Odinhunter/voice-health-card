@@ -6,7 +6,7 @@ import dynamic from "next/dynamic";
 // renders in the browser. The server sends a lightweight placeholder.
 const VoiceApp = dynamic(() => import("./app/VoiceApp"), {
   ssr: false,
-  loading: () => <p className="app-loading">Loading…</p>,
+  loading: () => <div className="app-loading" role="status" aria-label="Loading" />,
 });
 
 export function ClientApp() {

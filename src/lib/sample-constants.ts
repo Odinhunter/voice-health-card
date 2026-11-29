@@ -1,8 +1,3 @@
-import type { LanguageCode } from "./languages";
-
-/** Fixed facts of the made-up sample consultation. */
-export const SAMPLE_PATIENT = { name: "Sunita Sharma", age: 58, sex: "F" as const, language: "hi-IN" as LanguageCode };
-
 /** What the doctor says in the sample recording (Hindi mixed with English). */
 export const SAMPLE_DOCTOR_TEXT =
   "मैं डॉक्टर हूँ। इनको high blood pressure और sugar है। Amlodipine 5 mg रात को, 30 दिन। " +

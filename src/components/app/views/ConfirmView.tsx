@@ -1,5 +1,8 @@
 import { t } from "@/i18n";
-import type { LanguageCode } from "@/lib/languages";
+import { Avatar } from "@/components/people/Avatar";
+import { firstName } from "@/components/people/PersonSwitch";
+import { htmlLang, type LanguageCode } from "@/lib/languages";
+import type { Person } from "@/lib/people";
 import { isDoctorSaid } from "@/lib/plan";
 import type { Draft } from "@/lib/types";
 import styles from "../app.module.css";
@@ -10,6 +13,8 @@ import { PlanCard } from "./PlanCard";
 export function ConfirmView({
   lang,
   draft,
+  person,
+  tone,
   speaking,
   onHearAgain,
   onYes,
@@ -18,6 +23,9 @@ export function ConfirmView({
 }: {
   lang: LanguageCode;
   draft: Draft;
+  person: Person | null;
+  /** The person's fixed colour. */
+  tone: number;
   speaking: boolean;
   onHearAgain: () => void;
   onYes: () => void;
@@ -30,12 +38,13 @@ export function ConfirmView({
   return (
     <>
       <div className={styles.body}>
-        {draft.sample && <p className={styles.banner}>{t(lang, "sampleMode")}</p>}
         <div className={styles.headRow}>
-          <L lang={lang} k="isThisRight" big />
+          <h1 className={styles.screenTitle}>
+            <L lang={lang} k="isThisRight" big />
+          </h1>
           <button
             type="button"
-            className={styles.roundBtn}
+            className={speaking ? styles.speakBtnOn : styles.speakBtn}
             onClick={onHearAgain}
             aria-label={t(lang, "hearAgain")}
             aria-busy={speaking}
@@ -43,14 +52,26 @@ export function ConfirmView({
             <Icon name="speaker" size={28} />
           </button>
         </div>
-        <p className={styles.meta}>
-          <SourceDot doctor={doctor} />
-          {t(lang, doctor ? "doctorSaid" : "patientSaid")}
-          {draft.plan.forWhom !== "self" && <> · {t(lang, "forSomeone", { who: draft.plan.forWhom })}</>}
+        <p className={styles.meta} lang={htmlLang(lang)}>
+          {person && (
+            <>
+              <Avatar name={person.name} tone={tone} size="sm" />
+              <span className={styles.metaStrong}>{t(lang, "forPerson", { name: firstName(person.name) })}</span>
+            </>
+          )}
+          <span className={styles.metaItem}>
+            <SourceDot doctor={doctor} />
+            {t(lang, doctor ? "doctorSaid" : "patientSaid")}
+          </span>
+          {draft.sample && (
+            <>
+              <span className={styles.metaPill}>{t(lang, "sampleMode")}</span>
+            </>
+          )}
         </p>
         <PlanCard plan={draft.plan} lang={lang} />
         {unchecked && (
-          <p className={styles.smallNote}>{t(lang, draft.photo || draft.sample ? "namesFromPhotoOnly" : "namesNotChecked")}</p>
+          <p className={styles.note}>{t(lang, draft.photo || draft.sample ? "namesFromPhotoOnly" : "namesNotChecked")}</p>
         )}
       </div>
       <div className={styles.footer}>
@@ -67,7 +88,7 @@ export function ConfirmView({
         <button type="button" className={onVoiceAnswer ? styles.ghostBtn : styles.secondaryBtn} onClick={onNo}>
           <L lang={lang} k="noFix" />
         </button>
-        <p className={styles.smallNote}>{t(lang, "nothingSaved")}</p>
+        <p className={styles.footNote}>{t(lang, "nothingSaved")}</p>
       </div>
     </>
   );

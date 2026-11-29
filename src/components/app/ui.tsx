@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { caption, t, type StringKey } from "@/i18n";
-import type { LanguageCode } from "@/lib/languages";
+import { htmlLang, type LanguageCode } from "@/lib/languages";
 import styles from "./app.module.css";
 
-/** A label in the patient's language with a small English caption underneath. */
+/** A label in the patient's language, with a small English line underneath for the doctor or carer. */
 export function L({
   lang,
   k,
@@ -17,7 +17,7 @@ export function L({
 }) {
   return (
     <span className={styles.label}>
-      <span className={big ? styles.nativeBig : styles.native} lang={lang.slice(0, 2)}>
+      <span className={big ? styles.nativeBig : styles.native} lang={htmlLang(lang)}>
         {t(lang, k, vars)}
       </span>
       {lang !== "en-IN" && <span className={styles.caption}>{caption(k, vars)}</span>}
@@ -33,7 +33,7 @@ export function SourceDot({ doctor }: { doctor: boolean }) {
 export function CheckTag({ lang }: { lang: LanguageCode }) {
   return (
     <span className={styles.checkTag}>
-      <span lang={lang.slice(0, 2)}>{t(lang, "pleaseCheck")}</span>
+      <span lang={htmlLang(lang)}>{t(lang, "pleaseCheck")}</span>
     </span>
   );
 }
@@ -87,6 +87,45 @@ const PATHS: Record<string, ReactNode> = {
       <circle cx="12" cy="13" r="3.5" />
     </>
   ),
+  home: (
+    <>
+      <path d="M4 10.5L12 4l8 6.5V20h-5.5v-6h-5v6H4z" />
+    </>
+  ),
+  card: (
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="2.5" />
+      <circle cx="9" cy="11" r="2.2" />
+      <path d="M5.8 16.2a3.6 3.6 0 0 1 6.4 0M14.5 10h4M14.5 13.5h3" />
+    </>
+  ),
+  visits: (
+    <>
+      <rect x="4" y="4" width="16" height="17" rx="2.5" />
+      <path d="M8 2.5v3M16 2.5v3M4 9.5h16M8 13.5h3M8 17h6" />
+    </>
+  ),
+  plus: <path d="M12 5v14M5 12h14" />,
+  close: <path d="M6 6l12 12M18 6L6 18" />,
+  chevron: <path d="M9 5l7 7-7 7" />,
+  settings: (
+    <>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
+    </>
+  ),
+  alert: (
+    <>
+      <path d="M12 3.5L2.5 20h19z" />
+      <path d="M12 10v4.5M12 17.5h.01" />
+    </>
+  ),
+  noon: (
+    <>
+      <circle cx="12" cy="13" r="4" />
+      <path d="M12 3v3M4.5 7.5l2 2M19.5 7.5l-2 2M3 17h2M19 17h2" />
+    </>
+  ),
   globe: (
     <>
       <circle cx="12" cy="12" r="9" />
@@ -103,7 +142,7 @@ const PATHS: Record<string, ReactNode> = {
 
 export type IconName = keyof typeof PATHS;
 
-export function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
+export function Icon({ name, size = 24, className }: { name: IconName; size?: number; className?: string }) {
   return (
     <svg
       width={size}
@@ -116,10 +155,11 @@ export function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
       strokeLinejoin="round"
       aria-hidden="true"
       focusable="false"
+      className={className}
     >
       {PATHS[name]}
     </svg>
   );
 }
 
-export const TIMING_ICON = { morning: "sun", afternoon: "sun", evening: "sunset", night: "moon" } as const;
+export const TIMING_ICON = { morning: "sun", afternoon: "noon", evening: "sunset", night: "moon" } as const;

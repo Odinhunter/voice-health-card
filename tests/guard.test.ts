@@ -39,3 +39,22 @@ describe("readBody", () => {
     expect((await readBody(ok, 1024)).length).toBe(512);
   });
 });
+
+describe("admit, then charge", () => {
+  it("counts every request against the minute limit but charges the budget only when told", () => {
+    const g = createGuard({ RATE_LIMIT_PER_MINUTE: "2", DAILY_SARVAM_CALL_LIMIT: "5" }, () => 1_000);
+    const r = new Request("http://localhost/api/extract", { method: "POST", headers: { "sec-fetch-site": "same-origin" } });
+    expect(g.admit(r, 1).ok).toBe(true); // a malformed request: admitted, never charged
+    expect(g.usage().used).toBe(0);
+    expect(g.admit(r, 1).ok).toBe(true);
+    expect(g.charge(1).ok).toBe(true);
+    expect(g.usage().used).toBe(1);
+    expect(g.admit(r, 1)).toEqual({ ok: false, reason: "rate_limited" });
+  });
+
+  it("refuses another site before anything is read", () => {
+    const g = createGuard({}, () => 1_000);
+    const r = new Request("http://localhost/api/extract", { method: "POST", headers: { "sec-fetch-site": "cross-site" } });
+    expect(g.admit(r, 1)).toEqual({ ok: false, reason: "forbidden" });
+  });
+});

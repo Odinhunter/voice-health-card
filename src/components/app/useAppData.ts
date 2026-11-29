@@ -1,0 +1,133 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { fetchLiveAvailable } from "@/lib/client/api";
+import * as db from "@/lib/client/db";
+import { removeSampleFamily } from "@/lib/client/profile";
+import { sortPeople, type Person } from "@/lib/people";
+import type { Dose } from "@/lib/schedule";
+import { DEFAULT_SETTINGS, type DoseTaken, type Settings, type Visit } from "@/lib/types";
+
+/**
+ * Everything the app remembers on this phone, loaded once, plus whether live
+ * speech is available. Writes go to storage first, then to state.
+ */
+export function useAppData() {
+  const [ready, setReady] = useState(false);
+  const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
+  const [people, setPeople] = useState<Person[]>([]);
+  const [visits, setVisits] = useState<Visit[]>([]);
+  const [taken, setTaken] = useState<DoseTaken[]>([]);
+  // Null until the server has said whether live speech is on.
+  const [liveState, setLive] = useState<boolean | null>(null);
+  const live = liveState === true;
+  // The latest settings, so two quick updates never overwrite each other.
+  const settingsRef = useRef<Settings>(DEFAULT_SETTINGS);
+  const applySettings = useCallback((next: Settings) => {
+    settingsRef.current = next;
+    setSettings(next);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      // Whether live speech is on arrives separately, so the first screen never waits on the network.
+      void fetchLiveAvailable().then((isLive) => {
+        if (!cancelled) setLive(isLive);
+      });
+      const [s, p, d] = await Promise.all([db.loadSettings(), db.loadPeople(), db.loadDoses()]);
+      const v = await db.loadVisits(s.ownerId);
+      if (cancelled) return;
+      applySettings(s);
+      setPeople(sortPeople(p));
+      setVisits(v);
+      setTaken(d);
+      setReady(true);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [applySettings]);
+
+  const updateSettings = useCallback(
+    async (patch: Partial<Settings>) => {
+      const next = { ...settingsRef.current, ...patch };
+      applySettings(next);
+      await db.saveSettings(next);
+    },
+    [applySettings],
+  );
+
+  const savePerson = useCallback(async (person: Person) => {
+    await db.savePerson(person);
+    setPeople((ps) => sortPeople([...ps.filter((p) => p.id !== person.id), person]));
+  }, []);
+
+  const removePerson = useCallback(
+    async (personId: string) => {
+      await db.deletePerson(personId, visits, taken);
+      const gone = new Set(visits.filter((v) => v.personId === personId).map((v) => v.id));
+      setVisits((vs) => vs.filter((v) => v.personId !== personId));
+      setTaken((ds) => ds.filter((d) => !gone.has(d.key.split(":")[0])));
+      setPeople((ps) => ps.filter((p) => p.id !== personId));
+    },
+    [taken, visits],
+  );
+
+  const dropSampleFamily = useCallback(async () => {
+    const next = await removeSampleFamily();
+    const [p, v, d] = await Promise.all([db.loadPeople(), db.loadVisits(next.ownerId), db.loadDoses()]);
+    applySettings(next);
+    setPeople(sortPeople(p));
+    setVisits(v);
+    setTaken(d);
+    return next;
+  }, [applySettings]);
+
+  const saveVisit = useCallback(async (visit: Visit) => {
+    await db.saveVisit(visit);
+    setVisits((vs) => [visit, ...vs.filter((v) => v.id !== visit.id)]);
+  }, []);
+
+  const markTaken = useCallback(async (dose: Dose) => {
+    const record = { key: dose.key, takenAt: Date.now() };
+    await db.saveDose(record);
+    setTaken((ds) => [...ds.filter((x) => x.key !== dose.key), record]);
+  }, []);
+
+  const clearEverything = useCallback(async () => {
+    await db.clearAll();
+    applySettings(DEFAULT_SETTINGS);
+    setPeople([]);
+    setVisits([]);
+    setTaken([]);
+  }, [applySettings]);
+
+  const owner = useMemo(() => people.find((p) => p.id === settings.ownerId) ?? null, [people, settings.ownerId]);
+  const activePerson = useMemo(
+    () => people.find((p) => p.id === settings.activePersonId) ?? owner ?? people[0] ?? null,
+    [owner, people, settings.activePersonId],
+  );
+
+  return {
+    ready,
+    settings,
+    people,
+    visits,
+    taken,
+    live,
+    liveKnown: liveState !== null,
+    setLive,
+    owner,
+    activePerson,
+    updateSettings,
+    savePerson,
+    removePerson,
+    dropSampleFamily,
+    saveVisit,
+    markTaken,
+    clearEverything,
+  };
+}
+
+export type AppData = ReturnType<typeof useAppData>;

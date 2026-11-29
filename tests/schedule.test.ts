@@ -14,6 +14,7 @@ function at(day: number, h: number, m = 0): number {
 const today = new Date(2026, 10, 28, 0, 0, 0).getTime();
 
 const visit = (createdAt: number, overrides: Partial<Visit["plan"]> = {}): Visit => ({
+  personId: "p1",
   id: `v${createdAt}`,
   createdAt,
   transcript: "",

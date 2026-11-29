@@ -10,9 +10,13 @@ const MAX_BYTES = 4 * 1024 * 1024;
 /** Body: a JPEG photo of a prescription. Returns the medicines written on it. */
 export async function POST(request: Request) {
   if ((request.headers.get("content-type") ?? "").toLowerCase() !== "image/jpeg") return apiError("bad_request");
-  return withSarvam(request, 1, async (key) => {
-    const jpeg = await readBody(request, MAX_BYTES);
-    if (!isJpeg(jpeg)) return apiError("bad_request");
-    return apiJson(await readPrescription(key, jpeg));
-  });
+  return withSarvam(
+    request,
+    1,
+    async () => {
+      const jpeg = await readBody(request, MAX_BYTES);
+      return isJpeg(jpeg) ? jpeg : null;
+    },
+    async (key, jpeg) => apiJson(await readPrescription(key, jpeg)),
+  );
 }

@@ -12,13 +12,13 @@ import {
 import { languageInfo, type LanguageCode } from "@/lib/languages";
 import { FOODS, PlanSchema, SPEAKERS, TIMINGS, normalizeStrength, sortTimings, type Plan } from "@/lib/plan";
 import { chatJson } from "./sarvam";
+import { clean, nullableString, quote } from "./ai-shapes";
 
 /**
  * Turns a transcript into a structured plan. The AI returns each value with the
  * exact words it came from; verifyPlan() keeps only values those words support.
  */
 
-const nullableString = { type: ["string", "null"] };
 
 const MEDICINE_SCHEMA = {
   type: "object",
@@ -62,7 +62,7 @@ const PLAN_SCHEMA = {
 };
 
 // What we accept back from the AI. Anything else is treated as a failed call.
-const q = z.string().max(500).nullable();
+const q = quote;
 const RawMedicine = z.object({
   name: z.string().max(120),
   name_quote: q,
@@ -131,11 +131,6 @@ export async function extractPlan(
   if (!parsed.success) throw new Error("The AI returned an unexpected shape.");
   return verifyPlan(parsed.data, [input.transcript, input.english], () => crypto.randomUUID());
 }
-
-const clean = (text: string | null, max: number) => {
-  const t = text?.replace(/\s+/g, " ").trim();
-  return t ? t.slice(0, max) : null;
-};
 
 /**
  * Keeps only values backed by a real quote. Pure, so it is unit tested without

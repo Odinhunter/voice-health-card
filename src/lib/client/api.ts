@@ -4,15 +4,9 @@ import { cacheSpeech, getCachedSpeech } from "./db";
 
 /** Calls to our own server. The browser never talks to Sarvam directly. */
 
-export type ApiErrorCode =
-  | "key_not_set"
-  | "rate_limited"
-  | "budget_exhausted"
-  | "too_large"
-  | "bad_request"
-  | "timeout"
-  | "offline"
-  | "upstream_error";
+import { isServerErrorCode, type ApiErrorCode } from "@/lib/api-errors";
+
+export type { ApiErrorCode };
 
 export class ApiError extends Error {
   constructor(public readonly code: ApiErrorCode) {
@@ -31,7 +25,7 @@ async function request(url: string, init: RequestInit): Promise<Response> {
     let code: ApiErrorCode = "upstream_error";
     try {
       const body = (await res.json()) as { error?: unknown };
-      if (typeof body.error === "string") code = body.error as ApiErrorCode;
+      if (isServerErrorCode(body.error)) code = body.error;
     } catch {
       // keep the generic code
     }
@@ -53,7 +47,6 @@ export async function fetchLiveAvailable(): Promise<boolean> {
 export interface TranscribeResult {
   transcript: string;
   english: string;
-  languageProbability: number | null;
 }
 
 export async function transcribe(wav: Blob): Promise<TranscribeResult> {
@@ -62,7 +55,6 @@ export async function transcribe(wav: Blob): Promise<TranscribeResult> {
   return {
     transcript: typeof body.transcript === "string" ? body.transcript : "",
     english: typeof body.english === "string" ? body.english : "",
-    languageProbability: typeof body.languageProbability === "number" ? body.languageProbability : null,
   };
 }
 

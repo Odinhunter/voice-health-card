@@ -1,15 +1,16 @@
-import { z } from "zod";
 import type { LanguageCode } from "./languages";
 import type { Plan } from "./plan";
 
 /** A confirmed consultation, stored only on this device. */
 export interface Visit {
   id: string;
+  /** Whose visit this was (a Person id). */
+  personId: string;
   createdAt: number;
   plan: Plan;
   transcript: string;
   english: string;
-  /** Language the patient chose when this was recorded. */
+  /** The person's language when this was recorded. */
   language: LanguageCode;
   /** The original recording (WAV), or null for samples without one. */
   audio: ArrayBuffer | null;
@@ -31,29 +32,24 @@ export interface MealTimes {
   dinner: number;
 }
 
-export const SEXES = ["F", "M", "other"] as const;
-export type Sex = (typeof SEXES)[number];
-
-/** Shown on the doctor card. Typed by the patient or family, kept only on this device. */
-export const PatientSchema = z.object({
-  name: z.string().trim().min(1).max(60),
-  age: z.number().int().min(0).max(120).nullable(),
-  sex: z.enum(SEXES).nullable(),
-});
-export type Patient = z.infer<typeof PatientSchema>;
-
 export interface Settings {
+  /** Language of the screens, chosen by the phone holder. Read-backs use each person's own language. */
   language: LanguageCode | null;
   meals: MealTimes;
-  seeded: boolean;
-  patient: Patient | null;
+  /** The phone holder. Null until onboarding is finished. */
+  ownerId: string | null;
+  /** Who the next visit is for; the last person picked. */
+  activePersonId: string | null;
+  /** The made-up sample family is on this phone. */
+  sampleFamily: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   language: null,
   meals: { breakfast: 8 * 60, lunch: 13 * 60 + 30, dinner: 20 * 60 + 30 },
-  seeded: false,
-  patient: null,
+  ownerId: null,
+  activePersonId: null,
+  sampleFamily: false,
 };
 
 /** One dose marked as taken. The key identifies visit, medicine, day and time slot. */
@@ -64,6 +60,8 @@ export interface DoseTaken {
 
 /** A plan waiting for the patient to confirm. Nothing is saved before that. */
 export interface Draft {
+  /** Fixed when recording starts, so switching person later cannot move it. */
+  personId: string;
   plan: Plan;
   transcript: string;
   english: string;

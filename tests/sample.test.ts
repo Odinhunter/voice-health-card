@@ -13,7 +13,7 @@ const files = (manifest as { files: Record<string, string> }).files;
 describe("sample consultation", () => {
   it("is a valid plan in every language", () => {
     for (const code of LANGUAGE_CODES) expect(PlanSchema.safeParse(samplePlan(code)).success).toBe(true);
-    expect(PlanSchema.safeParse(sampleEarlierVisit(Date.now()).plan).success).toBe(true);
+    expect(PlanSchema.safeParse(sampleEarlierVisit(Date.now(), "p1").plan).success).toBe(true);
   });
 
   it("has recorded audio for exactly the sentences the app will say", () => {

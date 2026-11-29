@@ -3,7 +3,7 @@ import type { Plan } from "./plan";
 import type { Visit } from "./types";
 import sampleContent from "./sample-content.json";
 import { DAY_MS } from "./plan";
-import { SAMPLE_NEXT_STEP, SAMPLE_PROBLEM } from "./sample-constants";
+import { SAMPLE_DOCTOR_AUDIO, SAMPLE_DOCTOR_TEXT, SAMPLE_NEXT_STEP, SAMPLE_PRESCRIPTION_IMAGE, SAMPLE_PROBLEM } from "./sample-constants";
 
 /**
  * The sample consultation used when no API key is set. Everything here is made
@@ -14,10 +14,7 @@ import { SAMPLE_NEXT_STEP, SAMPLE_PROBLEM } from "./sample-constants";
 export {
   SAMPLE_DOCTOR_AUDIO,
   SAMPLE_DOCTOR_TEXT,
-  SAMPLE_NEXT_STEP,
-  SAMPLE_PATIENT,
   SAMPLE_PRESCRIPTION_IMAGE,
-  SAMPLE_PROBLEM,
   SAMPLE_REPLY_AUDIO,
   SAMPLE_REPLY_ENGLISH,
   SAMPLE_REPLY_TEXT,
@@ -53,9 +50,10 @@ export function samplePlanCorrected(language: LanguageCode): Plan {
 }
 
 /** An earlier, patient-reported visit so the history and doctor card are not empty. */
-export function sampleEarlierVisit(now: number): Visit {
+export function sampleEarlierVisit(now: number, personId: string): Visit {
   return {
     id: "sample-earlier-visit",
+    personId,
     createdAt: now - 62 * DAY_MS,
     plan: {
       forWhom: "self",
@@ -74,6 +72,33 @@ export function sampleEarlierVisit(now: number): Visit {
     language: "hi-IN",
     audio: null,
     audioType: null,
+    sample: true,
+  };
+}
+
+/**
+ * The sample consultation as already saved five days ago, so the sample family
+ * opens on a real first screen (a next dose, a "please check"). Running the
+ * sample again saves a newer copy, which takes its place in the schedule.
+ */
+/** One sample consultation per person: running it again replaces the earlier one. */
+export function sampleVisitId(personId: string): string {
+  return `sample-visit-${personId}`;
+}
+
+export function sampleSavedVisit(now: number, personId: string, language: LanguageCode): Visit {
+  return {
+    id: sampleVisitId(personId),
+    personId,
+    createdAt: now - 5 * DAY_MS,
+    plan: samplePlan(language),
+    transcript: SAMPLE_DOCTOR_TEXT,
+    english: "",
+    language,
+    audio: null,
+    audioType: null,
+    audioUrl: SAMPLE_DOCTOR_AUDIO,
+    photoUrl: SAMPLE_PRESCRIPTION_IMAGE,
     sample: true,
   };
 }
