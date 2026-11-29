@@ -32,7 +32,9 @@ export async function addSampleFamily(uiLanguage: LanguageCode, ownerLanguage: L
   const { people, visits } = sampleFamily(ownerLanguage, Date.now());
   const existing = new Set((await db.loadPeople()).map((p) => p.id));
   for (const person of people) if (!existing.has(person.id)) await db.savePerson(person);
-  for (const visit of visits) await db.saveVisit(visit);
+  // Visits already there (perhaps a sample the user ran again) are kept as they are.
+  const savedVisits = new Set((await db.loadVisits(null)).map((v) => v.id));
+  for (const visit of visits) if (!savedVisits.has(visit.id)) await db.saveVisit(visit);
   const settings = await db.loadSettings();
   const next: Settings = {
     ...settings,
@@ -58,10 +60,13 @@ export async function removeSampleFamily(): Promise<Settings> {
   for (const person of people.filter((p) => p.sample)) await db.deletePerson(person.id, visits, doses);
   const remaining = people.filter((p) => !p.sample);
   const owner = remaining.find((p) => p.relation === "self") ?? remaining[0] ?? null;
+  const ownerId = settings.ownerId && !isSampleId(settings.ownerId) ? settings.ownerId : (owner?.id ?? null);
+  // Whoever was selected stays selected, unless they were part of the sample.
+  const stillThere = remaining.some((p) => p.id === settings.activePersonId);
   const next: Settings = {
     ...settings,
-    ownerId: settings.ownerId && !isSampleId(settings.ownerId) ? settings.ownerId : (owner?.id ?? null),
-    activePersonId: owner?.id ?? null,
+    ownerId,
+    activePersonId: stillThere ? settings.activePersonId : ownerId,
     sampleFamily: false,
   };
   await db.saveSettings(next);

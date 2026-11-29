@@ -4,8 +4,12 @@ import { defineConfig } from "@playwright/test";
  * End-to-end tests on the production build, at phone size, with no API key
  * (the way judges run it). Uses the installed Google Chrome locally; set
  * E2E_BROWSER=chromium after `npx playwright install chromium` elsewhere.
+ * E2E_BASE_URL=http://127.0.0.1:3000 runs against a server already up, such as
+ * `docker compose up`.
  */
-const PORT = 3100;
+const PORT = 3101;
+// Point at a server that is already running (for example the Docker container) instead of building one.
+const external = process.env.E2E_BASE_URL;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -16,7 +20,7 @@ export default defineConfig({
   reporter: [["list"]],
   timeout: 60_000,
   use: {
-    baseURL: `http://127.0.0.1:${PORT}`,
+    baseURL: external ?? `http://127.0.0.1:${PORT}`,
     channel: process.env.E2E_BROWSER === "chromium" ? undefined : "chrome",
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 2,
@@ -29,7 +33,9 @@ export default defineConfig({
       args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--autoplay-policy=no-user-gesture-required"],
     },
   },
-  webServer: {
+  webServer: external
+    ? undefined
+    : {
     command: `npm run build && npx next start -p ${PORT} -H 127.0.0.1`,
     url: `http://127.0.0.1:${PORT}/api/health`,
     reuseExistingServer: !process.env.CI,

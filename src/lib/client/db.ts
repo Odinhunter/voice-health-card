@@ -56,6 +56,21 @@ export function legacyOwner(raw: unknown, hasVisits: boolean, now: number): Pers
   };
 }
 
+/** The old app's sample mode: its sample patient, and nothing but sample visits. */
+export function isLegacySampleOnly(raw: unknown, visits: ReadonlyArray<{ sample: boolean }>): boolean {
+  const old = (raw ?? {}) as { seeded?: unknown; patient?: { name?: unknown } | null };
+  if (old.seeded !== true) return false;
+  const samplePatient = !old.patient || old.patient.name === "Sunita Sharma";
+  return samplePatient && visits.every((v) => v.sample);
+}
+
+function stripLegacy(raw: Record<string, unknown>, ownerId: string | null): Record<string, unknown> {
+  const rest = { ...raw };
+  delete rest.patient;
+  delete rest.seeded;
+  return { ...rest, ownerId, activePersonId: ownerId, sampleFamily: false };
+}
+
 function db(): Promise<IDBPDatabase<Schema> | null> {
   if (!dbPromise) {
     dbPromise = (async () => {
@@ -75,21 +90,29 @@ function db(): Promise<IDBPDatabase<Schema> | null> {
               visits.createIndex("byPerson", "personId");
               const kv = tx.objectStore("kv");
               const raw = (await kv.get("settings")) as Record<string, unknown> | undefined;
-              const hasVisits = (await visits.count()) > 0;
-              const owner = legacyOwner(raw, hasVisits, Date.now());
-              if (owner) {
-                await tx.objectStore("people").put(owner);
-                let cursor = await visits.openCursor();
-                while (cursor) {
-                  await cursor.update({ ...cursor.value, personId: owner.id });
-                  cursor = await cursor.continue();
-                }
+              const old: Array<{ id: string; sample: boolean }> = [];
+              let cursor = await visits.openCursor();
+              while (cursor) {
+                old.push({ id: cursor.value.id, sample: cursor.value.sample === true });
+                cursor = await cursor.continue();
               }
-              if (raw) {
-                const rest = { ...raw };
-                delete rest.patient;
-                delete rest.seeded;
-                await kv.put({ ...rest, ownerId: owner?.id ?? null, activePersonId: owner?.id ?? null, sampleFamily: false }, "settings");
+              // Someone who only ever played the old sample has nothing of their own:
+              // drop the sample and start onboarding, rather than turning "Sunita" into a real person.
+              if (isLegacySampleOnly(raw, old)) {
+                for (const v of old) await visits.delete(v.id);
+                if (raw) await kv.put(stripLegacy(raw, null), "settings");
+              } else {
+                const owner = legacyOwner(raw, old.length > 0, Date.now());
+                if (owner) {
+                  await tx.objectStore("people").put(owner);
+                  let c = await visits.openCursor();
+                  while (c) {
+                    await c.update({ ...c.value, personId: owner.id });
+                    c = await c.continue();
+                  }
+                }
+                // Always written when there is an owner, so onboarding does not start again.
+                if (raw || owner) await kv.put(stripLegacy(raw ?? { ...DEFAULT_SETTINGS }, owner?.id ?? null), "settings");
               }
             }
           },

@@ -5,7 +5,7 @@ import { addTransitionType, startTransition, useCallback, useEffect, useRef, use
 import { t, type StringKey } from "@/i18n";
 import { player } from "@/lib/audio/player";
 import { Recorder, recordingSupported, type RecordingResult } from "@/lib/audio/recorder";
-import { ApiError, extract, readPrescription, revise, transcribe, type TranscribeResult } from "@/lib/client/api";
+import { ApiError, extract, fetchLiveAvailable, readPrescription, revise, transcribe, type TranscribeResult } from "@/lib/client/api";
 import { prepareImage } from "@/lib/client/image";
 import { wordCount } from "@/lib/format";
 import { htmlLang, type LanguageCode } from "@/lib/languages";
@@ -407,14 +407,18 @@ export default function VoiceApp() {
   // The person is fixed when the visit starts; switching later cannot move it.
   const [visitFor, setVisitFor] = useState<string | null>(null);
 
-  const onMic = useCallback(() => {
+  const onMic = useCallback(async () => {
     // Must run inside the tap, before any await, so iPhone allows sound later.
     player.unlock();
     setNotice(null);
     setVisitFor(activePerson?.id ?? null);
-    if (live) void startConsultation();
+    // A tap before the server has said whether live speech is on waits for the answer,
+    // so a real consultation is never replaced by the sample.
+    const isLive = liveKnown ? live : await fetchLiveAvailable();
+    if (!liveKnown) setLive(isLive);
+    if (isLive) void startConsultation();
     else void startSample();
-  }, [activePerson, live, startConsultation, startSample]);
+  }, [activePerson, live, liveKnown, setLive, startConsultation, startSample]);
 
   const onSample = useCallback(() => {
     player.unlock();

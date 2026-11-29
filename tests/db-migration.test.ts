@@ -7,7 +7,7 @@ import { samplePlan } from "@/lib/sample";
 
 const NAME = "voice-health-card";
 
-async function seedVersion1(settings: unknown, visitIds: string[]) {
+async function seedVersion1(settings: unknown, visitIds: string[], sample = false) {
   const v1 = await openDB(NAME, 1, {
     upgrade(d) {
       d.createObjectStore("kv");
@@ -27,7 +27,7 @@ async function seedVersion1(settings: unknown, visitIds: string[]) {
       language: "hi-IN",
       audio: null,
       audioType: null,
-      sample: false,
+      sample,
     });
   }
   v1.close();
@@ -67,6 +67,38 @@ describe("upgrading from one patient to a family", () => {
     const settings = await db.loadSettings();
     expect(settings.ownerId).toBeNull();
     expect(await db.loadPeople()).toHaveLength(0);
+  });
+});
+
+describe("upgrading odd version 1 data", () => {
+  it("drops the old sample instead of turning its made-up patient into a real person", async () => {
+    await seedVersion1({ language: "hi-IN", seeded: true, patient: { name: "Sunita Sharma", age: 58, sex: "F" } }, ["sample-earlier-visit"], true);
+    const settings = await db.loadSettings();
+    expect(settings.ownerId).toBeNull();
+    expect(settings.language).toBe("hi-IN");
+    expect(await db.loadPeople()).toHaveLength(0);
+    expect(await db.loadVisits(null)).toHaveLength(0);
+  });
+
+  it("keeps the owner when there were visits but no saved settings", async () => {
+    await new Promise<void>((resolve) => {
+      const req = indexedDB.deleteDatabase(NAME);
+      req.onsuccess = req.onerror = req.onblocked = () => resolve();
+    });
+    const v1 = await openDB(NAME, 1, {
+      upgrade(d) {
+        d.createObjectStore("kv");
+        d.createObjectStore("visits", { keyPath: "id" });
+        d.createObjectStore("doses", { keyPath: "key" });
+        d.createObjectStore("tts");
+      },
+    });
+    await v1.put("visits", { id: "v1", createdAt: 1, plan: samplePlan("en-IN"), transcript: "", english: "", language: "en-IN", audio: null, audioType: null, sample: false });
+    v1.close();
+    const settings = await db.loadSettings();
+    const people = await db.loadPeople();
+    expect(people).toHaveLength(1);
+    expect(settings.ownerId).toBe(people[0].id);
   });
 });
 
