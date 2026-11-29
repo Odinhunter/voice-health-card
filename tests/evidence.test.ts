@@ -70,3 +70,17 @@ describe("supporting checks", () => {
     expect(isLatinName("एम्लोडिपाइन")).toBe(false);
   });
 });
+
+describe("Gujarati speech", () => {
+  it("backs timings, durations, food and the doctor said in Gujarati", () => {
+    expect(supportsTiming("સવારે અને રાત્રે")).toBe(true);
+    expect(supportsDays("ત્રણ દિવસ", 3)).toBe(true);
+    expect(supportsDays("એક અઠવાડિયું", 7)).toBe(true);
+    expect(supportsFood("જમ્યા પછી")).toBe(true);
+    expect(supportsDoctor("હું ડૉક્ટર બોલું છું")).toBe(true);
+  });
+
+  it("still refuses a number that was not said", () => {
+    expect(supportsDays("ત્રણ દિવસ", 5)).toBe(false);
+  });
+});

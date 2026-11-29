@@ -48,10 +48,14 @@ const HI_NUMBERS: Record<string, number> = {
   एक: 1, दो: 2, तीन: 3, चार: 4, पांच: 5, पाँच: 5, छह: 6, छः: 6, सात: 7, आठ: 8, नौ: 9, दस: 10,
   पंद्रह: 15, बीस: 20, पच्चीस: 25, तीस: 30, चालीस: 40, पचास: 50, साठ: 60, नब्बे: 90, आधा: 0.5,
 };
-const HUNDRED = new Set(["hundred", "सौ"]);
-const THOUSAND = new Set(["thousand", "हज़ार", "हजार"]);
+const GU_NUMBERS: Record<string, number> = {
+  એક: 1, બે: 2, ત્રણ: 3, ચાર: 4, પાંચ: 5, છ: 6, સાત: 7, આઠ: 8, નવ: 9, દસ: 10,
+  પંદર: 15, વીસ: 20, પચીસ: 25, ત્રીસ: 30, ચાળીસ: 40, પચાસ: 50, સાઠ: 60, અડધી: 0.5, અડધું: 0.5,
+};
+const HUNDRED = new Set(["hundred", "सौ", "સો"]);
+const THOUSAND = new Set(["thousand", "हज़ार", "हजार", "હજાર"]);
 
-/** Every number mentioned in the text, as digits or as English/Hindi words. */
+/** Every number mentioned in the text, as digits or as English, Hindi or Gujarati words. */
 export function numbersIn(text: string): number[] {
   const found: number[] = [];
   const norm = normalize(text);
@@ -65,7 +69,7 @@ export function numbersIn(text: string): number[] {
     current = null;
   };
   for (const word of norm.split(" ")) {
-    const unit = EN_UNITS[word] ?? HI_NUMBERS[word];
+    const unit = EN_UNITS[word] ?? HI_NUMBERS[word] ?? GU_NUMBERS[word];
     const ten = EN_TENS[word];
     if (unit !== undefined && word !== "a" && word !== "an") {
       current = (current ?? 0) + unit;
@@ -96,8 +100,8 @@ const hasAny = (text: string, words: readonly string[]) => {
   return words.some((w) => norm.includes(` ${w} `) || (w.length > 3 && norm.includes(w)));
 };
 
-const WEEK_WORDS = ["week", "weeks", "हफ्ते", "हफ्ता", "हफ़्ते", "हफ़्ता", "सप्ताह"];
-const MONTH_WORDS = ["month", "months", "महीने", "महीना", "महीनों", "मास"];
+const WEEK_WORDS = ["week", "weeks", "हफ्ते", "हफ्ता", "हफ़्ते", "हफ़्ता", "सप्ताह", "અઠવાડિયું", "અઠવાડિયા", "અઠવાડિયે", "સપ્તાહ"];
+const MONTH_WORDS = ["month", "months", "महीने", "महीना", "महीनों", "मास", "મહિનો", "મહિના", "મહિને"];
 
 export function supportsDays(quote: string, days: number): boolean {
   if (mentionsNumber(quote, days)) return true;
@@ -120,6 +124,8 @@ const TIMING_WORDS = [
   "morning", "afternoon", "noon", "evening", "night", "bedtime", "daily", "once", "twice", "thrice",
   "times", "od", "bd", "bid", "tds", "tid", "hs", "breakfast", "lunch", "dinner",
   "सुबह", "दोपहर", "शाम", "रात", "बार", "रोज", "रोज़", "सोते", "नाश्ते", "नाश्ता",
+  // Gujarati
+  "સવાર", "સવારે", "બપોર", "બપોરે", "સાંજ", "સાંજે", "રાત", "રાત્રે", "વાર", "રોજ", "દરરોજ", "નાસ્તો", "નાસ્તા",
 ];
 
 export function supportsTiming(quote: string): boolean {
@@ -129,13 +135,18 @@ export function supportsTiming(quote: string): boolean {
 const FOOD_WORDS = [
   "food", "meal", "meals", "eat", "eating", "breakfast", "lunch", "dinner", "stomach", "khana", "khane",
   "खाना", "खाने", "भोजन", "नाश्ता", "नाश्ते", "पेट",
+  // Gujarati
+  "જમ્યા", "જમતા", "જમવા", "ખાધા", "ખાલી", "પેટ", "ભોજન", "નાસ્તો",
 ];
 
 export function supportsFood(quote: string): boolean {
   return hasAny(quote, FOOD_WORDS);
 }
 
-const DOCTOR_WORDS = ["doctor", "dr", "डॉक्टर", "डाक्टर", "चिकित्सक"];
+// "Doctor" in every script the app speaks: Hindi and Marathi, Gujarati, Bengali, Tamil, Telugu, Odia.
+const DOCTOR_WORDS = [
+  "doctor", "dr", "डॉक्टर", "डाक्टर", "चिकित्सक", "ડૉક્ટર", "ડોક્ટર", "ডাক্তার", "டாக்டர்", "மருத்துவர்", "డాక్టర్", "ଡାକ୍ତର",
+];
 
 export function supportsDoctor(quote: string): boolean {
   return hasAny(quote, DOCTOR_WORDS);

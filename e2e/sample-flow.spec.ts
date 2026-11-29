@@ -19,8 +19,9 @@ test("a judge with no key can run the whole sample visit", async ({ page }) => {
   await expect(family.getByRole("radio")).toHaveCount(3);
   await expect(family.getByRole("radio", { name: /Sunita/ })).toHaveAttribute("aria-checked", "true");
 
-  // The doctor "speaks" (a recording plays), then the sample prescription.
-  await page.getByRole("button", { name: hi("speak") }).click();
+  // Home is in the set-up language (English) only. The doctor "speaks" (a
+  // recording plays), then the sample prescription, on Sunita's Hindi screens.
+  await page.getByRole("button", { name: "Speak", exact: true }).click();
   await page.getByRole("button", { name: new RegExp(hi("done")) }).click();
   await page.getByRole("button", { name: new RegExp(hi("useSamplePhoto")) }).click();
 
@@ -30,13 +31,17 @@ test("a judge with no key can run the whole sample visit", async ({ page }) => {
   await expect(page.getByText("Metformin", { exact: true })).toBeVisible();
   await expect(page.getByText(hi("pleaseCheck")).first()).toBeVisible();
   await expect(page.locator('[lang="hi"]').first()).toBeVisible();
+  // One language per screen: no English captions on Sunita's Hindi read-back.
+  await expect(page.getByText("Is this right?", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Yes, correct", { exact: true })).toHaveCount(0);
 
   await page.getByRole("button", { name: new RegExp(hi("yesCorrect")) }).click();
   await expect(page.getByRole("status").filter({ hasText: hi("saved") })).toBeVisible();
 
   // Medicines: mark one taken, and it stays taken after a reload.
+  // Sunita's Medicines screen is in her language, Hindi, title included.
   await page.getByRole("button", { name: new RegExp(hi("todayMedicines")) }).click();
-  await expect(page.getByRole("heading", { name: "Medicines", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: hi("tab.medicines"), level: 1 })).toBeVisible();
   // Each Taken button is named in Hindi with the English after it: "ले ली (Taken): Metformin".
   const takeButtons = page.getByRole("button", { name: new RegExp(`^${hi("taken")} \\(Taken\\):`) });
   const before = await takeButtons.count();
@@ -44,13 +49,14 @@ test("a judge with no key can run the whole sample visit", async ({ page }) => {
   await takeButtons.last().click();
   await expect(takeButtons).toHaveCount(before - 1);
 
+  // After a reload the app opens on Home, in English; its Medicines tab opens Sunita's Hindi screen.
   await page.reload();
-  await page.getByRole("button", { name: "Medicines" }).click();
-  await expect(page.getByRole("heading", { name: "Medicines", level: 1 })).toBeVisible();
+  await page.getByRole("button", { name: "Medicines", exact: true }).click();
+  await expect(page.getByRole("heading", { name: hi("tab.medicines"), level: 1 })).toBeVisible();
   await expect(takeButtons).toHaveCount(before - 1);
 
-  // Doctor card: in English, both medicines, the unclear name called out.
-  await page.getByRole("button", { name: "Doctor card" }).click();
+  // Doctor card (its tab is labelled in Hindi on her screen): always in English.
+  await page.getByRole("button", { name: hi("tab.doctor") }).click();
   await expect(page.getByText("Sunita Sharma")).toBeVisible();
   await expect(page.getByText("name unclear, check prescription")).toBeVisible();
 

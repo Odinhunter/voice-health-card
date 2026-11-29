@@ -43,9 +43,15 @@ test("a new family sets up on the phone, and it is remembered", async ({ page })
   await page.goto("/start");
   await expect(page).toHaveURL(/\/app$/);
 
-  // Picking Kamala makes the Speak button use her language.
+  // Home stays in the set-up language (Tamil) whoever is picked, with no second language.
   await page.getByRole("radio", { name: /Kamala/ }).click();
-  await expect(page.getByRole("button", { name: t("hi-IN", "speak") })).toBeVisible();
+  await expect(page.getByRole("button", { name: ta("speak"), exact: true })).toBeVisible();
+  await expect(page.getByText(t("hi-IN", "speak"), { exact: true })).toHaveCount(0);
+
+  // Kamala's own screens are in her language (Hindi), title and tab bar included.
+  await page.getByRole("button", { name: ta("tab.medicines") }).first().click();
+  await expect(page.getByRole("heading", { name: t("hi-IN", "tab.medicines"), level: 1 })).toBeVisible();
+  await expect(page.getByText(ta("tab.medicines"), { exact: true })).toHaveCount(0);
 
   noErrors();
 });

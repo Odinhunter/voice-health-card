@@ -53,7 +53,6 @@ export function HomeView({
   const owner = people.find((p) => p.relation === "self") ?? people[0];
   const theirs = active ? visits.filter((v) => v.personId === active.id) : [];
   const next = nextDose(theirs, taken, now, meals);
-  const patientLang = active?.language ?? lang;
 
   return (
     <div className={styles.body}>
@@ -102,13 +101,13 @@ export function HomeView({
                 {next.dose.medicine.name}{" "}
                 {next.dose.medicine.strength && <span className={styles.nowrap}>{next.dose.medicine.strength}</span>}
               </span>
-              <span className={styles.nextLabel} lang={htmlLang(patientLang)}>
-                {t(patientLang, "nextDose")} · {next.tomorrow ? `${t(patientLang, "tomorrow")} · ` : ""}
-                {formatTime(next.dose.at, patientLang)}
+              <span className={styles.nextLabel} lang={htmlLang(lang)}>
+                {t(lang, "nextDose")} · {next.tomorrow ? `${t(lang, "tomorrow")} · ` : ""}
+                {formatTime(next.dose.at, lang)}
               </span>
               {next.dose.medicine.nameStatus === "unclear" && (
                 <span className={styles.nextFlag}>
-                  <CheckTag lang={patientLang} />
+                  <CheckTag lang={lang} />
                 </span>
               )}
             </span>
@@ -117,11 +116,6 @@ export function HomeView({
             <button type="button" className={styles.takeBtn} onClick={() => onTaken(next.dose)}>
               <span className={styles.takeLabel}>
                 {t(lang, "taken")}
-                {patientLang !== lang && (
-                  <span className={styles.takeCaption} lang={htmlLang(patientLang)}>
-                    {t(patientLang, "taken")}
-                  </span>
-                )}
               </span>
             </button>
           )}
@@ -134,11 +128,6 @@ export function HomeView({
           <button type="button" className={styles.mic} onClick={onMic} aria-describedby="mic-help">
             <Icon name="mic" size={56} />
             <span className={styles.micLabel}>{t(lang, "speak")}</span>
-            {patientLang !== lang && (
-              <span className={styles.micCaption} lang={htmlLang(patientLang)}>
-                {t(patientLang, "speak")}
-              </span>
-            )}
           </button>
         </span>
         <p id="mic-help" className={styles.micHelp}>

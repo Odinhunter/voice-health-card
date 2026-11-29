@@ -88,7 +88,15 @@ export async function speak(key: string, text: string, language: LanguageCode): 
 
 type ChatMessage = { role: "system" | "user"; content: string };
 
-/** Chat completion constrained to a JSON schema. Returns the parsed JSON (unvalidated). */
+/**
+ * Chat completion constrained to a JSON schema. Returns the parsed JSON (unvalidated).
+ *
+ * The model occasionally stalls inside the JSON, emitting blank lines until it
+ * runs out of tokens (seen with Gujarati quotes). Then the request is made once
+ * more with a small repetition penalty, which breaks the stall. The first try
+ * stays at temperature 0 with no penalty, because a penalty would discourage
+ * copying the transcript's exact words into the quotes the app checks.
+ */
 export async function chatJson(
   key: string,
   messages: ChatMessage[],
@@ -96,6 +104,22 @@ export async function chatJson(
   schema: Record<string, unknown>,
   maxTokens = 3000,
 ): Promise<unknown> {
+  const first = await chatOnce(key, messages, schemaName, schema, maxTokens, {});
+  if (first.ok) return first.value;
+  if (!first.stalled) throw new SarvamError("upstream", 200);
+  const second = await chatOnce(key, messages, schemaName, schema, maxTokens, { frequency_penalty: 0.3 });
+  if (second.ok) return second.value;
+  throw new SarvamError("upstream", 200);
+}
+
+async function chatOnce(
+  key: string,
+  messages: ChatMessage[],
+  schemaName: string,
+  schema: Record<string, unknown>,
+  maxTokens: number,
+  extra: Record<string, number>,
+): Promise<{ ok: true; value: unknown } | { ok: false; stalled: boolean }> {
   const res = await post(
     key,
     "/v1/chat/completions",
@@ -106,6 +130,7 @@ export async function chatJson(
       temperature: 0,
       reasoning_effort: null,
       response_format: { type: "json_schema", json_schema: { name: schemaName, strict: true, schema } },
+      ...extra,
     }),
     "application/json",
     45_000,
@@ -113,11 +138,13 @@ export async function chatJson(
   const json = (await res.json()) as { choices?: Array<{ message?: { content?: unknown }; finish_reason?: unknown }> };
   const choice = json.choices?.[0];
   const content = choice?.message?.content;
-  if (choice?.finish_reason !== "stop" || typeof content !== "string") throw new SarvamError("upstream", 200);
+  const reason = choice?.finish_reason;
+  if (typeof content !== "string" || (reason !== "stop" && reason !== "length")) return { ok: false, stalled: false };
   try {
-    return JSON.parse(content);
+    // A reply that finished its JSON and then padded with blank lines still parses once trimmed.
+    return { ok: true, value: JSON.parse(content.trim()) };
   } catch {
-    throw new SarvamError("upstream", 200);
+    return { ok: false, stalled: reason === "length" };
   }
 }
 

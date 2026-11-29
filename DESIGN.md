@@ -211,7 +211,7 @@ Rules:
 - The Doubt Is Amber Rule. Amber appears only where the app is unsure or the patient (not a doctor) said it.
 - The Tones Are Faces Rule. Family tones live on avatars only.
 - The Time Of Day Rule. Each part of the day has one gentle colour, so a glance tells morning from night: a gold sun for morning, a sun on pale sky for afternoon, a violet sunset for evening, an indigo moon for night (`--time-*` in `src/styles/tokens.css`).
-- The Two-Line Label Rule. A label in the patient's language sits above a small English caption (14px, 500, 72% opacity) whenever the language is not English, so the doctor or carer can read along.
+- The One Language Per Screen Rule. Every screen is in exactly one language, with no caption in a second language. Home, Settings and set-up use the language chosen at set-up; screens about one person (recording, the read-back, a saved visit, their visits and medicines) use that person's language, title bar and tab bar included; the Doctor card is always English. Medicine names stay in English everywhere. Whatever language the doctor speaks, the plan is translated into the person's language (and kept in English for someone set to English). Controls also carry their English name for screen readers and test tools, never shown.
 - The Room For Scripts Rule. Indic-language text gets line-height 1.6; headings balance, paragraphs wrap pretty.
 - The Doctor Card Is English Rule. The Doctor card is always English.
 - (+2 more)

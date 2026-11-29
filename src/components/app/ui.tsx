@@ -20,7 +20,8 @@ export function L({
       <span className={big ? styles.nativeBig : styles.native} lang={htmlLang(lang)}>
         {t(lang, k, vars)}
       </span>
-      {lang !== "en-IN" && <span className={styles.caption}>{caption(k, vars)}</span>}
+      {/* Never shown: the English for screen readers and test tools that search in English. */}
+      {lang !== "en-IN" && <span className={styles.srOnly}> ({caption(k, vars)})</span>}
     </span>
   );
 }

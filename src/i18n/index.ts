@@ -6,6 +6,7 @@ import mr from "./locales/mr-IN.json";
 import ta from "./locales/ta-IN.json";
 import te from "./locales/te-IN.json";
 import od from "./locales/od-IN.json";
+import gu from "./locales/gu-IN.json";
 
 /**
  * Hand corrections applied on top of the machine translation where it was
@@ -13,6 +14,13 @@ import od from "./locales/od-IN.json";
  * Written by a non-native speaker: these still need native review too.
  */
 const corrections: Partial<Record<LanguageCode, Partial<Strings>>> = {
+  "gu-IN": {
+    // The machine spelled English words in Gujarati letters ("સ્ટ્રેન્થ"); plain Gujarati instead.
+    strengthNotSaid: "કેટલા mg, કહ્યું નથી",
+    notPrescribed: "લખી આપી નથી",
+    greeting: "નમસ્તે, {name}",
+    taken: "લઈ લીધી",
+  },
   "hi-IN": {
     listening: "सुन रहे हैं…",
     understanding: "समझ रहे हैं…",
@@ -20,6 +28,8 @@ const corrections: Partial<Record<LanguageCode, Partial<Strings>>> = {
     notSaid: "नहीं बताया गया",
     namesNotChecked: "दवाइयों के नाम प्रिस्क्रिप्शन की फोटो से नहीं मिलाए गए",
     taken: "ले ली",
+    // The machine wrote the English word in Hindi letters ("विज़िट्स").
+    "tab.visits": "मुलाक़ातें",
     "say.days": "{n} दिन तक",
     "say.dayOne": "1 दिन",
     "say.couldNotHear": "आवाज़ साफ़ सुनाई नहीं दी। कृपया फोन थोड़ा पास रखकर फिर से बोलिए।",
@@ -44,6 +54,7 @@ const generated: Record<Exclude<LanguageCode, "en-IN">, LocaleFile> = {
   "ta-IN": ta,
   "te-IN": te,
   "od-IN": od,
+  "gu-IN": gu,
 };
 
 function build(code: LanguageCode): Strings {

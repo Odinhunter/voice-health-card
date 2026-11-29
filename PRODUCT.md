@@ -11,7 +11,7 @@ The main user is a patient in India, or a family carer (often a grown son or dau
 
 Secondary user: the doctor. First, for ~20 seconds, speaking the plan into the patient's phone. Later, a different doctor reading a one-screen English summary in a few seconds.
 
-Many users are older, read little or not at all, speak one of seven Indian languages (English, Hindi, Bengali, Tamil, Telugu, Marathi, Odia), and use cheap Android phones with small screens, slow processors and patchy internet.
+Many users are older, read little or not at all, speak one of eight Indian languages (English, Hindi, Bengali, Tamil, Telugu, Marathi, Odia, Gujarati), and use cheap Android phones with small screens, slow processors and patchy internet.
 
 ## Product Purpose
 Turn the doctor's spoken plan into a record the patient can understand and trust, in their own language, and that any later doctor can read. About 4 in 10 doctors say half their patients bring no records to a visit. Success: the patient leaves knowing what to take and when, and the next doctor sees the history without guesswork.
@@ -40,7 +40,7 @@ Name: Voice Health Card. Voice: plain, warm, short sentences; no marketing tone;
 Look (chosen by Ishan, 29 Nov 2026): the category standard, played straight and executed impeccably. A clean health app, not a themed one. Quality bar: Apple Health, Medisafe, Google Fit.
 
 ## Evidence on Hand
-- Sample consultation audio and read-backs in seven languages: `public/sample/`.
+- Sample consultation audio and read-backs in eight languages: `public/sample/`.
 - Sample prescription image: `public/sample/prescription.svg`.
 - Stat (Round 1 research): about 4 in 10 doctors say half their patients bring no records.
 - No real users, testimonials, clinics or partner logos exist. Do not invent any.

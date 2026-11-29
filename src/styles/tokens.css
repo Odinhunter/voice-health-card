@@ -72,7 +72,7 @@
 
   /* Type: Noto Sans covers every script the app speaks */
   --font: var(--font-latin), var(--font-devanagari), var(--font-bengali), var(--font-tamil), var(--font-telugu),
-    var(--font-oriya), system-ui, sans-serif;
+    var(--font-oriya), var(--font-gujarati), system-ui, sans-serif;
   --t-xs: 0.7778rem; /* 14px */
   --t-sm: 0.8889rem; /* 16px */
   --t-md: 1rem; /* 18px */

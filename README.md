@@ -37,16 +37,16 @@ Then open one of these:
 The whole flow, in order, with what you should see:
 
 1. **Home** shows "Hello, Sunita", the family row, the next dose (Metformin 500 mg, morning, marked "Please check") and a large **Speak** button.
-2. Press **Speak** (labelled "Speak / बोलें"). Without a key, a recorded doctor speaks Hindi mixed with English. Press **Done** (हो गया) to skip ahead.
-3. Press **Use the sample prescription**. The app "reads" the sample prescription and shows **Is this right?** (क्या यह सही है?): problem, medicines, next step, read aloud in Hindi. Metformin is marked "Please check" because it is illegible on the photo; nothing is filled in that was not said.
-4. Press **Yes, correct** (हाँ, सही). The visit is saved on this browser only.
-5. **Medicines** tab: today's doses grouped by time of day (gold sun for morning, indigo moon for night). Press **Taken** on one; reload the page and it stays taken.
-6. **Visits** tab: the saved visits. **Doctor card** tab: the one-screen English summary a later doctor reads, with the unclear name flagged.
+2. Press **Speak**. Without a key, a recorded doctor speaks Hindi mixed with English. From here the screens are about Sunita, so they are in her language, Hindi: press **हो गया** (Done) to skip ahead.
+3. Press **सैंपल प्रिस्क्रिप्शन का इस्तेमाल करें** (Use the sample prescription). The app "reads" the sample prescription and shows **क्या यह सही है?** (Is this right?): problem, medicines, next step, read aloud in Hindi. Metformin is marked "Please check" because it is illegible on the photo; nothing is filled in that was not said.
+4. Press **हाँ, सही** (Yes, correct). The visit is saved on this browser only.
+5. **Medicines** tab: Sunita's doses for today in Hindi, grouped by time of day (gold sun for morning, indigo moon for night). Press **ले ली** (Taken) on one; reload the page and it stays taken.
+6. **Visits** tab: her saved visits. **Doctor card** tab: the one-screen summary a later doctor reads, always in English, with the unclear name flagged.
 7. Settings (gear on Home): family members, screen language, remove the sample family.
 
-Buttons are named in the screen language with English after it (for example "ले ली (Taken)"), so tools that search for English labels find them.
+**One language per screen.** Home, Settings and set-up use the language chosen at set-up (English for the sample family); each person's own screens use that person's language; the Doctor card is English. Only medicine names stay in English everywhere. Every control also carries its English name for screen readers and test tools (never shown), so searching for the English label works on any screen.
 
-**Needs a Sarvam key** (see below), so not visible in sample mode: live speech recognition of your own voice, reading your own prescription photo, correcting by voice, and matching spoken medicine names to the list of common Indian medicines (for example "Montac FX" becomes Montek FX). The demo video shows these.
+**Needs a Sarvam key** (see below), so not visible in sample mode: live speech recognition of your own voice, putting whatever language the doctor speaks into the person's language (for example Gujarati speech for someone set to Hindi, or Hindi speech for someone set to English), reading your own prescription photo, correcting by voice, and matching spoken medicine names to the list of common Indian medicines (for example "Montac FX" becomes Montek FX). The demo video shows these.
 
 Quality checks: `npm run check` (lint, types, 93 unit tests), `npm run build`, and `npm run e2e` (Playwright at phone size: the keyless sample visit, the direct link, and onboarding). CI runs them and builds the Docker image on every push.
 

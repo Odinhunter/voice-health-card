@@ -267,7 +267,7 @@ A cool slate-and-white clinical palette with a single deep teal voice, plus ambe
 - **Caption** (500 to 600, 14px): tab labels, the small English line under a native label (72% opacity), foot notes.
 
 ### Named Rules
-**The Two-Line Label Rule.** A label in the patient's language sits above a small English caption (14px, 500, 72% opacity) whenever the language is not English, so the doctor or carer can read along.
+**The One Language Per Screen Rule.** Every screen is in exactly one language, with no caption in a second language. Home, Settings and set-up use the language chosen at set-up; screens about one person (recording, the read-back, a saved visit, their visits and medicines) use that person's language, title bar and tab bar included; the Doctor card is always English. Medicine names stay in English everywhere. Whatever language the doctor speaks, the plan is translated into the person's language (and kept in English for someone set to English). Controls also carry their English name for screen readers and test tools, never shown.
 
 **The Room For Scripts Rule.** Indic-language text gets line-height 1.6; headings balance, paragraphs wrap pretty. Inputs never drop below 16px.
 
@@ -345,7 +345,7 @@ Always English. A slate-ink header block (24px corners, white name at 28px, an o
 ### Do:
 - **Do** use teal for the one primary action on a screen and for selection; teal deep for its pressed state and for teal text on light grounds.
 - **Do** keep body text at 18px and controls at 48px or more (56 to 60px for primary actions).
-- **Do** pair every native-language label with its small English caption when the language is not English.
+- **Do** keep each screen in one language; only medicine names stay in English.
 - **Do** give every control press feedback (scale 0.94 to 0.98, 120ms, `cubic-bezier(0.22, 1, 0.36, 1)`), and let every animation rest under reduced motion.
 - **Do** draw icons as 24px, 2px-stroke rounded line SVGs, and mark taken or saved with a drawn teal check.
 - **Do** build only from the tokens in `src/styles/tokens.css`.

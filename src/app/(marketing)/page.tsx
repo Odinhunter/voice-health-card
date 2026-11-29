@@ -101,7 +101,7 @@ export default function LandingPage() {
               </div>
               <ul className={styles.proofRow} aria-label="At a glance">
                 <li>
-                  <Check /> Seven Indian languages
+                  <Check /> Eight Indian languages
                 </li>
                 <li>
                   <Check /> No account, no password
@@ -279,7 +279,7 @@ export default function LandingPage() {
               ))}
             </ul>
             <p className={styles.statementNote}>
-              Read-backs are spoken in all seven by Sarvam voices. The screen text is machine-translated and still needs
+              Read-backs are spoken in all eight by Sarvam voices. The screen text is machine-translated and still needs
               checking by native speakers.
             </p>
           </div>

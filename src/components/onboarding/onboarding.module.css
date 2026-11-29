@@ -121,14 +121,6 @@
   letter-spacing: -0.01em;
 }
 
-.titleEnglish {
-  display: block;
-  margin-top: var(--s-1);
-  font-size: var(--t-md);
-  font-weight: 500;
-  color: var(--c-ink-3);
-}
-
 .hint {
   margin: 0 0 var(--s-6);
   color: var(--c-ink-2);
@@ -240,11 +232,6 @@
 .langNative {
   font-size: var(--t-lg);
   font-weight: 700;
-}
-
-.langEnglish {
-  font-size: var(--t-xs);
-  color: var(--c-ink-2);
 }
 
 /* Family list */

@@ -2,7 +2,7 @@
 
 A phone web app (Next.js 16) for Indian families. At the end of a doctor's
 visit the doctor speaks the plan into the patient's phone; the patient hears
-it read back in their own language (seven Indian languages) and confirms it
+it read back in their own language (eight Indian languages) and confirms it
 before anything is saved; the next doctor reads a one-screen English card.
 One phone holds the whole family. Data stays in the browser (IndexedDB).
 
@@ -18,8 +18,11 @@ No API key, account or typing is needed (sample mode).
   "Use the sample prescription", then "Is this right?" (read-back), then
   "Yes, correct", then the Medicines, Visits and Doctor card tabs. The README's
   "For evaluators" section lists what each screen should show.
-- Buttons are named in the screen language with English after it, for example
-  "ले ली (Taken)", so search for the English word.
+- Each screen is in one language: Home in the set-up language (English for
+  the sample family), each person's screens in their language (Hindi for
+  Sunita), the Doctor card in English. Every control's accessible name also
+  carries its English, e.g. "हाँ, सही (Yes, correct)", so search for the
+  English word.
 - Live speech, photo reading, voice correction and medicine-name matching need
   a Sarvam key in `.env`; without one those steps use bundled recordings.
 

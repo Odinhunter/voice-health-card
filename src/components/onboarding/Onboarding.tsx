@@ -100,11 +100,6 @@ export default function Onboarding() {
         <div className={styles.step}>
           <h1 className={styles.title}>
             {t(language, "onb.pickLanguage")}
-            {language !== "en-IN" && (
-              <span className={styles.titleEnglish} lang="en">
-                {t("en-IN", "onb.pickLanguage")}
-              </span>
-            )}
           </h1>
           <ul className={styles.langGrid}>
             {LANGUAGES.map((l) => (
@@ -118,7 +113,6 @@ export default function Onboarding() {
                   <span className={styles.langNative} lang={l.html}>
                     {l.native}
                   </span>
-                  {l.code !== "en-IN" && <span className={styles.langEnglish}>{l.name}</span>}
                 </button>
               </li>
             ))}

@@ -16,6 +16,7 @@ import { flagSimilar, resolveMedicine, type Matcher } from "@/lib/medicine-resol
 import { chatJson } from "./sarvam";
 import { clean, nullableString, quote } from "./ai-shapes";
 import { matchFromList } from "./catalogue";
+import { ensurePlanLanguage } from "./plan-language";
 
 /**
  * Turns a transcript into a structured plan. The AI returns each value with the
@@ -102,6 +103,7 @@ function systemPrompt(language: LanguageCode): string {
     "Rules:",
     "- Use only what was said. Never add advice, a dose, a time of day, food instructions or a duration that was not said.",
     "- For every value, copy into the matching *_quote field the exact words from the transcript (or from the English translation) that say it. Copy them character for character. If something was not said, set the value and its quote to null.",
+    "- For strength, timing, food, days and speaker, copy the quote from the English translation whenever there is one, so it can be checked in any spoken language.",
     "- speaker: 'doctor' only if the speaker says they are the doctor. Otherwise use what they say, or 'unknown'.",
     "- for_whom: 'self' unless they say it is for someone else (for example 'mother', 'father', 'son'). Write it in English.",
     "- Medicine names: write in English letters exactly as said or written (for example 'Amlodipine', 'Dolo 650'). Never translate them.",
@@ -132,7 +134,9 @@ export async function extractPlan(
   );
   const parsed = RawPlan.safeParse(raw);
   if (!parsed.success) throw new Error("The AI returned an unexpected shape.");
-  return verifyPlan(parsed.data, [input.transcript, input.english], () => crypto.randomUUID(), matchFromList);
+  const verified = verifyPlan(parsed.data, [input.transcript, input.english], () => crypto.randomUUID(), matchFromList);
+  // Whatever language the doctor spoke, the plan's words end up in the person's language.
+  return { ...verified, plan: await ensurePlanLanguage(key, verified.plan, input.language) };
 }
 
 /**

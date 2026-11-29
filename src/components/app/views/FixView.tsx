@@ -30,11 +30,9 @@ export function FixView({
             <p className={styles.note} lang={htmlLang(lang)}>
               {t(lang, "fixNeedsKey")}
             </p>
+            {/* The recorded reply is Hindi; anyone else reads its English meaning, never both. */}
             <blockquote className={styles.quote}>
-              <span lang="hi">“{SAMPLE_REPLY_TEXT}”</span>
-              <span className={styles.quoteEnglish} lang="en">
-                “{SAMPLE_REPLY_ENGLISH}”
-              </span>
+              {lang === "hi-IN" ? <span lang="hi">“{SAMPLE_REPLY_TEXT}”</span> : <span lang="en">“{SAMPLE_REPLY_ENGLISH}”</span>}
             </blockquote>
           </>
         ) : (

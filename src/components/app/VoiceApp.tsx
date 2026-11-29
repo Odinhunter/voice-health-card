@@ -436,7 +436,8 @@ export default function VoiceApp() {
         personId: draft.personId,
         createdAt: draft.createdAt,
         plan: draft.plan,
-        transcript: draft.transcript,
+        // For someone whose language is English, only the English is kept: nothing they read is in another language.
+        transcript: lang === "en-IN" && draft.english ? draft.english : draft.transcript,
         english: draft.english,
         language: lang,
         audio: draft.audio ? await draft.audio.arrayBuffer() : null,
@@ -492,6 +493,37 @@ export default function VoiceApp() {
   // ----- Render -----
 
   const personId = visitFor ?? activePerson?.id ?? "";
+
+  /*
+   * Every screen is in exactly one language. Screens about one person (their
+   * visit being recorded, the read-back, a saved visit, their visits and
+   * medicines) use that person's language; Home, Settings and the person form
+   * use the language chosen at set-up; the Doctor card is always English.
+   * The title bar and tab bar follow the screen, so nothing mixes.
+   */
+  const screenLang: LanguageCode = (() => {
+    switch (view.name) {
+      case "doctor":
+        return "en-IN";
+      case "today":
+      case "history":
+        return patientLang;
+      case "summary":
+        return visits.find((v) => v.id === view.visitId)?.language ?? patientLang;
+      case "confirm":
+      case "fix":
+        return langOf(view.draft.personId);
+      case "listening":
+      case "sampleListening":
+      case "processing":
+      case "retry":
+      case "problem":
+      case "photo":
+        return langOf(personId);
+      default:
+        return uiLang;
+    }
+  })();
   const personVisits = activePerson ? visits.filter((v) => v.personId === activePerson.id) : [];
   const tab = TABS[view.name] ?? null;
 
@@ -659,10 +691,10 @@ export default function VoiceApp() {
       break;
     }
     case "history":
-      title = t(uiLang, "tab.visits");
+      title = t(screenLang, "tab.visits");
       content = (
         <HistoryView
-          lang={uiLang}
+          lang={screenLang}
           people={people}
           active={activePerson}
           visits={personVisits}
@@ -672,7 +704,7 @@ export default function VoiceApp() {
       );
       break;
     case "doctor":
-      title = t(uiLang, "tab.doctor");
+      title = t(screenLang, "tab.doctor");
       content = (
         <DoctorCardView
           person={activePerson}
@@ -688,7 +720,7 @@ export default function VoiceApp() {
     case "person": {
       const existing = view.personId ? personFor(view.personId) : null;
       const from = view.from;
-      title = existing ? t(uiLang, "editPerson") : t(uiLang, "addPerson");
+      title = existing ? t(screenLang, "editPerson") : t(screenLang, "addPerson");
       content = (
         <PersonView
           lang={uiLang}
@@ -706,7 +738,7 @@ export default function VoiceApp() {
       break;
     }
     case "settings":
-      title = t(uiLang, "settingsTitle");
+      title = t(screenLang, "settingsTitle");
       content = (
         <SettingsView
           lang={uiLang}
@@ -721,7 +753,7 @@ export default function VoiceApp() {
       );
       break;
     case "today":
-      title = t(uiLang, "tab.medicines");
+      title = t(screenLang, "tab.medicines");
       content = (
         <TodayView
           lang={patientLang}
@@ -745,7 +777,7 @@ export default function VoiceApp() {
   const dark = view.name === "listening" || view.name === "sampleListening";
   const tone = activePerson ? personTone(people, activePerson.id) : 0;
   return (
-    <div className={`${styles.app} ${dark ? styles.dark : ""}`} lang={htmlLang(uiLang)} data-tone={tone} data-dark={dark ? "" : undefined}>
+    <div className={`${styles.app} ${dark ? styles.dark : ""}`} lang={htmlLang(screenLang)} data-tone={tone} data-dark={dark ? "" : undefined}>
       <ViewTransition
         key={view.name}
         enter={{ push: "push", pop: "pop", fade: "fade", default: "none" }}
@@ -754,13 +786,13 @@ export default function VoiceApp() {
       >
         {/* The title bar moves with its screen, so a screen slides in whole rather than under a bar that has already changed. */}
         <div className={styles.viewport}>
-          {(title || backTo) && <AppHeader lang={uiLang} title={title} onBack={onBack} large={!!tab} />}
+          {(title || backTo) && <AppHeader lang={screenLang} title={title} onBack={onBack} large={!!tab} />}
           {content}
         </div>
       </ViewTransition>
       {tab && (
         <TabBar
-          lang={uiLang}
+          lang={screenLang}
           current={tab}
           onSelect={(next) => {
             if (next !== tab) go({ name: next }, "fade");

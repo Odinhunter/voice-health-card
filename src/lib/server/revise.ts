@@ -16,6 +16,7 @@ import { FOODS, PlanSchema, TIMINGS, normalizeStrength, sortTimings, type Medici
 import { chatJson } from "./sarvam";
 import { clean, nullableString, quote } from "./ai-shapes";
 import { matchFromList } from "./catalogue";
+import { ensurePlanLanguage } from "./plan-language";
 
 /**
  * Handles the patient's spoken answer to "Is this right?": yes, no, or a
@@ -127,7 +128,9 @@ export async function revisePlan(
   );
   const parsed = RawRevision.safeParse(raw);
   if (!parsed.success) throw new Error("The AI returned an unexpected shape.");
-  return applyRevision(input.plan, parsed.data, [input.reply, input.replyEnglish], () => crypto.randomUUID(), matchFromList);
+  const result = applyRevision(input.plan, parsed.data, [input.reply, input.replyEnglish], () => crypto.randomUUID(), matchFromList);
+  if (result.intent !== "change") return result;
+  return { ...result, plan: await ensurePlanLanguage(key, result.plan, input.language) };
 }
 
 /**

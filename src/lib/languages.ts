@@ -10,6 +10,7 @@ export const LANGUAGES = [
   { code: "ta-IN", html: "ta", name: "Tamil", native: "தமிழ்" },
   { code: "te-IN", html: "te", name: "Telugu", native: "తెలుగు" },
   { code: "od-IN", html: "or", name: "Odia", native: "ଓଡ଼ିଆ" },
+  { code: "gu-IN", html: "gu", name: "Gujarati", native: "ગુજરાતી" },
   { code: "en-IN", html: "en", name: "English", native: "English" },
 ] as const;
 
@@ -41,6 +42,7 @@ export const VOICES: Record<LanguageCode, { model: "bulbul:v4-flash" | "bulbul:v
   "ta-IN": { model: "bulbul:v4-flash", speaker: "gokul_ta_narration" },
   "te-IN": { model: "bulbul:v4-flash", speaker: "kavitha_te_conversation" },
   "od-IN": { model: "bulbul:v3", speaker: "priya" },
+  "gu-IN": { model: "bulbul:v4-flash", speaker: "pooja_gu_conversational" },
   "en-IN": { model: "bulbul:v4-flash", speaker: "ritu_en_medical" },
 };
 

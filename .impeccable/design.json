@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-29T20:08:22.049965+00:00",
+  "generatedAt": "2026-11-29T21:50:33.603629+00:00",
   "title": "Design System: Voice Health Card",
   "extensions": {
     "colorMeta": {
@@ -442,7 +442,7 @@
       },
       "caption": {
         "displayName": "Caption",
-        "purpose": "Tab labels, English caption under native labels, foot notes."
+        "purpose": "Tab labels and foot notes."
       },
       "medicine": {
         "displayName": "Medicine name",
@@ -679,8 +679,8 @@
         "body": "Each part of the day has one gentle colour so a glance tells morning from night: gold sun (morning), sun on pale sky (afternoon), violet sunset (evening), indigo moon (night), from --time-* in src/styles/tokens.css. Used only on the time icon (TimeTile and the icon in a time chip), the heading of that part of the day's group in Medicines, and the tint and border of the next-dose card. Buttons stay teal. No orange or red, so it is never read as please-check (amber) or an error (red); the time's name always sits beside its colour."
       },
       {
-        "name": "The Two-Line Label Rule",
-        "body": "A label in the patient's language sits above a small English caption (14px, 500, 72% opacity) whenever the language is not English, so the doctor or carer can read along.",
+        "name": "The One Language Per Screen Rule",
+        "body": "Every screen is in exactly one language, with no caption in a second language. Home, Settings and set-up use the language chosen at set-up; screens about one person (recording, the read-back, a saved visit, their visits and medicines) use that person's language, title bar and tab bar included; the Doctor card is always English. Medicine names stay in English everywhere. Whatever language the doctor speaks, the plan is translated into the person's language (and kept in English for someone set to English). Controls also carry their English name for screen readers and test tools, never shown.",
         "section": "typography"
       },
       {
@@ -707,7 +707,7 @@
     "dos": [
       "**Do** use teal for the one primary action on a screen and for selection; teal deep for its pressed state and for teal text on light grounds.",
       "**Do** keep body text at 18px and controls at 48px or more (56 to 60px for primary actions).",
-      "**Do** pair every native-language label with its small English caption when the language is not English.",
+      "Do keep each screen in one language; only medicine names stay in English.",
       "**Do** give every control press feedback (scale 0.94 to 0.98, 120ms, `cubic-bezier(0.22, 1, 0.36, 1)`), and let every animation rest under reduced motion.",
       "**Do** draw icons as 24px, 2px-stroke rounded line SVGs, and mark taken or saved with a drawn teal check.",
       "**Do** build only from the tokens in `src/styles/tokens.css`.",
