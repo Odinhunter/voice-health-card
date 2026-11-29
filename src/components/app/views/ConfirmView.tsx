@@ -60,11 +60,14 @@ export function ConfirmView({
               <span aria-hidden="true">·</span>
             </>
           )}
-          <SourceDot doctor={doctor} />
-          {t(lang, doctor ? "doctorSaid" : "patientSaid")}
+          <span className={styles.metaItem}>
+            <SourceDot doctor={doctor} />
+            {t(lang, doctor ? "doctorSaid" : "patientSaid")}
+          </span>
           {draft.sample && (
             <>
-              <span aria-hidden="true">·</span> {t(lang, "sampleMode")}
+              <span aria-hidden="true">·</span>
+              <span className={styles.metaItem}>{t(lang, "sampleMode")}</span>
             </>
           )}
         </p>

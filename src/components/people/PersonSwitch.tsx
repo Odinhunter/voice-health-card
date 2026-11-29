@@ -49,13 +49,13 @@ export function PersonSwitch({
         );
       })}
       {onAdd && (
-        <button type="button" className={styles.person} onClick={onAdd}>
+        <button type="button" className={styles.person} onClick={onAdd} aria-label={t(lang, "addPerson")}>
           <span className={styles.addRing} aria-hidden="true">
             <svg viewBox="0 0 24 24" width={large ? 28 : 18} height={large ? 28 : 18}>
               <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
             </svg>
           </span>
-          <span className={styles.name}>{t(lang, "addPerson")}</span>
+          <span className={styles.name}>{t(lang, large ? "addShort" : "addPerson")}</span>
         </button>
       )}
     </div>

@@ -19,7 +19,7 @@ STORY: The holder picks who the visit is for, hands the phone over, the doctor s
 
 FIRST VIEWPORT: Top: greeting and the family avatar row (selected person ringed in teal, plus Add). Then the Next dose card with a Taken button, an amber please-check note when one exists, the 180px teal Speak button centred with "Hand the phone to the doctor", and the tab bar: Home, Medicines, Visits, Doctor card. Primary action: Speak.
 
-FORM: the category standard (canon), chosen by the user over the dealt hand; quality bar Apple Health, Medisafe, Google Fit. seed:5ad8bc9aa73ec3d6. Signature interaction: while listening, concentric teal rings breathe with the live voice level on a calm dark stage. Motion grammar: push and pop slides for going deeper and back, crossfade between tabs, spring press on buttons, a drawn check when a dose is taken; everything rests under reduced motion.
+FORM: the category standard (canon), chosen by the user over the dealt hand; quality bar Apple Health, Medisafe, Google Fit. seed:5ad8bc9aa73ec3d6. Signature interaction: while listening, concentric teal rings breathe with the live voice level on a calm dark stage. Motion grammar: an opaque push slide going deeper and its mirror going back, a short cross-fade between tabs and into the dark stage, press feedback (scale 0.94 to 0.98, ease-out, 120ms) on every control, a drawn check when a dose is taken or a visit saved; everything rests under reduced motion.
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 

@@ -26,6 +26,8 @@ export default function Onboarding() {
   const [owner, setOwner] = useState<PersonInput | null>(null);
   const [family, setFamily] = useState<PersonInput[]>([]);
   const [formKey, setFormKey] = useState(0);
+  // The add-a-person form opens on demand, so a half-typed person is never hidden under the finish button.
+  const [adding, setAdding] = useState(true);
   const [busy, setBusy] = useState(false);
 
   // Someone who already set up goes straight to their card.
@@ -181,24 +183,49 @@ export default function Onboarding() {
               </li>
             ))}
           </ul>
-          <section className={styles.addCard} aria-label={t(language, "addPerson")}>
-            <h2 className={styles.addTitle}>{family.length === 0 ? t(language, "addPerson") : t(language, "onb.addAnother")}</h2>
-            <PersonForm
-              key={formKey}
-              lang={language}
-              initial={null}
-              defaultLanguage={language}
-              submitLabel={t(language, "addPerson")}
-              onSubmit={(input) => {
-                setFamily((f) => [...f, input]);
-                setFormKey((k) => k + 1);
-              }}
-            />
-          </section>
-          <div className={styles.footerStack}>
-            <button type="button" className={styles.primary} onClick={() => void finish(family)} disabled={busy}>
-              {family.length === 0 ? t(language, "onb.justMe") : t(language, "onb.finish")}
+          {adding ? (
+            <section className={styles.addCard} aria-label={t(language, "addPerson")}>
+              <h2 className={styles.addTitle}>{family.length === 0 ? t(language, "addPerson") : t(language, "onb.addAnother")}</h2>
+              <PersonForm
+                key={formKey}
+                lang={language}
+                initial={null}
+                defaultLanguage={language}
+                submitLabel={t(language, "addPerson")}
+                onSubmit={(input) => {
+                  setFamily((f) => [...f, input]);
+                  setFormKey((k) => k + 1);
+                  setAdding(false);
+                }}
+                extra={
+                  family.length > 0 ? (
+                    <button type="button" className={styles.textBtn} onClick={() => setAdding(false)}>
+                      {t(language, "onb.cancel")}
+                    </button>
+                  ) : null
+                }
+              />
+            </section>
+          ) : (
+            <button type="button" className={styles.addBtn} onClick={() => setAdding(true)}>
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+              </svg>
+              {t(language, "onb.addAnother")}
             </button>
+          )}
+          <div className={styles.footerStack}>
+            {family.length === 0 ? (
+              <button type="button" className={styles.secondary} onClick={() => void finish([])} disabled={busy}>
+                {t(language, "onb.justMe")}
+              </button>
+            ) : (
+              !adding && (
+                <button type="button" className={styles.primary} onClick={() => void finish(family)} disabled={busy}>
+                  {t(language, "onb.finish")}
+                </button>
+              )
+            )}
           </div>
         </div>
       );

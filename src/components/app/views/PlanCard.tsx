@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useRef } from "react";
 import { t } from "@/i18n";
 import { htmlLang, type LanguageCode } from "@/lib/languages";
@@ -12,12 +14,16 @@ function CourseBar({ total, left, lang }: { total: number; left: number; lang: L
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     ref.current?.style.setProperty("--done", String(total === 0 ? 1 : (total - left) / total));
-  }, [left, total]);
+  });
+  // A bar with nothing on it reads as broken: show it once the course has begun.
+  const started = left < total;
   return (
     <div className={styles.course}>
-      <div ref={ref} className={styles.courseTrack} aria-hidden="true">
-        <span className={styles.courseFill} />
-      </div>
+      {started && (
+        <div ref={ref} className={styles.courseTrack} aria-hidden="true">
+          <span className={styles.courseFill} />
+        </div>
+      )}
       <span className={styles.courseText}>{left === 0 ? t(lang, "courseDone") : t(lang, "daysLeft", { n: left })}</span>
     </div>
   );

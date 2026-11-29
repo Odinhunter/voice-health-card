@@ -6,7 +6,7 @@ import type { Person } from "@/lib/people";
 import { nextDose } from "@/lib/schedule";
 import type { DoseTaken, MealTimes, Visit } from "@/lib/types";
 import styles from "../app.module.css";
-import { Icon, TIMING_ICON } from "../ui";
+import { CheckTag, Icon, TIMING_ICON } from "../ui";
 
 /**
  * Who the visit is for, what to take next, and the big Speak button. The
@@ -59,6 +59,12 @@ export function HomeView({
         </button>
       </div>
 
+      {!live && (
+        <p className={styles.samplePill} title={t(lang, "sampleBanner")}>
+          {t(lang, "sampleShort")}
+        </p>
+      )}
+
       <section className={styles.homeSection} aria-labelledby="who-for">
         <h2 id="who-for" className={styles.sectionLabel}>
           {t(lang, "whoIsThisFor")}
@@ -74,7 +80,6 @@ export function HomeView({
         />
       </section>
 
-      {!live && <p className={styles.note}>{t(lang, "sampleBanner")}</p>}
       {notice && (
         <p className={styles.noticeError} role="alert">
           {notice}
@@ -94,6 +99,11 @@ export function HomeView({
             <span className={styles.nextName} lang="en">
               {next.dose.medicine.name} {next.dose.medicine.strength ?? ""}
             </span>
+            {next.dose.medicine.nameStatus === "unclear" && (
+              <span className={styles.nextFlag}>
+                <CheckTag lang={patientLang} />
+              </span>
+            )}
           </span>
           <Icon name="chevron" className={styles.chev} />
         </button>
@@ -104,9 +114,12 @@ export function HomeView({
           <span className={styles.micHalo} aria-hidden="true" />
           <button type="button" className={styles.mic} onClick={onMic} aria-describedby="mic-help">
             <Icon name="mic" size={56} />
-            <span className={styles.micLabel} lang={htmlLang(patientLang)}>
-              {t(patientLang, "speak")}
-            </span>
+            <span className={styles.micLabel}>{t(lang, "speak")}</span>
+            {patientLang !== lang && (
+              <span className={styles.micCaption} lang={htmlLang(patientLang)}>
+                {t(patientLang, "speak")}
+              </span>
+            )}
           </button>
         </span>
         <p id="mic-help" className={styles.micHelp}>

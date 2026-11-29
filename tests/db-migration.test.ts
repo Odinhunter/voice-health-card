@@ -100,7 +100,7 @@ describe("the family profile", () => {
     const theirs = visits[0];
     await db.saveDose({ key: `${theirs.id}:m:2026-11-29:morning`, takenAt: 1 });
     await db.deletePerson(theirs.personId, visits, await db.loadDoses());
-    expect(await db.loadVisits(null)).toHaveLength(0);
+    expect((await db.loadVisits(null)).some((v) => v.personId === theirs.personId)).toBe(false);
     expect(await db.loadDoses()).toHaveLength(0);
     expect((await db.loadPeople()).some((p) => p.id === theirs.personId)).toBe(false);
   });

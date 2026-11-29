@@ -58,6 +58,7 @@
 .body {
   flex: 1 1 auto;
   min-height: 0;
+  background: var(--c-bg);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -302,6 +303,34 @@
   padding: var(--s-5);
   border: 1.5px solid var(--c-line);
   border-radius: var(--r-lg);
+}
+
+.addBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  width: 100%;
+  min-height: var(--touch);
+  border: 1.5px dashed var(--c-brand);
+  border-radius: var(--r-md);
+  background: var(--c-brand-soft);
+  color: var(--c-brand-strong);
+  font-size: var(--t-md);
+  font-weight: 700;
+  transition: transform var(--dur-1) var(--ease-out);
+}
+
+.addBtn:active {
+  transform: scale(0.98);
+}
+
+.textBtn {
+  min-height: var(--touch-sm);
+  border: 0;
+  background: transparent;
+  color: var(--c-ink-2);
+  font-weight: 600;
 }
 
 .addTitle {

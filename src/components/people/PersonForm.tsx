@@ -91,7 +91,7 @@ export function PersonForm({
       )}
 
       <fieldset className={styles.field}>
-        <legend className={styles.label}>{t(lang, "languageLabel")}</legend>
+        <legend className={styles.label}>{t(lang, owner ? "languageYou" : "languageLabel")}</legend>
         <div className={styles.chips}>
           {LANGUAGES.map((l) => (
             <button

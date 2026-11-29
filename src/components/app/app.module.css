@@ -13,11 +13,17 @@
   color: var(--c-ink);
 }
 
+/* Opaque, so a screen sliding over another never shows the one underneath. */
 .viewport {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
   min-height: 0;
+  background: var(--c-bg);
+}
+
+.dark .viewport {
+  background: var(--c-stage);
 }
 
 .body {
@@ -29,7 +35,8 @@
 }
 
 /* The first screen without a header still clears the notch. */
-.app > .viewport:first-child .body {
+.app > .viewport:first-child .body,
+.app > .viewport:first-child .stage {
   padding-top: calc(var(--s-4) + env(safe-area-inset-top, 0px));
 }
 
@@ -65,6 +72,19 @@
   text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Tab screens: a large title at the left, as phones do at the top of a section. */
+.topLarge {
+  padding: calc(var(--s-4) + env(safe-area-inset-top, 0px)) var(--s-5) var(--s-1);
+  background: var(--c-bg);
+}
+
+.topLargeTitle {
+  margin: 0;
+  font-size: var(--t-xl);
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 .topSpacer {
@@ -117,7 +137,7 @@
 
 .tab svg,
 .tabOn svg {
-  transition: transform var(--dur-2) var(--ease-spring);
+  transition: transform var(--dur-2) var(--ease-out);
 }
 
 .tabOn {
@@ -156,6 +176,7 @@
   font-size: var(--t-lg);
   font-weight: 700;
   line-height: 1.25;
+  text-wrap: balance;
 }
 
 /* The small English line under a label in another language. */
@@ -206,6 +227,7 @@
 }
 
 .gist {
+  text-wrap: balance;
   margin: 0 0 var(--s-4);
   font-size: var(--t-lg);
   font-weight: 700;
@@ -242,6 +264,13 @@
   margin: 0 0 var(--s-4);
   color: var(--c-ink-2);
   font-size: var(--t-sm);
+}
+
+.metaItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  white-space: nowrap;
 }
 
 .metaStrong {
@@ -530,6 +559,29 @@
   font-size: var(--t-xl);
   font-weight: 700;
   line-height: 1.1;
+}
+
+.micCaption {
+  font-size: var(--t-md);
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.samplePill {
+  display: inline-flex;
+  margin: calc(-1 * var(--s-3)) 0 var(--s-5);
+  padding: var(--s-1) var(--s-3);
+  border-radius: var(--r-pill);
+  background: var(--c-surface);
+  color: var(--c-ink-2);
+  font-size: var(--t-xs);
+  font-weight: 600;
+}
+
+.nextFlag,
+.rowFlag {
+  display: flex;
+  margin-top: var(--s-1);
 }
 
 .micHelp {
@@ -1116,18 +1168,22 @@
   background: var(--c-brand-soft);
 }
 
-.doseLabel {
+.doseWhen {
   display: flex;
   align-items: center;
   gap: var(--s-2);
-  margin: 0 0 var(--s-2);
+  margin: 0;
   color: var(--c-brand-strong);
-  font-size: var(--t-sm);
+  font-size: var(--t-md);
   font-weight: 700;
 }
 
-.doseWhen {
-  margin: 0;
+.doseMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0 0 var(--s-5);
   color: var(--c-ink-2);
   font-weight: 600;
 }
@@ -1137,7 +1193,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: var(--s-2);
-  margin: var(--s-1) 0 var(--s-5);
+  margin: var(--s-1) 0 var(--s-2);
   font-size: var(--t-2xl);
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -1242,7 +1298,7 @@
   border-radius: 50%;
   background: var(--c-ok);
   color: #ffffff;
-  animation: pop var(--dur-3) var(--ease-spring) both;
+  animation: pop var(--dur-3) var(--ease-out) both;
 }
 
 .doneMark svg {
@@ -1627,9 +1683,11 @@
     animation: none;
     stroke-dashoffset: 0;
   }
+  /* The rings stay the same size; the live level only brightens them, so recording still shows. */
   .ring1,
   .ring2,
   .ring3 {
-    transition: none;
+    transform: none;
+    transition: opacity 1ms;
   }
 }

@@ -66,9 +66,18 @@ export function SummaryView({
               <span aria-hidden="true">·</span>
             </>
           )}
-          <SourceDot doctor={doctor} />
-          {t(lang, doctor ? "doctorSaid" : "patientSaid")} · {formatDate(visit.createdAt, lang)}
-          {visit.sample && <> · {t(lang, "sampleMode")}</>}
+          <span className={styles.metaItem}>
+            <SourceDot doctor={doctor} />
+            {t(lang, doctor ? "doctorSaid" : "patientSaid")}
+          </span>
+          <span aria-hidden="true">·</span>
+          <span className={styles.metaItem}>{formatDate(visit.createdAt, lang)}</span>
+          {visit.sample && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span className={styles.metaItem}>{t(lang, "sampleMode")}</span>
+            </>
+          )}
         </p>
         <p className={styles.gist} lang={htmlLang(lang)}>
           {gist(visit.plan, lang)}

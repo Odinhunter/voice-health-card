@@ -99,28 +99,38 @@ input {
   color: var(--c-ink-2);
 }
 
-/* Screen-to-screen motion (React <ViewTransition>). Kept global: CSS modules would rename these. */
+/*
+ * Screen-to-screen motion (React <ViewTransition>). Kept global: CSS modules would rename these.
+ * Push: the new screen slides in from the right, fully opaque, over the old one, which drifts left
+ * and dims underneath. Pop is the mirror: the old screen slides away to the right over the one
+ * coming back. Fade (tabs, the dark listening stage): a short cross-fade, the old layer leaving faster.
+ */
 ::view-transition-old(*),
 ::view-transition-new(*) {
-  animation-duration: var(--dur-3);
   animation-timing-function: var(--ease-out);
+  animation-fill-mode: both;
 }
 
-::view-transition-old(.push) {
-  animation-name: vt-out-left;
-}
 ::view-transition-new(.push) {
   animation-name: vt-in-right;
+  animation-duration: var(--dur-3);
+}
+::view-transition-old(.push) {
+  animation-name: vt-under-left;
+  animation-duration: var(--dur-3);
 }
 ::view-transition-old(.pop) {
+  z-index: 1;
   animation-name: vt-out-right;
+  animation-duration: 260ms;
 }
 ::view-transition-new(.pop) {
-  animation-name: vt-in-left;
+  animation-name: vt-back-from-left;
+  animation-duration: 260ms;
 }
 ::view-transition-old(.fade) {
   animation-name: vt-fade-out;
-  animation-duration: var(--dur-2);
+  animation-duration: 160ms;
 }
 ::view-transition-new(.fade) {
   animation-name: vt-fade-in;
@@ -129,26 +139,24 @@ input {
 
 @keyframes vt-in-right {
   from {
-    transform: translateX(28%);
-    opacity: 0;
+    transform: translateX(100%);
   }
 }
-@keyframes vt-out-left {
+@keyframes vt-under-left {
   to {
-    transform: translateX(-12%);
-    opacity: 0;
-  }
-}
-@keyframes vt-in-left {
-  from {
-    transform: translateX(-28%);
-    opacity: 0;
+    transform: translateX(-25%);
+    filter: brightness(0.92);
   }
 }
 @keyframes vt-out-right {
   to {
-    transform: translateX(12%);
-    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+@keyframes vt-back-from-left {
+  from {
+    transform: translateX(-25%);
+    filter: brightness(0.92);
   }
 }
 @keyframes vt-fade-in {

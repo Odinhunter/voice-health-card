@@ -15,7 +15,25 @@ const TABS: Array<{ id: Tab; icon: IconName; label: "tab.home" | "tab.medicines"
 ];
 
 /** Back button and screen title, for screens that are not tabs or that go deeper. */
-export function AppHeader({ lang, title, onBack }: { lang: LanguageCode; title: string | null; onBack: (() => void) | null }) {
+export function AppHeader({
+  lang,
+  title,
+  onBack,
+  large = false,
+}: {
+  lang: LanguageCode;
+  title: string | null;
+  onBack: (() => void) | null;
+  /** Tab screens: a large title at the left, no back button. */
+  large?: boolean;
+}) {
+  if (large && title) {
+    return (
+      <header className={styles.topLarge}>
+        <h1 className={styles.topLargeTitle}>{title}</h1>
+      </header>
+    );
+  }
   return (
     <header className={styles.top}>
       {onBack ? (

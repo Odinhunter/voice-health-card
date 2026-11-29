@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useState } from "react";
 import { buildDoctorCard, CARD_VISIT_LIMIT, type CardMedicine } from "@/lib/doctor-card";
 import { PersonSwitch } from "@/components/people/PersonSwitch";
@@ -30,6 +32,7 @@ const SAID_BY: Record<Speaker, string> = {
 };
 const shortDate = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" });
 const formatDate = (ms: number) => shortDate.format(ms);
+const isToday = (ms: number, now: number) => new Date(ms).toDateString() === new Date(now).toDateString();
 
 function medicineDetails(m: CardMedicine): string {
   const parts: string[] = [];
@@ -169,7 +172,8 @@ export function DoctorCardView({
               return (
                 <li key={cv.id} className={styles.dcVisit}>
                   <p className={styles.dcVisitHead}>
-                    <span className={styles.dcVisitDate}>{formatDate(cv.at)}</span> {cv.problem ?? "Problem not said"}
+                    <span className={styles.dcVisitDate}>{isToday(cv.at, now) ? "Today" : formatDate(cv.at)}</span>{" "}
+                    {cv.problem ?? "Problem not said"}
                   </p>
                   {cv.medicines.length > 0 && (
                     <p className={styles.dcMedDetail}>

@@ -203,7 +203,8 @@ export default function VoiceApp() {
       onRecorded.current = handle;
       setLevel(0);
       setElapsed(0);
-      go({ name: "listening", maxSec: limits.maxSec, instruction });
+      // Into the dark stage with a fade, not a slide: a lateral flash from white to dark is harsh.
+      go({ name: "listening", maxSec: limits.maxSec, instruction }, "fade");
       try {
         await rec.start({
           ...limits,
@@ -232,7 +233,7 @@ export default function VoiceApp() {
       const heard = transcribe(result.wav);
       heard.catch(() => undefined); // handled when awaited
       pending.current = { heard, wav: result.wav };
-      go({ name: "photo", sample: false, photoOnly: false });
+      go({ name: "photo", sample: false, photoOnly: false }, "fade");
     },
     [couldNotHear, go],
   );
@@ -374,10 +375,10 @@ export default function VoiceApp() {
 
   const startSample = useCallback(async () => {
     attempts.current = 0;
-    go({ name: "sampleListening" });
+    go({ name: "sampleListening" }, "fade");
     await player.play(SAMPLE_DOCTOR_AUDIO);
     if (currentView() !== "sampleListening") return;
-    go({ name: "photo", sample: true, photoOnly: false });
+    go({ name: "photo", sample: true, photoOnly: false }, "fade");
   }, [go]);
 
   /** Sample mode: "read" the bundled sample prescription, then read back. */
@@ -632,7 +633,7 @@ export default function VoiceApp() {
       break;
     }
     case "history":
-      title = t(uiLang, "pastVisits");
+      title = t(uiLang, "tab.visits");
       content = (
         <HistoryView
           lang={uiLang}
@@ -645,7 +646,7 @@ export default function VoiceApp() {
       );
       break;
     case "doctor":
-      title = "Doctor card";
+      title = t(uiLang, "tab.doctor");
       content = (
         <DoctorCardView
           person={activePerson}
@@ -694,7 +695,7 @@ export default function VoiceApp() {
       );
       break;
     case "today":
-      title = t(uiLang, "todayMedicines");
+      title = t(uiLang, "tab.medicines");
       content = (
         <TodayView
           lang={patientLang}
@@ -719,7 +720,7 @@ export default function VoiceApp() {
   const tone = activePerson ? personTone(people, activePerson.id) : 0;
   return (
     <div className={`${styles.app} ${dark ? styles.dark : ""}`} lang={htmlLang(uiLang)} data-tone={tone}>
-      {(title || backTo) && <AppHeader lang={uiLang} title={title} onBack={onBack} />}
+      {(title || backTo) && <AppHeader lang={uiLang} title={title} onBack={onBack} large={!!tab} />}
       <ViewTransition
         key={view.name}
         enter={{ push: "push", pop: "pop", fade: "fade", default: "none" }}

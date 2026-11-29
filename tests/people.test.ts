@@ -65,12 +65,11 @@ describe("people helpers", () => {
 });
 
 describe("sample family", () => {
-  it("is the same every time, with Ramesh's earlier visit on his card", () => {
+  it("is the same every time, with a saved visit for Sunita and one for Ramesh", () => {
     const a = sampleFamily("hi-IN", now);
     const b = sampleFamily("hi-IN", now + 1000);
     expect(a.people.map((p) => p.id)).toEqual(b.people.map((p) => p.id));
     expect(a.people[0]).toMatchObject({ id: SAMPLE_OWNER_ID, relation: "self", language: "hi-IN", sample: true });
-    expect(a.visits).toHaveLength(1);
-    expect(a.visits[0].personId).toBe(SAMPLE_ELDER_ID);
+    expect(a.visits.map((v) => v.personId)).toEqual([SAMPLE_OWNER_ID, SAMPLE_ELDER_ID]);
   });
 });

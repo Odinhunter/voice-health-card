@@ -36,7 +36,7 @@ test("a judge with no key can run the whole sample visit", async ({ page }) => {
 
   // Medicines: mark one taken, and it stays taken after a reload.
   await page.getByRole("button", { name: new RegExp(hi("todayMedicines")) }).click();
-  await expect(page.getByRole("heading", { name: "Today's medicines", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Medicines", level: 1 })).toBeVisible();
   const takeButtons = page.getByRole("button", { name: hi("taken"), exact: true });
   const before = await takeButtons.count();
   expect(before).toBeGreaterThan(0);
@@ -45,7 +45,7 @@ test("a judge with no key can run the whole sample visit", async ({ page }) => {
 
   await page.reload();
   await page.getByRole("button", { name: "Medicines" }).click();
-  await expect(page.getByRole("heading", { name: "Today's medicines", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Medicines", level: 1 })).toBeVisible();
   await expect(page.getByRole("button", { name: hi("taken"), exact: true })).toHaveCount(before - 1);
 
   // Doctor card: in English, both medicines, the unclear name called out.

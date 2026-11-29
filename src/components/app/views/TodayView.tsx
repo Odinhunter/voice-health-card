@@ -6,7 +6,7 @@ import type { Person } from "@/lib/people";
 import { dosesForDay, nextDose, type Dose } from "@/lib/schedule";
 import type { DoseTaken, MealTimes, Visit } from "@/lib/types";
 import styles from "../app.module.css";
-import { Icon, L, TIMING_ICON } from "../ui";
+import { CheckTag, Icon, L, TIMING_ICON } from "../ui";
 
 /** What to take now and the rest of today, for the person whose card is open. */
 export function TodayView({
@@ -44,18 +44,19 @@ export function TodayView({
 
       {next ? (
         <section className={styles.doseCard} aria-labelledby="next-dose">
-          <h2 id="next-dose" className={styles.doseLabel}>
+          <h2 id="next-dose" className={styles.doseWhen}>
             <Icon name={TIMING_ICON[next.dose.timing]} size={20} />
-            {t(lang, "nextDose")}
+            {t(lang, "nextDose")} · {next.tomorrow && <>{t(lang, "tomorrow")} · </>}
+            {formatTime(next.dose.at, lang)}
           </h2>
-          <p className={styles.doseWhen}>
-            {next.tomorrow && <>{t(lang, "tomorrow")} · </>}
-            {formatTime(next.dose.at, lang)} · {t(lang, `timing.${next.dose.timing}`)}
-            {next.dose.medicine.food && <> · {t(lang, `food.${next.dose.medicine.food}`)}</>}
-          </p>
           <p className={styles.doseName} lang="en">
             {next.dose.medicine.name}
             <span className={styles.doseStrength}>{next.dose.medicine.strength ?? t(lang, "notSaid")}</span>
+          </p>
+          <p className={styles.doseMeta}>
+            {t(lang, `timing.${next.dose.timing}`)}
+            {next.dose.medicine.food && <> · {t(lang, `food.${next.dose.medicine.food}`)}</>}
+            {next.dose.medicine.nameStatus === "unclear" && <CheckTag lang={lang} />}
           </p>
           <div className={styles.doseActions}>
             <button type="button" className={styles.secondaryBtn} onClick={() => onHear(next.dose)}>
@@ -97,6 +98,11 @@ export function TodayView({
                     <span className={styles.doseRowName} lang="en">
                       {d.medicine.name} {d.medicine.strength ?? ""}
                     </span>
+                    {d.medicine.nameStatus === "unclear" && (
+                      <span className={styles.rowFlag}>
+                        <CheckTag lang={lang} />
+                      </span>
+                    )}
                     <span className={styles.doseRowMeta}>
                       {formatTime(d.at, lang)} · {t(lang, `timing.${d.timing}`)}
                     </span>
