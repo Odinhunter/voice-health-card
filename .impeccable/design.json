@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-29T07:21:06.709066+00:00",
+  "generatedAt": "2026-11-29T20:08:22.049965+00:00",
   "title": "Design System: Voice Health Card",
   "extensions": {
     "colorMeta": {
@@ -443,6 +443,10 @@
       "caption": {
         "displayName": "Caption",
         "purpose": "Tab labels, English caption under native labels, foot notes."
+      },
+      "medicine": {
+        "displayName": "Medicine name",
+        "purpose": "Every medicine name in lists and cards: 22px (--t-med), 700, -0.01em. The next-dose card uses 32px (--t-med-lead). Strength and timing details beside it: 16px (--t-med-detail)."
       }
     },
     "shadows": [
@@ -466,7 +470,7 @@
       {
         "name": "ease-out",
         "value": "cubic-bezier(0.22, 1, 0.36, 1)",
-        "purpose": "Default for presses, entrances and screen pushes."
+        "purpose": "Default for presses, entrances and screen changes."
       },
       {
         "name": "ease-in-out",
@@ -486,12 +490,12 @@
       {
         "name": "dur-3",
         "value": "380ms",
-        "purpose": "Push slide, saved rise, done-mark pop."
+        "purpose": "Saved rise, done-mark pop."
       },
       {
-        "name": "pop-back",
-        "value": "260ms",
-        "purpose": "Back (pop) slide."
+        "name": "screen-change",
+        "value": "push in 240ms / out 160ms; back in 220ms / out 160ms",
+        "purpose": "Going deeper or back: a fade with a 12-28px horizontal shift, clipped to the phone screen; the title bar moves with its screen."
       },
       {
         "name": "fade-out",
@@ -514,7 +518,34 @@
         "value": "48px"
       }
     ],
-    "rootFontSize": "18px"
+    "rootFontSize": "18px",
+    "timeOfDay": {
+      "morning": {
+        "ink": "#8a5a00",
+        "fill": "#f6bd16",
+        "soft": "#fffaea",
+        "line": "#f6e7b8"
+      },
+      "afternoon": {
+        "ink": "#0b5f8a",
+        "fill": "#f6bd16",
+        "soft": "#e8f5fd",
+        "line": "#bfe3f7"
+      },
+      "evening": {
+        "ink": "#7a2fb8",
+        "fill": "#c99bf2",
+        "soft": "#f6efff",
+        "line": "#e4d2fb"
+      },
+      "night": {
+        "ink": "#3b3a9e",
+        "fill": "#a9b2f5",
+        "soft": "#eef0fe",
+        "line": "#cfd5fb"
+      },
+      "purpose": "Time-of-day palette (see The Time Of Day Rule). ink: heading text and icon outline, AA on white and on soft; fill: the sun or moon; soft: tile and card tint; line: group border."
+    }
   },
   "components": [
     {
@@ -569,7 +600,7 @@
       "name": "Next Dose Card",
       "kind": "card",
       "refersTo": "card-tinted",
-      "description": "Home's tinted card with icon tile, time label and medicine name.",
+      "description": "What to take now, tinted with its part of the day (soft background and line border from --time-*), a time line with its TimeTile, the medicine at 32px, and teal Hear it / Taken buttons.",
       "html": "<button class=\"ds-next\"><span class=\"ds-next-icon\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z\"/></svg></span><span class=\"ds-next-text\"><span class=\"ds-next-label\">Next dose · 8:30 pm</span><span class=\"ds-next-name\">Amlodipine 5 mg</span></span></button>",
       "css": ".ds-next{font-family:var(--font);display:flex;align-items:center;gap:16px;width:100%;padding:16px;border:0;border-radius:var(--r-lg);background:var(--c-surface);color:var(--c-ink);text-align:left;transition:transform var(--dur-1) var(--ease-out);cursor:pointer}.ds-next:hover{background:var(--c-surface-2)}.ds-next:active{transform:scale(.985)}.ds-next:focus-visible{outline:3px solid var(--c-focus);outline-offset:3px}.ds-next-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:var(--r-md);background:var(--c-bg);color:var(--c-brand);box-shadow:var(--shadow-1)}.ds-next-text{display:flex;flex-direction:column}.ds-next-label{color:var(--c-brand-strong);font-size:16px;font-weight:700}.ds-next-name{font-size:22px;font-weight:700}"
     },
@@ -596,6 +627,22 @@
       "description": "Initial circles, one fixed tone per family member; selected gets a teal ring.",
       "html": "<div class=\"ds-faces\"><span class=\"ds-ring ds-ring-on\"><span class=\"ds-av ds-t0\">S</span></span><span class=\"ds-ring\"><span class=\"ds-av ds-t1\">R</span></span><span class=\"ds-ring\"><span class=\"ds-av ds-t2\">A</span></span><span class=\"ds-ring\"><span class=\"ds-av ds-t3\">M</span></span></div>",
       "css": ".ds-faces{font-family:var(--font);display:flex;gap:12px}.ds-ring{display:inline-grid;place-items:center;padding:3px;border-radius:50%}.ds-ring-on{box-shadow:inset 0 0 0 3px var(--c-brand)}.ds-av{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:50%;font-size:28px;font-weight:700;line-height:1}.ds-t0{background:var(--tone-0-soft);color:var(--tone-0)}.ds-t1{background:var(--tone-1-soft);color:var(--tone-1)}.ds-t2{background:var(--tone-2-soft);color:var(--tone-2)}.ds-t3{background:var(--tone-3-soft);color:var(--tone-3)}"
+    },
+    {
+      "name": "Time Tile",
+      "kind": "custom",
+      "refersTo": "time-tile",
+      "description": "The part of the day as a coloured circle: filled sun or moon in the time's colour on its soft tint. Always beside the time's name.",
+      "html": "<span class=\"ds-time ds-morning\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/></svg></span> <span class=\"ds-time ds-night\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z\"/></svg></span>",
+      "css": ".ds-time{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;margin-right:8px}.ds-time svg>:first-child{fill:var(--f)}.ds-morning{background:#fffaea;color:#8a5a00;--f:#f6bd16}.ds-night{background:#eef0fe;color:#3b3a9e;--f:#a9b2f5}"
+    },
+    {
+      "name": "Time-of-day Dose Group",
+      "kind": "custom",
+      "refersTo": "dose-slot",
+      "description": "Today's doses for one part of the day: coloured heading with its tile, name and progress, then white rows in a list bordered with the time's line colour.",
+      "html": "<section class=\"ds-slot\"><h3 class=\"ds-slot-head\"><span class=\"ds-slot-tile\">☀</span><span class=\"ds-slot-name\">Morning</span><span class=\"ds-slot-count\">0/1</span></h3><ul class=\"ds-slot-list\"><li class=\"ds-slot-row\"><span><b class=\"ds-med\">Metformin</b> <span class=\"ds-str\">500 mg</span><br><span class=\"ds-meta\">8:30 am · After food</span></span><button class=\"ds-take\">Taken</button></li></ul></section>",
+      "css": ".ds-slot{font-family:'Noto Sans',system-ui,sans-serif;width:340px}.ds-slot-head{display:flex;align-items:center;gap:12px;margin:0 0 12px;color:#8a5a00;font-size:18px;font-weight:700}.ds-slot-tile{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#fffaea;color:#d39a00}.ds-slot-name{flex:1}.ds-slot-count{color:#5a6578;font-size:16px;font-weight:600}.ds-slot-list{margin:0;padding:0;list-style:none;border:1px solid #f6e7b8;border-radius:24px;overflow:hidden;background:#fff}.ds-slot-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:76px;padding:12px 16px 12px 20px}.ds-med{font-size:22px;letter-spacing:-0.01em}.ds-str{color:#475569;font-size:16px;font-weight:600}.ds-meta{color:#475569;font-size:16px}.ds-take{min-height:48px;padding:0 16px;border:1.5px solid #0e7c86;border-radius:999px;background:#fff;color:#0a5f67;font-weight:700;font-size:16px}.ds-take:hover{background:#e3f3f4}.ds-take:focus-visible{outline:3px solid #0e7c86;outline-offset:2px}"
     }
   ],
   "narrative": {
@@ -625,6 +672,11 @@
         "name": "The Tones Are Faces Rule",
         "body": "Family tones live on avatars only. They never colour buttons, cards or text outside the avatar.",
         "section": "colors"
+      },
+      {
+        "name": "The Time Of Day Rule",
+        "section": "colors",
+        "body": "Each part of the day has one gentle colour so a glance tells morning from night: gold sun (morning), sun on pale sky (afternoon), violet sunset (evening), indigo moon (night), from --time-* in src/styles/tokens.css. Used only on the time icon (TimeTile and the icon in a time chip), the heading of that part of the day's group in Medicines, and the tint and border of the next-dose card. Buttons stay teal. No orange or red, so it is never read as please-check (amber) or an error (red); the time's name always sits beside its colour."
       },
       {
         "name": "The Two-Line Label Rule",
@@ -658,7 +710,9 @@
       "**Do** pair every native-language label with its small English caption when the language is not English.",
       "**Do** give every control press feedback (scale 0.94 to 0.98, 120ms, `cubic-bezier(0.22, 1, 0.36, 1)`), and let every animation rest under reduced motion.",
       "**Do** draw icons as 24px, 2px-stroke rounded line SVGs, and mark taken or saved with a drawn teal check.",
-      "**Do** build only from the tokens in `src/styles/tokens.css`."
+      "**Do** build only from the tokens in `src/styles/tokens.css`.",
+      "Do group today's doses by part of the day, each group headed by its coloured TimeTile, name and progress.",
+      "Do give every medicine name the same size (--t-med, 22px; --t-med-lead, 32px, only for the next dose)."
     ],
     "donts": [
       "**Don't** add decorative regional theming (patterns, motifs, saffron-and-green palettes) or cold hospital blue.",
@@ -666,7 +720,8 @@
       "**Don't** introduce a second font family, a second accent colour, or green for success.",
       "**Don't** put shadows on tinted cards, or use the teal glow anywhere but the Speak button.",
       "**Don't** use the dark stage outside recording.",
-      "**Don't** put Ink 3 text on cool surface; it falls below AA there."
+      "**Don't** put Ink 3 text on cool surface; it falls below AA there.",
+      "Don't put time-of-day colour on buttons, rows or text other than the group heading and the next-dose card."
     ]
   }
 }
