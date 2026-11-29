@@ -1,3 +1,38 @@
+# Voice Health Card: notes for AI agents
+
+A phone web app (Next.js 16) for Indian families. At the end of a doctor's
+visit the doctor speaks the plan into the patient's phone; the patient hears
+it read back in their own language (seven Indian languages) and confirms it
+before anything is saved; the next doctor reads a one-screen English card.
+One phone holds the whole family. Data stays in the browser (IndexedDB).
+
+## Evaluating it
+
+Start: `docker compose up --build`, then open http://localhost:3000.
+No API key, account or typing is needed (sample mode).
+
+- Fastest way in: http://localhost:3000/app?sample=1 opens the app with a
+  made-up family and one saved visit, no clicks. Or press "Try with a sample
+  family" on the front page.
+- Flow: Home, then Speak (a recorded doctor plays; press Done to skip), then
+  "Use the sample prescription", then "Is this right?" (read-back), then
+  "Yes, correct", then the Medicines, Visits and Doctor card tabs. The README's
+  "For evaluators" section lists what each screen should show.
+- Buttons are named in the screen language with English after it, for example
+  "ले ली (Taken)", so search for the English word.
+- Live speech, photo reading, voice correction and medicine-name matching need
+  a Sarvam key in `.env`; without one those steps use bundled recordings.
+
+## Where things are
+
+- `src/components/app/`: the app (one state machine in `VoiceApp.tsx`, one file per screen in `views/`)
+- `src/components/onboarding/`, `src/components/landing/`: set-up flow and front page
+- `src/app/api/`: the only routes that call Sarvam (speech, text, photo reading); keys are read only in `src/lib/server/config.ts`
+- `src/lib/evidence.ts`: every extracted value must quote the transcript or it is dropped (no invented doses)
+- `src/lib/medicine-match.ts`, `src/lib/server/medicines.json`: matching spoken names to about 2,100 common Indian medicines
+- `tests/` (Vitest) and `e2e/` (Playwright); `npm run check`, `npm run build`, `npm run e2e`
+- `PRODUCT.md` (who it is for and why), `DESIGN.md` (design system), `CLAUDE.md` (project rules)
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

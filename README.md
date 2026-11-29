@@ -10,6 +10,46 @@ their plan in the language they understand.
 
 Built for the Scaler x Wispr Flow "India Runs on Voice" hackathon.
 
+![The front page: voice health card for Indian families](docs/screenshots/landing.webp)
+
+| Home | Read-back to confirm | Medicines by time of day |
+|---|---|---|
+| ![Home: family switcher, next dose and the Speak button](docs/screenshots/home.webp) | ![Is this right? The plan read back in Hindi, with a please-check flag](docs/screenshots/readback.webp) | ![Medicines: today's doses grouped into morning and night](docs/screenshots/medicines.webp) |
+
+## For evaluators (people and AI agents)
+
+No API key, account or typing is needed. Everything below works in sample mode.
+
+```bash
+git clone https://github.com/Odinhunter/voice-health-card.git
+cd voice-health-card
+docker compose up --build
+```
+
+Then open one of these:
+
+| Link | Opens |
+|---|---|
+| http://localhost:3000/app?sample=1 | **Straight into the app** with the sample family (Sunita, her father-in-law Ramesh, her grandson Aarav) and one saved visit. No clicks. |
+| http://localhost:3000/ | The front page. Press **Try with a sample family** (one click) for the same result. |
+| http://localhost:3000/start | Set up your own family instead (language, your name, family members). |
+
+The whole flow, in order, with what you should see:
+
+1. **Home** shows "Hello, Sunita", the family row, the next dose (Metformin 500 mg, morning, marked "Please check") and a large **Speak** button.
+2. Press **Speak** (labelled "Speak / बोलें"). Without a key, a recorded doctor speaks Hindi mixed with English. Press **Done** (हो गया) to skip ahead.
+3. Press **Use the sample prescription**. The app "reads" the sample prescription and shows **Is this right?** (क्या यह सही है?): problem, medicines, next step, read aloud in Hindi. Metformin is marked "Please check" because it is illegible on the photo; nothing is filled in that was not said.
+4. Press **Yes, correct** (हाँ, सही). The visit is saved on this browser only.
+5. **Medicines** tab: today's doses grouped by time of day (gold sun for morning, indigo moon for night). Press **Taken** on one; reload the page and it stays taken.
+6. **Visits** tab: the saved visits. **Doctor card** tab: the one-screen English summary a later doctor reads, with the unclear name flagged.
+7. Settings (gear on Home): family members, screen language, remove the sample family.
+
+Buttons are named in the screen language with English after it (for example "ले ली (Taken)"), so tools that search for English labels find them.
+
+**Needs a Sarvam key** (see below), so not visible in sample mode: live speech recognition of your own voice, reading your own prescription photo, correcting by voice, and matching spoken medicine names to the list of common Indian medicines (for example "Montac FX" becomes Montek FX). The demo video shows these.
+
+Quality checks: `npm run check` (lint, types, 93 unit tests), `npm run build`, and `npm run e2e` (Playwright at phone size: the keyless sample visit, the direct link, and onboarding). CI runs them and builds the Docker image on every push.
+
 ## Run it
 
 You need Docker. Then:
