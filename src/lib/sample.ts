@@ -81,9 +81,14 @@ export function sampleEarlierVisit(now: number, personId: string): Visit {
  * opens on a real first screen (a next dose, a "please check"). Running the
  * sample again saves a newer copy, which takes its place in the schedule.
  */
+/** One sample consultation per person: running it again replaces the earlier one. */
+export function sampleVisitId(personId: string): string {
+  return `sample-visit-${personId}`;
+}
+
 export function sampleSavedVisit(now: number, personId: string, language: LanguageCode): Visit {
   return {
-    id: "sample-saved-visit",
+    id: sampleVisitId(personId),
     personId,
     createdAt: now - 5 * DAY_MS,
     plan: samplePlan(language),

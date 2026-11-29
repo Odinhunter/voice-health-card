@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 // Onboarding reads and writes storage in the browser, so it only renders there.
 const Onboarding = dynamic(() => import("./onboarding/Onboarding"), {
   ssr: false,
-  loading: () => <p className="app-loading">Loading…</p>,
+  loading: () => <div className="app-loading" role="status" aria-label="Loading" />,
 });
 
 export function ClientOnboarding() {

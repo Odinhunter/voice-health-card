@@ -9,8 +9,8 @@ test("a judge with no key can run the whole sample visit", async ({ page }) => {
   const noErrors = watchForErrors(page);
 
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Voice Health Card");
-  await page.getByRole("button", { name: "Try with a sample family" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Voice health card");
+  await page.getByRole("button", { name: "Try with a sample family" }).first().click();
 
   // Home: the family, with Sunita picked.
   await expect(page).toHaveURL(/\/app$/);

@@ -85,23 +85,34 @@ function MedicineRow({ m, lang, course }: { m: Medicine; lang: LanguageCode; cou
 }
 
 /** Problem, medicines and next step, as one grouped card. */
-export function PlanCard({ plan, lang, course }: { plan: Plan; lang: LanguageCode; course?: Course }) {
+export function PlanCard({
+  plan,
+  lang,
+  course,
+  heading: H = "h2",
+}: {
+  plan: Plan;
+  lang: LanguageCode;
+  course?: Course;
+  /** h3 when the card is shown inside another page (the front page's preview). */
+  heading?: "h2" | "h3";
+}) {
   const problem = lang === "en-IN" ? plan.problem : (plan.problemLocal ?? plan.problem);
   const next = lang === "en-IN" ? plan.nextStep : (plan.nextStepLocal ?? plan.nextStep);
   return (
     <div className={styles.card}>
       <section className={styles.cardRow}>
-        <h2 className={styles.rowTitle}>
+        <H className={styles.rowTitle}>
           <L lang={lang} k="problem" />
-        </h2>
+        </H>
         <p className={styles.rowText} lang={htmlLang(lang)}>
           {problem ?? t(lang, "notSaid")}
         </p>
       </section>
       <section className={styles.cardRow}>
-        <h2 className={styles.rowTitle}>
+        <H className={styles.rowTitle}>
           <L lang={lang} k="medicines" />
-        </h2>
+        </H>
         {plan.medicines.length === 0 ? (
           <p className={styles.rowText}>{t(lang, "noMedicines")}</p>
         ) : (
@@ -113,9 +124,9 @@ export function PlanCard({ plan, lang, course }: { plan: Plan; lang: LanguageCod
         )}
       </section>
       <section className={styles.cardRow}>
-        <h2 className={styles.rowTitle}>
+        <H className={styles.rowTitle}>
           <L lang={lang} k="nextStep" />
-        </h2>
+        </H>
         <p className={styles.rowText} lang={htmlLang(lang)}>
           {next ?? t(lang, "notSaid")}
         </p>

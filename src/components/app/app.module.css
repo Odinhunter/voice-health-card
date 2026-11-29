@@ -260,7 +260,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--s-2);
+  gap: var(--s-2) var(--s-4);
   margin: 0 0 var(--s-4);
   color: var(--c-ink-2);
   font-size: var(--t-sm);
@@ -271,6 +271,30 @@
   align-items: center;
   gap: var(--s-2);
   white-space: nowrap;
+}
+
+/* Sample visits are marked with a small pill, not a word in the line. */
+.metaPill {
+  padding: 2px var(--s-3);
+  border-radius: var(--r-pill);
+  background: var(--c-surface);
+  color: var(--c-ink-2);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.takeLabel {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.15;
+}
+
+.takeCaption {
+  font-size: var(--t-xs);
+  font-weight: 600;
+  opacity: 0.8;
 }
 
 .metaStrong {
@@ -446,18 +470,28 @@
 .nextCard {
   display: flex;
   align-items: center;
-  gap: var(--s-4);
-  width: 100%;
+  gap: var(--s-3);
   margin: 0 0 var(--s-2);
-  padding: var(--s-4);
-  border: 0;
+  padding: var(--s-3) var(--s-4) var(--s-3) var(--s-3);
   border-radius: var(--r-lg);
   background: var(--c-surface);
+}
+
+.nextOpen {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--s-4);
+  min-width: 0;
+  padding: var(--s-1);
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
   text-align: left;
   transition: transform var(--dur-1) var(--ease-out);
 }
 
-.nextCard:active {
+.nextOpen:active {
   transform: scale(0.985);
 }
 
@@ -480,18 +514,21 @@
   min-width: 0;
 }
 
+.nowrap {
+  white-space: nowrap;
+}
+
 .nextLabel {
-  color: var(--c-brand-strong);
+  color: var(--c-ink-2);
   font-size: var(--t-sm);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .nextName {
-  overflow: hidden;
   font-size: var(--t-lg);
   font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
 .micArea {
@@ -1168,16 +1205,6 @@
   background: var(--c-brand-soft);
 }
 
-.doseWhen {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
-  margin: 0;
-  color: var(--c-brand-strong);
-  font-size: var(--t-md);
-  font-weight: 700;
-}
-
 .doseMeta {
   display: flex;
   flex-wrap: wrap;
@@ -1193,7 +1220,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: var(--s-2);
-  margin: var(--s-1) 0 var(--s-2);
+  margin: 0 0 var(--s-2);
   font-size: var(--t-2xl);
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -1654,8 +1681,8 @@
   .ghostBtn:hover {
     background: var(--c-surface);
   }
-  .nextCard:hover {
-    background: var(--c-surface-2);
+  .nextOpen:hover .nextName {
+    color: var(--c-brand-strong);
   }
   .mic:hover {
     background: var(--c-brand-strong);

@@ -30,6 +30,12 @@ export default function Onboarding() {
   const [adding, setAdding] = useState(true);
   const [busy, setBusy] = useState(false);
 
+  // The app's code loads while onboarding is open, so finishing goes straight to a drawn home screen.
+  useEffect(() => {
+    router.prefetch("/app");
+    void import("@/components/app/VoiceApp");
+  }, [router]);
+
   // Someone who already set up goes straight to their card.
   useEffect(() => {
     let cancelled = false;
@@ -64,7 +70,7 @@ export default function Onboarding() {
     router.replace("/app");
   };
 
-  if (!checked) return <p className="app-loading">…</p>;
+  if (!checked) return <div className="app-loading" role="status" aria-label="Loading" />;
 
   const stepNumber = ORDER.indexOf(step);
   const back = step === "welcome" ? null : ORDER[stepNumber - 1];
@@ -232,37 +238,38 @@ export default function Onboarding() {
       break;
   }
 
+  // The header is part of each step, so it slides in with the step instead of popping in afterwards.
+  const header =
+    step === "welcome" ? null : (
+      <header className={styles.top}>
+        <button type="button" className={styles.backBtn} onClick={() => back && go(back)} aria-label={t(language, "back")}>
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+            <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+        <p className={styles.progress} aria-live="polite">
+          {t(language, "onb.step", { n: stepNumber, total: ORDER.length - 1 })}
+        </p>
+        <span className={styles.dots} aria-hidden="true">
+          {ORDER.slice(1).map((s, i) => (
+            <span key={s} className={i < stepNumber ? styles.dotOn : styles.dot} />
+          ))}
+        </span>
+      </header>
+    );
+
   return (
     <div className={styles.shell} lang={htmlLang(language)}>
-      {step !== "welcome" && (
-        <header className={styles.top}>
-          <button
-            type="button"
-            className={styles.backBtn}
-            onClick={() => back && go(back)}
-            aria-label={t(language, "back")}
-          >
-            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-              <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
-          <p className={styles.progress} aria-live="polite">
-            {t(language, "onb.step", { n: stepNumber, total: ORDER.length - 1 })}
-          </p>
-          <span className={styles.dots} aria-hidden="true">
-            {ORDER.slice(1).map((s, i) => (
-              <span key={s} className={i < stepNumber ? styles.dotOn : styles.dot} />
-            ))}
-          </span>
-        </header>
-      )}
       <ViewTransition
         key={step}
         enter={{ push: "push", pop: "pop", default: "none" }}
         exit={{ push: "push", pop: "pop", default: "none" }}
         default="none"
       >
-        <main className={styles.body}>{content}</main>
+        <div className={styles.stepFrame}>
+          {header}
+          <main className={styles.body}>{content}</main>
+        </div>
       </ViewTransition>
     </div>
   );

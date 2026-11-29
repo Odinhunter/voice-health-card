@@ -62,6 +62,7 @@ export function DoctorCardView({
   onPick,
   onPlay,
   onEditPerson,
+  heading: H = "h2",
 }: {
   person: Person | null;
   people: Person[];
@@ -71,6 +72,8 @@ export function DoctorCardView({
   onPick: (id: string) => void;
   onPlay: (visit: Visit) => void;
   onEditPerson: () => void;
+  /** h3 when the card is shown inside another page (the front page's preview). */
+  heading?: "h2" | "h3";
 }) {
   const card = buildDoctorCard(visits, now);
   const [photo, setPhoto] = useState<{ id: string; src: string } | null>(null);
@@ -116,9 +119,9 @@ export function DoctorCardView({
       <p className={styles.dcDate}>Patient&apos;s own record · as of {formatDate(now)}</p>
 
       <section className={styles.dcSection} aria-labelledby="dc-now">
-        <h2 id="dc-now" className={styles.dcTitle}>
+        <H id="dc-now" className={styles.dcTitle}>
           Taking now
-        </h2>
+        </H>
         {card.takingNow.length === 0 ? (
           <p className={styles.dcEmpty}>No current medicines recorded</p>
         ) : (
@@ -142,9 +145,9 @@ export function DoctorCardView({
 
       {card.patientSays.length > 0 && (
         <section className={styles.dcPatient} aria-labelledby="dc-patient">
-          <h2 id="dc-patient" className={styles.dcTitle}>
+          <H id="dc-patient" className={styles.dcTitle}>
             Patient says
-          </h2>
+          </H>
           <ul className={styles.dcList}>
             {card.patientSays.map((n) => (
               <li key={n.key} className={styles.dcNote}>
@@ -157,9 +160,9 @@ export function DoctorCardView({
       )}
 
       <section className={styles.dcSection} aria-labelledby="dc-visits">
-        <h2 id="dc-visits" className={styles.dcTitle}>
+        <H id="dc-visits" className={styles.dcTitle}>
           Earlier visits
-        </h2>
+        </H>
         {card.visits.length === 0 ? (
           <p className={styles.dcEmpty}>No visits recorded</p>
         ) : (

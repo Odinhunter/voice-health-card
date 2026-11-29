@@ -5,7 +5,17 @@
   background: var(--c-bg);
 }
 
+/* One step: its header and its body move together, on an opaque ground. */
+.stepFrame {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--c-bg);
+}
+
 .top {
+  background: var(--c-bg);
   display: grid;
   grid-template-columns: var(--touch) 1fr auto;
   align-items: center;

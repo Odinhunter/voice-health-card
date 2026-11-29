@@ -6,17 +6,22 @@ import { useEffect, useState } from "react";
 import { addSampleFamily, hasProfile } from "@/lib/client/profile";
 import styles from "./landing.module.css";
 
+export const MAIN_ACTION = "Try with a sample family";
+
 /**
- * The two ways in. Someone who already set up a family on this phone gets
- * "Open my health card" instead. The sample family opens in English screens
- * with Hindi read-backs, so no typing and no key is needed to see everything.
+ * The way in. The sample family opens in English screens with Hindi
+ * read-backs, so no typing and no key is needed to see everything. Someone who
+ * already set up a family on this phone gets "Open my health card" instead.
  */
-export function StartButtons() {
+export function TrySample({ size = "md", secondary = false }: { size?: "md" | "lg"; secondary?: boolean }) {
   const router = useRouter();
   const [returning, setReturning] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    // Fetch the app's code and route now, so the tap goes straight to a drawn home screen.
+    router.prefetch("/app");
+    void import("@/components/app/VoiceApp");
     let cancelled = false;
     void hasProfile()
       .then((yes) => {
@@ -26,32 +31,34 @@ export function StartButtons() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [router]);
 
-  const trySample = async () => {
-    setBusy(true);
-    await addSampleFamily("en-IN", "hi-IN");
-    router.push("/app");
-  };
-
-  if (returning) {
-    return (
-      <div className={styles.actions}>
-        <Link href="/app" className={styles.primary}>
+  const cls = `${styles.btnPrimary} ${size === "lg" ? styles.btnLarge : ""}`;
+  return (
+    <>
+      {returning ? (
+        <Link href="/app" className={cls}>
           Open my health card
         </Link>
-      </div>
-    );
-  }
-
-  return (
-    <div className={styles.actions}>
-      <button type="button" className={styles.primary} onClick={() => void trySample()} disabled={busy}>
-        Try with a sample family
-      </button>
-      <Link href="/start" className={styles.secondary}>
-        Set up my family
-      </Link>
-    </div>
+      ) : (
+        <button
+          type="button"
+          className={cls}
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true);
+            await addSampleFamily("en-IN", "hi-IN");
+            router.push("/app");
+          }}
+        >
+          {MAIN_ACTION}
+        </button>
+      )}
+      {secondary && !returning && (
+        <Link href="/start" className={styles.btnSecondary}>
+          Set up my family
+        </Link>
+      )}
+    </>
   );
 }

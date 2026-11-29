@@ -1,0 +1,672 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-29T07:21:06.709066+00:00",
+  "title": "Design System: Voice Health Card",
+  "extensions": {
+    "colorMeta": {
+      "clinic-teal": {
+        "role": "primary",
+        "displayName": "Clinic Teal",
+        "tonalRamp": [
+          "#06363b",
+          "#084950",
+          "#0a5f67",
+          "#0e7c86",
+          "#2f9aa3",
+          "#6fbec4",
+          "#b5dfe2",
+          "#e3f3f4"
+        ]
+      },
+      "clinic-teal-deep": {
+        "role": "primary",
+        "displayName": "Clinic Teal Deep",
+        "tonalRamp": [
+          "#06363b",
+          "#084950",
+          "#0a5f67",
+          "#0e7c86",
+          "#2f9aa3",
+          "#6fbec4",
+          "#b5dfe2",
+          "#e3f3f4"
+        ]
+      },
+      "clinic-teal-mist": {
+        "role": "primary",
+        "displayName": "Clinic Teal Mist",
+        "tonalRamp": [
+          "#06363b",
+          "#084950",
+          "#0a5f67",
+          "#0e7c86",
+          "#2f9aa3",
+          "#6fbec4",
+          "#b5dfe2",
+          "#e3f3f4"
+        ]
+      },
+      "on-teal": {
+        "role": "primary",
+        "displayName": "On Teal",
+        "tonalRamp": [
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#5a6578",
+          "#94a3b8",
+          "#cbd5e1",
+          "#f1f5f9"
+        ]
+      },
+      "check-amber": {
+        "role": "semantic",
+        "displayName": "Check Amber",
+        "tonalRamp": [
+          "#451a03",
+          "#78350f",
+          "#92400e",
+          "#b45309",
+          "#d97706",
+          "#fbbf24",
+          "#fde68a",
+          "#fef3c7"
+        ]
+      },
+      "check-amber-ink": {
+        "role": "semantic",
+        "displayName": "Check Amber Ink",
+        "tonalRamp": [
+          "#451a03",
+          "#78350f",
+          "#92400e",
+          "#b45309",
+          "#d97706",
+          "#fbbf24",
+          "#fde68a",
+          "#fef3c7"
+        ]
+      },
+      "check-amber-wash": {
+        "role": "semantic",
+        "displayName": "Check Amber Wash",
+        "tonalRamp": [
+          "#451a03",
+          "#78350f",
+          "#92400e",
+          "#b45309",
+          "#d97706",
+          "#fbbf24",
+          "#fde68a",
+          "#fef3c7"
+        ]
+      },
+      "error-red": {
+        "role": "semantic",
+        "displayName": "Error Red",
+        "tonalRamp": [
+          "#450a0a",
+          "#7f1d1d",
+          "#991b1b",
+          "#b91c1c",
+          "#dc2626",
+          "#f87171",
+          "#fecaca",
+          "#fee2e2"
+        ]
+      },
+      "error-red-wash": {
+        "role": "semantic",
+        "displayName": "Error Red Wash",
+        "tonalRamp": [
+          "#450a0a",
+          "#7f1d1d",
+          "#991b1b",
+          "#b91c1c",
+          "#dc2626",
+          "#f87171",
+          "#fecaca",
+          "#fee2e2"
+        ]
+      },
+      "paper-white": {
+        "role": "neutral",
+        "displayName": "Paper White",
+        "tonalRamp": [
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#5a6578",
+          "#94a3b8",
+          "#cbd5e1",
+          "#f1f5f9"
+        ]
+      },
+      "cool-surface": {
+        "role": "neutral",
+        "displayName": "Cool Surface",
+        "tonalRamp": [
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#5a6578",
+          "#94a3b8",
+          "#cbd5e1",
+          "#f1f5f9"
+        ]
+      },
+      "cool-surface-2": {
+        "role": "neutral",
+        "displayName": "Cool Surface 2",
+        "tonalRamp": [
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#5a6578",
+          "#94a3b8",
+          "#cbd5e1",
+          "#f1f5f9"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "tonalRamp": [
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#5a6578",
+          "#94a3b8",
+          "#cbd5e1",
+          "#f1f5f9"
+        ]
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Hairline Strong",
+        "tonalRamp": [
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#5a6578",
+          "#94a3b8",
+          "#cbd5e1",
+          "#f1f5f9"
+        ]
+      },
+      "slate-ink": {
+        "role": "neutral",
+        "displayName": "Slate Ink",
+        "tonalRamp": [
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#5a6578",
+          "#94a3b8",
+          "#cbd5e1",
+          "#f1f5f9"
+        ]
+      },
+      "slate-ink-2": {
+        "role": "neutral",
+        "displayName": "Slate Ink 2",
+        "tonalRamp": [
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#5a6578",
+          "#94a3b8",
+          "#cbd5e1",
+          "#f1f5f9"
+        ]
+      },
+      "slate-ink-3": {
+        "role": "neutral",
+        "displayName": "Slate Ink 3",
+        "tonalRamp": [
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#5a6578",
+          "#94a3b8",
+          "#cbd5e1",
+          "#f1f5f9"
+        ]
+      },
+      "night-stage": {
+        "role": "stage",
+        "displayName": "Night Stage",
+        "tonalRamp": [
+          "#061a1e",
+          "#0b2a30",
+          "#123b42",
+          "#2a5a61",
+          "#5d8f95",
+          "#a7c9cc",
+          "#cfe5e7",
+          "#e3f3f4"
+        ]
+      },
+      "night-stage-2": {
+        "role": "stage",
+        "displayName": "Night Stage 2",
+        "tonalRamp": [
+          "#061a1e",
+          "#0b2a30",
+          "#123b42",
+          "#2a5a61",
+          "#5d8f95",
+          "#a7c9cc",
+          "#cfe5e7",
+          "#e3f3f4"
+        ]
+      },
+      "stage-ink": {
+        "role": "stage",
+        "displayName": "Stage Ink",
+        "tonalRamp": [
+          "#061a1e",
+          "#0b2a30",
+          "#123b42",
+          "#2a5a61",
+          "#5d8f95",
+          "#a7c9cc",
+          "#cfe5e7",
+          "#e3f3f4"
+        ]
+      },
+      "stage-ink-2": {
+        "role": "stage",
+        "displayName": "Stage Ink 2",
+        "tonalRamp": [
+          "#061a1e",
+          "#0b2a30",
+          "#123b42",
+          "#2a5a61",
+          "#5d8f95",
+          "#a7c9cc",
+          "#cfe5e7",
+          "#e3f3f4"
+        ]
+      },
+      "tone-teal": {
+        "role": "tone",
+        "displayName": "Family Teal",
+        "tonalRamp": [
+          "#06363b",
+          "#084950",
+          "#0a5f67",
+          "#0e7c86",
+          "#2f9aa3",
+          "#6fbec4",
+          "#b5dfe2",
+          "#e3f3f4"
+        ]
+      },
+      "tone-teal-soft": {
+        "role": "tone",
+        "displayName": "Family Teal Wash",
+        "tonalRamp": [
+          "#06363b",
+          "#084950",
+          "#0a5f67",
+          "#0e7c86",
+          "#2f9aa3",
+          "#6fbec4",
+          "#b5dfe2",
+          "#e3f3f4"
+        ]
+      },
+      "tone-blue": {
+        "role": "tone",
+        "displayName": "Family Blue",
+        "tonalRamp": [
+          "#172554",
+          "#1e3a8a",
+          "#1e40af",
+          "#1d4ed8",
+          "#3b82f6",
+          "#93c5fd",
+          "#c7d8fb",
+          "#e0e9fd"
+        ]
+      },
+      "tone-blue-soft": {
+        "role": "tone",
+        "displayName": "Family Blue Wash",
+        "tonalRamp": [
+          "#172554",
+          "#1e3a8a",
+          "#1e40af",
+          "#1d4ed8",
+          "#3b82f6",
+          "#93c5fd",
+          "#c7d8fb",
+          "#e0e9fd"
+        ]
+      },
+      "tone-rose": {
+        "role": "tone",
+        "displayName": "Family Rose",
+        "tonalRamp": [
+          "#500724",
+          "#831843",
+          "#9d174d",
+          "#be185d",
+          "#db2777",
+          "#f472b6",
+          "#f9c4dc",
+          "#fce7f1"
+        ]
+      },
+      "tone-rose-soft": {
+        "role": "tone",
+        "displayName": "Family Rose Wash",
+        "tonalRamp": [
+          "#500724",
+          "#831843",
+          "#9d174d",
+          "#be185d",
+          "#db2777",
+          "#f472b6",
+          "#f9c4dc",
+          "#fce7f1"
+        ]
+      },
+      "tone-leaf": {
+        "role": "tone",
+        "displayName": "Family Leaf",
+        "tonalRamp": [
+          "#1a2e05",
+          "#365314",
+          "#3f6212",
+          "#4d7c0f",
+          "#65a30d",
+          "#a3d65c",
+          "#d4ebb3",
+          "#ecf5dd"
+        ]
+      },
+      "tone-leaf-soft": {
+        "role": "tone",
+        "displayName": "Family Leaf Wash",
+        "tonalRamp": [
+          "#1a2e05",
+          "#365314",
+          "#3f6212",
+          "#4d7c0f",
+          "#65a30d",
+          "#a3d65c",
+          "#d4ebb3",
+          "#ecf5dd"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Marketing page hero only; not used in the phone app."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Dose name, welcome hero, recording timer."
+      },
+      "title-large": {
+        "displayName": "Title Large",
+        "purpose": "Large tab titles, greeting, Speak label, Doctor card name."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Medicine names, gists, native big labels, input text."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All running text at 18px."
+      },
+      "body-strong": {
+        "displayName": "Body Strong",
+        "purpose": "Button labels, list titles."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Section labels, chips, tags, secondary meta."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Tab labels, English caption under native labels, foot notes."
+      }
+    },
+    "shadows": [
+      {
+        "name": "soft-lift",
+        "value": "0 1px 2px rgb(15 23 42 / 0.06), 0 4px 12px rgb(15 23 42 / 0.06)",
+        "purpose": "Primary buttons, plan cards, icon tiles, selected segment."
+      },
+      {
+        "name": "raised",
+        "value": "0 2px 6px rgb(15 23 42 / 0.06), 0 12px 32px rgb(15 23 42 / 0.12)",
+        "purpose": "Floating layers; defined, not yet used in the phone app."
+      },
+      {
+        "name": "teal-glow",
+        "value": "0 6px 16px rgb(14 124 134 / 0.28), 0 18px 40px rgb(14 124 134 / 0.18)",
+        "purpose": "The Speak button only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Default for presses, entrances and screen pushes."
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(0.65, 0, 0.35, 1)",
+        "purpose": "Looping breaths: Speak halo, sample rings, thinking dots."
+      },
+      {
+        "name": "dur-1",
+        "value": "120ms",
+        "purpose": "Press feedback (scale 0.94 to 0.98)."
+      },
+      {
+        "name": "dur-2",
+        "value": "220ms",
+        "purpose": "Tab colour and icon lift, fade-in."
+      },
+      {
+        "name": "dur-3",
+        "value": "380ms",
+        "purpose": "Push slide, saved rise, done-mark pop."
+      },
+      {
+        "name": "pop-back",
+        "value": "260ms",
+        "purpose": "Back (pop) slide."
+      },
+      {
+        "name": "fade-out",
+        "value": "160ms",
+        "purpose": "Outgoing layer of a tab or stage cross-fade."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "durations 1ms; loops off; checks drawn at rest; rings brighten only",
+        "purpose": "Everything rests under prefers-reduced-motion."
+      }
+    ],
+    "touchTargets": [
+      {
+        "name": "touch",
+        "value": "56px"
+      },
+      {
+        "name": "touch-sm",
+        "value": "48px"
+      }
+    ],
+    "rootFontSize": "18px"
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one main action on a screen.",
+      "html": "<button class=\"ds-btn-primary\">Yes, save it</button>",
+      "css": ".ds-btn-primary{font-family:var(--font);display:flex;align-items:center;justify-content:center;width:100%;min-height:60px;padding:8px 20px;border:0;border-radius:var(--r-md);background:var(--c-brand);color:var(--c-on-brand);font-size:18px;font-weight:700;box-shadow:var(--shadow-1);transition:transform var(--dur-1) var(--ease-out),background var(--dur-1) var(--ease-out);cursor:pointer}.ds-btn-primary:hover{background:var(--c-brand-strong)}.ds-btn-primary:active{transform:scale(.98);background:var(--c-brand-strong)}.ds-btn-primary:focus-visible{outline:3px solid var(--c-focus);outline-offset:3px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "The alternative action, outlined.",
+      "html": "<button class=\"ds-btn-secondary\">Change something</button>",
+      "css": ".ds-btn-secondary{font-family:var(--font);display:flex;align-items:center;justify-content:center;width:100%;min-height:60px;padding:8px 20px;border:1.5px solid var(--c-line-strong);border-radius:var(--r-md);background:var(--c-bg);color:var(--c-ink);font-size:18px;font-weight:700;transition:transform var(--dur-1) var(--ease-out),border-color var(--dur-1) var(--ease-out);cursor:pointer}.ds-btn-secondary:hover{border-color:var(--c-brand)}.ds-btn-secondary:active{transform:scale(.98);background:var(--c-surface)}.ds-btn-secondary:focus-visible{outline:3px solid var(--c-focus);outline-offset:3px}"
+    },
+    {
+      "name": "Speak Button",
+      "kind": "custom",
+      "refersTo": "mic-button",
+      "description": "The 184px teal mic in a breathing halo; the app's primary action.",
+      "html": "<div class=\"ds-mic-wrap\"><span class=\"ds-mic-halo\"></span><button class=\"ds-mic\"><svg width=\"40\" height=\"40\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5 11a7 7 0 0 0 14 0M12 18v3\"/></svg><span class=\"ds-mic-label\">Speak</span></button></div>",
+      "css": ".ds-mic-wrap{position:relative;display:grid;place-items:center;isolation:isolate;padding:16px}.ds-mic-halo{position:absolute;width:212px;height:212px;border-radius:50%;background:var(--c-brand-soft);z-index:-1;animation:ds-halo 3.2s var(--ease-in-out) infinite}@keyframes ds-halo{0%,100%{transform:scale(.94);opacity:.9}50%{transform:scale(1.04);opacity:.55}}.ds-mic{font-family:var(--font);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:184px;height:184px;border:0;border-radius:50%;background:var(--c-brand);color:var(--c-on-brand);box-shadow:var(--shadow-brand);transition:transform var(--dur-2) var(--ease-out),background var(--dur-1) var(--ease-out);cursor:pointer}.ds-mic:hover{background:var(--c-brand-strong)}.ds-mic:active{transform:scale(.95);background:var(--c-brand-strong)}.ds-mic:focus-visible{outline:3px solid var(--c-focus);outline-offset:3px}.ds-mic-label{font-size:28px;font-weight:700;line-height:1.1}@media (prefers-reduced-motion:reduce){.ds-mic-halo{animation:none}}"
+    },
+    {
+      "name": "Choice Chips",
+      "kind": "chip",
+      "refersTo": "chip-choice",
+      "description": "48px pill choices; selected fills teal.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip ds-chip-on\">Hindi</button><button class=\"ds-chip\">Tamil</button><button class=\"ds-chip\">English</button></div>",
+      "css": ".ds-chips{display:flex;flex-wrap:wrap;gap:8px}.ds-chip{font-family:var(--font);min-height:48px;padding:0 16px;border:1.5px solid var(--c-line-strong);border-radius:var(--r-pill);background:var(--c-bg);color:var(--c-ink);font-size:16px;font-weight:600;transition:transform var(--dur-1) var(--ease-out),border-color var(--dur-1) var(--ease-out);cursor:pointer}.ds-chip:hover{border-color:var(--c-brand)}.ds-chip:active{transform:scale(.96)}.ds-chip:focus-visible{outline:3px solid var(--c-focus);outline-offset:3px}.ds-chip-on{border-color:var(--c-brand);background:var(--c-brand);color:var(--c-on-brand)}"
+    },
+    {
+      "name": "Please-check Tag",
+      "kind": "chip",
+      "refersTo": "tag-please-check",
+      "description": "Amber flag for unclear or missing details.",
+      "html": "<span class=\"ds-check\">Please check</span> <span class=\"ds-info\">After food</span>",
+      "css": ".ds-check,.ds-info{font-family:var(--font);display:inline-flex;align-items:center;min-height:32px;padding:2px 12px;border-radius:var(--r-pill);font-size:16px;font-weight:600}.ds-check{background:var(--c-warn-soft);color:var(--c-warn-ink);border:1.5px solid var(--c-warn)}.ds-info{background:var(--c-surface);color:var(--c-ink)}"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "56px field with a teal focus ring.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Name</span><input class=\"ds-input\" value=\"Sunita\"></label>",
+      "css": ".ds-field{font-family:var(--font);display:flex;flex-direction:column;gap:8px}.ds-field-label{font-size:16px;font-weight:600;color:var(--c-ink-2)}.ds-input{font-family:var(--font);min-height:56px;padding:0 16px;border:1.5px solid var(--c-line-strong);border-radius:var(--r-sm);background:var(--c-bg);color:var(--c-ink);font-size:22px;transition:border-color var(--dur-1) var(--ease-out),box-shadow var(--dur-1) var(--ease-out)}.ds-input:focus{outline:none;border-color:var(--c-brand);box-shadow:0 0 0 4px var(--c-brand-soft)}"
+    },
+    {
+      "name": "Next Dose Card",
+      "kind": "card",
+      "refersTo": "card-tinted",
+      "description": "Home's tinted card with icon tile, time label and medicine name.",
+      "html": "<button class=\"ds-next\"><span class=\"ds-next-icon\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z\"/></svg></span><span class=\"ds-next-text\"><span class=\"ds-next-label\">Next dose · 8:30 pm</span><span class=\"ds-next-name\">Amlodipine 5 mg</span></span></button>",
+      "css": ".ds-next{font-family:var(--font);display:flex;align-items:center;gap:16px;width:100%;padding:16px;border:0;border-radius:var(--r-lg);background:var(--c-surface);color:var(--c-ink);text-align:left;transition:transform var(--dur-1) var(--ease-out);cursor:pointer}.ds-next:hover{background:var(--c-surface-2)}.ds-next:active{transform:scale(.985)}.ds-next:focus-visible{outline:3px solid var(--c-focus);outline-offset:3px}.ds-next-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:var(--r-md);background:var(--c-bg);color:var(--c-brand);box-shadow:var(--shadow-1)}.ds-next-text{display:flex;flex-direction:column}.ds-next-label{color:var(--c-brand-strong);font-size:16px;font-weight:700}.ds-next-name{font-size:22px;font-weight:700}"
+    },
+    {
+      "name": "Dose Row with Take",
+      "kind": "card",
+      "refersTo": "button-take",
+      "description": "Grouped list row with a teal-outlined Take pill.",
+      "html": "<ul class=\"ds-group\"><li class=\"ds-row\"><span class=\"ds-row-icon\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M2 12h2M20 12h2\"/></svg></span><span class=\"ds-row-text\"><b>Metformin 500 mg</b><span>Morning · after food</span></span><button class=\"ds-take\">Taken</button></li></ul>",
+      "css": ".ds-group{font-family:var(--font);margin:0;padding:0;list-style:none;border:1px solid var(--c-line);border-radius:var(--r-lg);overflow:hidden}.ds-row{display:flex;align-items:center;gap:12px;min-height:72px;padding:12px 16px;color:var(--c-ink)}.ds-row-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--c-surface);color:var(--c-ink-2)}.ds-row-text{display:flex;flex:1;flex-direction:column}.ds-row-text span{color:var(--c-ink-2);font-size:16px}.ds-take{font-family:var(--font);min-height:48px;padding:0 16px;border:1.5px solid var(--c-brand);border-radius:var(--r-pill);background:var(--c-bg);color:var(--c-brand-strong);font-size:16px;font-weight:700;transition:transform var(--dur-1) var(--ease-out);cursor:pointer}.ds-take:active{transform:scale(.95);background:var(--c-brand-soft)}.ds-take:focus-visible{outline:3px solid var(--c-focus);outline-offset:3px}"
+    },
+    {
+      "name": "Tab Bar",
+      "kind": "nav",
+      "refersTo": "tab-bar-item",
+      "description": "Four bottom tabs; active is teal with a lifted icon.",
+      "html": "<nav class=\"ds-tabs\"><button class=\"ds-tab ds-tab-on\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 10.5L12 4l8 6.5V20h-5.5v-6h-5v6H4z\"/></svg>Home</button><button class=\"ds-tab\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10.5 3.5a5 5 0 0 1 7.07 7.07l-7 7a5 5 0 0 1-7.07-7.07z\"/><path d=\"M7 10l7 7\"/></svg>Medicines</button><button class=\"ds-tab\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"17\" rx=\"2.5\"/><path d=\"M8 2.5v3M16 2.5v3M4 9.5h16\"/></svg>Visits</button><button class=\"ds-tab\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2.5\"/><circle cx=\"9\" cy=\"11\" r=\"2.2\"/></svg>Doctor card</button></nav>",
+      "css": ".ds-tabs{font-family:var(--font);display:grid;grid-template-columns:repeat(4,1fr);padding:4px 8px;border-top:1px solid var(--c-line);background:rgb(255 255 255 / .96)}.ds-tab{font-family:var(--font);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px;border:0;background:transparent;color:var(--c-ink-3);font-size:14px;font-weight:600;transition:color var(--dur-2) var(--ease-out);cursor:pointer}.ds-tab:hover{color:var(--c-ink)}.ds-tab svg{transition:transform var(--dur-2) var(--ease-out)}.ds-tab:active svg{transform:scale(.9)}.ds-tab-on{color:var(--c-brand)}.ds-tab-on svg{transform:translateY(-1px) scale(1.06)}.ds-tab:focus-visible{outline:3px solid var(--c-focus);outline-offset:3px}"
+    },
+    {
+      "name": "Avatars",
+      "kind": "custom",
+      "refersTo": "avatar",
+      "description": "Initial circles, one fixed tone per family member; selected gets a teal ring.",
+      "html": "<div class=\"ds-faces\"><span class=\"ds-ring ds-ring-on\"><span class=\"ds-av ds-t0\">S</span></span><span class=\"ds-ring\"><span class=\"ds-av ds-t1\">R</span></span><span class=\"ds-ring\"><span class=\"ds-av ds-t2\">A</span></span><span class=\"ds-ring\"><span class=\"ds-av ds-t3\">M</span></span></div>",
+      "css": ".ds-faces{font-family:var(--font);display:flex;gap:12px}.ds-ring{display:inline-grid;place-items:center;padding:3px;border-radius:50%}.ds-ring-on{box-shadow:inset 0 0 0 3px var(--c-brand)}.ds-av{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:50%;font-size:28px;font-weight:700;line-height:1}.ds-t0{background:var(--tone-0-soft);color:var(--tone-0)}.ds-t1{background:var(--tone-1-soft);color:var(--tone-1)}.ds-t2{background:var(--tone-2-soft);color:var(--tone-2)}.ds-t3{background:var(--tone-3-soft);color:var(--tone-3)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Quiet Clinic Card",
+    "overview": "A clean phone health app, played straight, in the company of Apple Health and Medisafe. White ground, slate ink, one teal, and nothing that performs. Every screen answers three questions at a glance: whose card is open, what to take next, and where to press to speak. The system is built for older eyes and hands first: body text is 18px (the root is set to 18px so 1rem is 18px), every control is at least 48px and primary ones 56 to 60px, and one font family, Noto Sans, carries all seven scripts at the same weight and voice.\n\nDensity is low and deliberate: one large title, a few soft cards, one primary action. Colour is spent on meaning, not mood: teal means \"act here\" or \"this one is selected\", amber means \"please check\", red means \"something went wrong\". The single dramatic moment is the listening screen, where the app drops to a calm dark teal stage and concentric rings breathe with the live voice level. The user chose this category-standard world over decorative regional theming and over cold hospital blue.",
+    "keyCharacteristics": [
+      "White ground, slate ink, one teal brand colour; amber only for doubt, red only for errors.",
+      "Noto Sans in every script, 18px body, bold 700 titles with slight negative tracking.",
+      "Soft rounded cards (24px) and buttons (16px), pills for choices and tags.",
+      "Flat by default; one soft two-layer shadow lifts primary buttons, plan cards and icon tiles.",
+      "2px rounded line icons, initial-circle avatars with one fixed tone per person.",
+      "A bottom tab bar of four; a dark stage only while the app listens.",
+      "Every control presses in (scale 0.94 to 0.98, 120ms ease-out); everything rests under reduced motion."
+    ],
+    "rules": [
+      {
+        "name": "The One Voice Rule",
+        "body": "Teal is the only brand colour. Any new action, selection or progress state uses teal or teal deep; no second accent.",
+        "section": "colors"
+      },
+      {
+        "name": "The Doubt Is Amber Rule",
+        "body": "Amber appears only where the app is unsure or the patient (not a doctor) said it. Never use it for decoration, warnings of other kinds, or emphasis.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tones Are Faces Rule",
+        "body": "Family tones live on avatars only. They never colour buttons, cards or text outside the avatar.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two-Line Label Rule",
+        "body": "A label in the patient's language sits above a small English caption (14px, 500, 72% opacity) whenever the language is not English, so the doctor or carer can read along.",
+        "section": "typography"
+      },
+      {
+        "name": "The Room For Scripts Rule",
+        "body": "Indic-language text gets line-height 1.6; headings balance, paragraphs wrap pretty. Inputs never drop below 16px.",
+        "section": "typography"
+      },
+      {
+        "name": "The Doctor Card Is English Rule",
+        "body": "The Doctor card is always English. Its section headings are the one place small uppercase tracked text (14px, 700, 0.04em) appears; do not carry that style to other surfaces.",
+        "section": "typography"
+      },
+      {
+        "name": "The Thumb Floor Rule",
+        "body": "Primary buttons are 56 to 60px tall and full width; pill controls and secondary taps are at least 48px; list rows 72 to 76px.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "Tinted cards (cool surface, teal mist, amber wash) carry no shadow. A shadow means \"this is the action\" or \"this is the record\".",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** use teal for the one primary action on a screen and for selection; teal deep for its pressed state and for teal text on light grounds.",
+      "**Do** keep body text at 18px and controls at 48px or more (56 to 60px for primary actions).",
+      "**Do** pair every native-language label with its small English caption when the language is not English.",
+      "**Do** give every control press feedback (scale 0.94 to 0.98, 120ms, `cubic-bezier(0.22, 1, 0.36, 1)`), and let every animation rest under reduced motion.",
+      "**Do** draw icons as 24px, 2px-stroke rounded line SVGs, and mark taken or saved with a drawn teal check.",
+      "**Do** build only from the tokens in `src/styles/tokens.css`."
+    ],
+    "donts": [
+      "**Don't** add decorative regional theming (patterns, motifs, saffron-and-green palettes) or cold hospital blue.",
+      "**Don't** use amber for anything but \"please check\" and patient-reported content, or red for anything but errors and destructive actions.",
+      "**Don't** introduce a second font family, a second accent colour, or green for success.",
+      "**Don't** put shadows on tinted cards, or use the teal glow anywhere but the Speak button.",
+      "**Don't** use the dark stage outside recording.",
+      "**Don't** put Ink 3 text on cool surface; it falls below AA there."
+    ]
+  }
+}

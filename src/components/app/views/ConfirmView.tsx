@@ -57,7 +57,6 @@ export function ConfirmView({
             <>
               <Avatar name={person.name} tone={tone} size="sm" />
               <span className={styles.metaStrong}>{t(lang, "forPerson", { name: firstName(person.name) })}</span>
-              <span aria-hidden="true">·</span>
             </>
           )}
           <span className={styles.metaItem}>
@@ -66,8 +65,7 @@ export function ConfirmView({
           </span>
           {draft.sample && (
             <>
-              <span aria-hidden="true">·</span>
-              <span className={styles.metaItem}>{t(lang, "sampleMode")}</span>
+              <span className={styles.metaPill}>{t(lang, "sampleMode")}</span>
             </>
           )}
         </p>

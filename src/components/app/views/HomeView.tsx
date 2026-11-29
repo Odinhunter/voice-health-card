@@ -3,7 +3,7 @@ import { PersonSwitch, firstName } from "@/components/people/PersonSwitch";
 import { formatTime } from "@/lib/format";
 import { htmlLang, type LanguageCode } from "@/lib/languages";
 import type { Person } from "@/lib/people";
-import { nextDose } from "@/lib/schedule";
+import { nextDose, type Dose } from "@/lib/schedule";
 import type { DoseTaken, MealTimes, Visit } from "@/lib/types";
 import styles from "../app.module.css";
 import { CheckTag, Icon, TIMING_ICON } from "../ui";
@@ -27,6 +27,7 @@ export function HomeView({
   onMic,
   onSample,
   onToday,
+  onTaken,
   onSettings,
 }: {
   lang: LanguageCode;
@@ -43,6 +44,7 @@ export function HomeView({
   onMic: () => void;
   onSample: () => void;
   onToday: () => void;
+  onTaken: (dose: Dose) => void;
   onSettings: () => void;
 }) {
   const owner = people.find((p) => p.relation === "self") ?? people[0];
@@ -87,26 +89,40 @@ export function HomeView({
       )}
 
       {next && (
-        <button type="button" className={styles.nextCard} onClick={onToday}>
-          <span className={styles.nextIcon}>
-            <Icon name={TIMING_ICON[next.dose.timing]} size={26} />
-          </span>
-          <span className={styles.nextText}>
-            <span className={styles.nextLabel} lang={htmlLang(patientLang)}>
-              {t(patientLang, "nextDose")} · {next.tomorrow ? `${t(patientLang, "tomorrow")} · ` : ""}
-              {formatTime(next.dose.at, patientLang)}
+        <section className={styles.nextCard} aria-labelledby="home-next">
+          <button type="button" className={styles.nextOpen} onClick={onToday}>
+            <span className={styles.nextIcon} aria-hidden="true">
+              <Icon name={TIMING_ICON[next.dose.timing]} size={26} />
             </span>
-            <span className={styles.nextName} lang="en">
-              {next.dose.medicine.name} {next.dose.medicine.strength ?? ""}
-            </span>
-            {next.dose.medicine.nameStatus === "unclear" && (
-              <span className={styles.nextFlag}>
-                <CheckTag lang={patientLang} />
+            <span className={styles.nextText}>
+              <span id="home-next" className={styles.nextName} lang="en">
+                {next.dose.medicine.name}{" "}
+                {next.dose.medicine.strength && <span className={styles.nowrap}>{next.dose.medicine.strength}</span>}
               </span>
-            )}
-          </span>
-          <Icon name="chevron" className={styles.chev} />
-        </button>
+              <span className={styles.nextLabel} lang={htmlLang(patientLang)}>
+                {t(patientLang, "nextDose")} · {next.tomorrow ? `${t(patientLang, "tomorrow")} · ` : ""}
+                {formatTime(next.dose.at, patientLang)}
+              </span>
+              {next.dose.medicine.nameStatus === "unclear" && (
+                <span className={styles.nextFlag}>
+                  <CheckTag lang={patientLang} />
+                </span>
+              )}
+            </span>
+          </button>
+          {!next.tomorrow && (
+            <button type="button" className={styles.takeBtn} onClick={() => onTaken(next.dose)}>
+              <span className={styles.takeLabel}>
+                {t(lang, "taken")}
+                {patientLang !== lang && (
+                  <span className={styles.takeCaption} lang={htmlLang(patientLang)}>
+                    {t(patientLang, "taken")}
+                  </span>
+                )}
+              </span>
+            </button>
+          )}
+        </section>
       )}
 
       <div className={styles.micArea}>

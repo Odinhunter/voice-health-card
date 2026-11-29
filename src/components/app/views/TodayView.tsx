@@ -44,18 +44,16 @@ export function TodayView({
 
       {next ? (
         <section className={styles.doseCard} aria-labelledby="next-dose">
-          <h2 id="next-dose" className={styles.doseWhen}>
-            <Icon name={TIMING_ICON[next.dose.timing]} size={20} />
-            {t(lang, "nextDose")} · {next.tomorrow && <>{t(lang, "tomorrow")} · </>}
-            {formatTime(next.dose.at, lang)}
-          </h2>
-          <p className={styles.doseName} lang="en">
+          <h2 id="next-dose" className={styles.doseName} lang="en">
             {next.dose.medicine.name}
             <span className={styles.doseStrength}>{next.dose.medicine.strength ?? t(lang, "notSaid")}</span>
-          </p>
+          </h2>
           <p className={styles.doseMeta}>
-            {t(lang, `timing.${next.dose.timing}`)}
-            {next.dose.medicine.food && <> · {t(lang, `food.${next.dose.medicine.food}`)}</>}
+            <span>
+              {t(lang, "nextDose")} · {next.tomorrow && <>{t(lang, "tomorrow")} · </>}
+              {formatTime(next.dose.at, lang)} · {t(lang, `timing.${next.dose.timing}`)}
+              {next.dose.medicine.food && <> · {t(lang, `food.${next.dose.medicine.food}`)}</>}
+            </span>
             {next.dose.medicine.nameStatus === "unclear" && <CheckTag lang={lang} />}
           </p>
           <div className={styles.doseActions}>

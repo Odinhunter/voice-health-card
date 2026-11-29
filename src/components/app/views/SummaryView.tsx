@@ -63,19 +63,16 @@ export function SummaryView({
           {person && (
             <>
               <span className={styles.metaStrong}>{t(lang, "forPerson", { name: firstName(person.name) })}</span>
-              <span aria-hidden="true">·</span>
             </>
           )}
           <span className={styles.metaItem}>
             <SourceDot doctor={doctor} />
             {t(lang, doctor ? "doctorSaid" : "patientSaid")}
           </span>
-          <span aria-hidden="true">·</span>
           <span className={styles.metaItem}>{formatDate(visit.createdAt, lang)}</span>
           {visit.sample && (
             <>
-              <span aria-hidden="true">·</span>
-              <span className={styles.metaItem}>{t(lang, "sampleMode")}</span>
+              <span className={styles.metaPill}>{t(lang, "sampleMode")}</span>
             </>
           )}
         </p>

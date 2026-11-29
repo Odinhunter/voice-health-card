@@ -8,7 +8,7 @@ test("a new family sets up on the phone, and it is remembered", async ({ page })
   const noErrors = watchForErrors(page);
 
   await page.goto("/");
-  await page.getByRole("link", { name: "Set up my family" }).click();
+  await page.getByRole("link", { name: "Set up my family" }).first().click();
   await expect(page).toHaveURL(/\/start$/);
   await page.getByRole("button", { name: t("en-IN", "onb.start") }).click();
 

@@ -14,7 +14,7 @@
   --c-line-strong: #cbd5e1;
   --c-ink: #0f172a;
   --c-ink-2: #475569;
-  --c-ink-3: #64748b;
+  --c-ink-3: #5a6578;
   --c-brand: #0e7c86;
   --c-brand-strong: #0a5f67;
   --c-brand-soft: #e3f3f4;
@@ -79,6 +79,14 @@
   --shadow-2: 0 2px 6px rgb(15 23 42 / 0.06), 0 12px 32px rgb(15 23 42 / 0.12);
   --shadow-brand: 0 6px 16px rgb(14 124 134 / 0.28), 0 18px 40px rgb(14 124 134 / 0.18);
 
+  /* Front page container: one column of 1200px with equal margins */
+  --l-wrap: 1200px;
+  --l-gutter: 16px;
+  --l-padt: 96px;
+  --l-padb: 48px;
+  --l-nav: 64px;
+  --display: var(--font-display), var(--font);
+
   /* Big targets for older hands */
   --touch: 56px;
   --touch-sm: 48px;
@@ -89,6 +97,14 @@
   --dur-1: 120ms;
   --dur-2: 220ms;
   --dur-3: 380ms;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --l-gutter: 48px;
+    --l-padt: 120px;
+    --l-padb: 72px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

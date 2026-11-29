@@ -19,6 +19,7 @@ import {
   SAMPLE_REPLY_AUDIO,
   samplePlan,
   samplePlanCorrected,
+  sampleVisitId,
 } from "@/lib/sample";
 import type { Draft, Visit } from "@/lib/types";
 import styles from "./app.module.css";
@@ -109,7 +110,7 @@ export default function VoiceApp() {
   useEffect(() => {
     if (!ready) return;
     if (!settings.ownerId) router.replace("/start");
-    else if (viewRef.current.name === "loading") go({ name: "home" }, "none");
+    else if (viewRef.current.name === "loading") go({ name: "home" }, "fade");
   }, [go, ready, router, settings.ownerId]);
 
   // Keep "now" fresh so the next dose updates while the app is open.
@@ -426,7 +427,7 @@ export default function VoiceApp() {
       player.stop();
       const lang = langOf(draft.personId);
       const visit: Visit = {
-        id: crypto.randomUUID(),
+        id: draft.sample ? sampleVisitId(draft.personId) : crypto.randomUUID(),
         personId: draft.personId,
         createdAt: draft.createdAt,
         plan: draft.plan,
@@ -508,7 +509,7 @@ export default function VoiceApp() {
   let title: string | null = null;
   switch (view.name) {
     case "loading":
-      content = <p className="app-loading">…</p>;
+      content = <div className="app-loading" role="status" aria-label="Loading" />;
       break;
     case "home":
       content = (
@@ -527,6 +528,7 @@ export default function VoiceApp() {
           onMic={onMic}
           onSample={onSample}
           onToday={() => go({ name: "today" }, "fade")}
+          onTaken={(dose) => void data.markTaken(dose)}
           onSettings={() => go({ name: "settings" })}
         />
       );

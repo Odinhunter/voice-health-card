@@ -29,14 +29,17 @@ export function useAppData() {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const [s, p, d, isLive] = await Promise.all([db.loadSettings(), db.loadPeople(), db.loadDoses(), fetchLiveAvailable()]);
+      // Whether live speech is on arrives separately, so the first screen never waits on the network.
+      void fetchLiveAvailable().then((isLive) => {
+        if (!cancelled) setLive(isLive);
+      });
+      const [s, p, d] = await Promise.all([db.loadSettings(), db.loadPeople(), db.loadDoses()]);
       const v = await db.loadVisits(s.ownerId);
       if (cancelled) return;
       applySettings(s);
       setPeople(sortPeople(p));
       setVisits(v);
       setTaken(d);
-      setLive(isLive);
       setReady(true);
     })();
     return () => {
