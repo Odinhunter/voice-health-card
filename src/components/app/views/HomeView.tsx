@@ -26,6 +26,7 @@ export function HomeView({
   onPick,
   onAdd,
   onMic,
+  micBusy,
   onSample,
   onToday,
   onTaken,
@@ -45,6 +46,8 @@ export function HomeView({
   onPick: (id: string) => void;
   onAdd: () => void;
   onMic: () => void;
+  /** Speak was tapped and the app is checking whether live speech is on. */
+  micBusy: boolean;
   onSample: () => void;
   onToday: () => void;
   onTaken: (dose: Dose) => void;
@@ -125,7 +128,14 @@ export function HomeView({
       <div className={styles.micArea}>
         <span className={styles.micWrap}>
           <span className={styles.micHalo} aria-hidden="true" />
-          <button type="button" className={styles.mic} onClick={onMic} aria-describedby="mic-help">
+          <button
+            type="button"
+            className={micBusy ? `${styles.mic} ${styles.micBusy}` : styles.mic}
+            onClick={onMic}
+            disabled={micBusy}
+            aria-busy={micBusy}
+            aria-describedby="mic-help"
+          >
             <Icon name="mic" size={56} />
             <span className={styles.micLabel}>{t(lang, "speak")}</span>
           </button>

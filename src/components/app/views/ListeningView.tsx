@@ -5,26 +5,30 @@ import { formatClock } from "@/lib/format";
 import { htmlLang, type LanguageCode } from "@/lib/languages";
 import type { Person } from "@/lib/people";
 import styles from "../app.module.css";
+import { createMeter, type Meter } from "../meter";
 import { Icon, L } from "../ui";
 
 /**
  * Three rings that breathe with the voice. The level reaches the CSS through
  * a custom property set on the element (CSSOM, allowed by the strict CSP), and
- * only transform and opacity animate, so cheap phones keep up.
- * With no level (the sample plays a recording) the rings breathe on their own.
+ * only transform and opacity animate, so cheap phones keep up. The meter is
+ * read outside React, so recording never re-renders the screen.
+ * Without a live voice (the sample plays a recording) the rings breathe on their own.
  */
-function Rings({ level }: { level: number | null }) {
+function Rings({ meter, live }: { meter: Meter; live: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
-  const smooth = useRef(0);
   useEffect(() => {
-    if (level === null || !ref.current) return;
-    // Quiet speech should still move the rings; loud speech should not explode them.
-    const target = Math.min(1, Math.sqrt(level) * 2.4);
-    smooth.current = smooth.current * 0.4 + target * 0.6;
-    ref.current.style.setProperty("--level", smooth.current.toFixed(3));
-  }, [level]);
+    if (!live) return;
+    let smooth = 0;
+    return meter.subscribe(({ level }) => {
+      // Quiet speech should still move the rings; loud speech should not explode them.
+      const target = Math.min(1, Math.sqrt(level) * 2.4);
+      smooth = smooth * 0.4 + target * 0.6;
+      ref.current?.style.setProperty("--level", smooth.toFixed(3));
+    });
+  }, [meter, live]);
   return (
-    <div ref={ref} className={level === null ? styles.ringsAuto : styles.rings} aria-hidden="true">
+    <div ref={ref} className={live ? styles.rings : styles.ringsAuto} aria-hidden="true">
       <span className={styles.ring3} />
       <span className={styles.ring2} />
       <span className={styles.ring1} />
@@ -36,24 +40,50 @@ function Rings({ level }: { level: number | null }) {
 }
 
 /** Time used out of the limit, as a bar that grows with transform only. */
-function TimeBar({ elapsed, maxSec }: { elapsed: number; maxSec: number }) {
+function TimeBar({ meter, maxSec }: { meter: Meter; maxSec: number }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    ref.current?.style.setProperty("--done", String(Math.min(1, elapsed / maxSec)));
-  }, [elapsed, maxSec]);
+    let shown = -1;
+    return meter.subscribe(({ elapsed }) => {
+      const el = ref.current;
+      if (!el) return;
+      el.style.setProperty("--done", String(Math.min(1, elapsed / maxSec)));
+      const whole = Math.round(elapsed);
+      if (whole !== shown) {
+        shown = whole;
+        el.setAttribute("aria-valuenow", String(whole));
+      }
+    });
+  }, [meter, maxSec]);
   return (
-    <div ref={ref} className={styles.timeBar} role="progressbar" aria-valuemin={0} aria-valuemax={maxSec} aria-valuenow={Math.round(elapsed)}>
+    <div ref={ref} className={styles.timeBar} role="progressbar" aria-valuemin={0} aria-valuemax={maxSec} aria-valuenow={0}>
       <span className={styles.timeFill} />
     </div>
   );
+}
+
+/** The clock, updated only when the whole second changes. */
+function Clock({ meter }: { meter: Meter }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    let shown = "";
+    return meter.subscribe(({ elapsed }) => {
+      const text = formatClock(elapsed);
+      if (text !== shown && ref.current) {
+        shown = text;
+        ref.current.textContent = text;
+      }
+    });
+  }, [meter]);
+  return <span ref={ref}>{formatClock(0)}</span>;
 }
 
 function Stage({
   lang,
   person,
   heading,
-  level,
-  elapsed,
+  meter,
+  live,
   maxSec,
   instruction,
   onDone,
@@ -61,8 +91,9 @@ function Stage({
   lang: LanguageCode;
   person: Person | null;
   heading: StringKey;
-  level: number | null;
-  elapsed: number;
+  meter: Meter;
+  /** A live voice drives the rings; otherwise they breathe on their own. */
+  live: boolean;
   maxSec: number | null;
   instruction: StringKey;
   onDone: () => void;
@@ -75,12 +106,12 @@ function Stage({
         <div role="status" aria-live="polite" className={styles.stageHeading}>
           <L lang={lang} k={heading} big />
         </div>
-        <Rings level={level} />
+        <Rings meter={meter} live={live} />
         <p className={styles.timer} aria-hidden="true">
-          {formatClock(elapsed)}
+          <Clock meter={meter} />
           {maxSec !== null && <span className={styles.timerMax}> / {formatClock(maxSec)}</span>}
         </p>
-        {maxSec !== null && <TimeBar elapsed={elapsed} maxSec={maxSec} />}
+        {maxSec !== null && <TimeBar meter={meter} maxSec={maxSec} />}
         <p className={styles.instruction} lang={htmlLang(lang)}>
           {t(lang, instruction)}
         </p>
@@ -98,16 +129,14 @@ function Stage({
 export function ListeningView({
   lang,
   person,
-  level,
-  elapsed,
+  meter,
   maxSec,
   instruction,
   onDone,
 }: {
   lang: LanguageCode;
   person: Person | null;
-  level: number;
-  elapsed: number;
+  meter: Meter;
   maxSec: number;
   instruction: StringKey;
   onDone: () => void;
@@ -117,8 +146,8 @@ export function ListeningView({
       lang={lang}
       person={person}
       heading="listening"
-      level={level}
-      elapsed={elapsed}
+      meter={meter}
+      live
       maxSec={maxSec}
       instruction={instruction}
       onDone={onDone}
@@ -128,19 +157,19 @@ export function ListeningView({
 
 /** Plays the sample doctor recording while showing the listening screen. */
 export function SampleListeningView({ lang, person, onSkip }: { lang: LanguageCode; person: Person | null; onSkip: () => void }) {
-  const [elapsed, setElapsed] = useState(0);
+  const [meter] = useState(createMeter);
   useEffect(() => {
     const started = Date.now();
-    const id = window.setInterval(() => setElapsed((Date.now() - started) / 1000), 250);
+    const id = window.setInterval(() => meter.set(0, (Date.now() - started) / 1000), 250);
     return () => window.clearInterval(id);
-  }, []);
+  }, [meter]);
   return (
     <Stage
       lang={lang}
       person={person}
       heading="playingSample"
-      level={null}
-      elapsed={elapsed}
+      meter={meter}
+      live={false}
       maxSec={null}
       instruction="listeningSteps"
       onDone={onSkip}

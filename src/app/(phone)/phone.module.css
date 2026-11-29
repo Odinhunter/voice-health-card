@@ -135,8 +135,8 @@
     background: var(--c-bg);
     color: var(--c-ink);
     transition:
-      background var(--dur-3) var(--ease-out),
-      color var(--dur-3) var(--ease-out);
+      background var(--dur-2) var(--ease-out),
+      color var(--dur-2) var(--ease-out);
   }
 
   /* On the dark listening screen the bar turns dark with it. */

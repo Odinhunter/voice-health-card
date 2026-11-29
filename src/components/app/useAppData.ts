@@ -95,7 +95,14 @@ export function useAppData() {
     setVisits((vs) => [visit, ...vs.filter((v) => v.id !== visit.id)]);
   }, []);
 
+  // Doses marked taken in the last moment: only these get the drawn tick, so
+  // reopening Medicines does not replay it on every dose taken earlier.
+  const justTaken = useRef(new Set<string>());
+  const isJustTaken = useCallback((key: string) => justTaken.current.has(key), []);
+
   const markTaken = useCallback(async (dose: Dose) => {
+    justTaken.current.add(dose.key);
+    window.setTimeout(() => justTaken.current.delete(dose.key), 1500);
     const record = { key: dose.key, takenAt: Date.now() };
     await db.saveDose(record);
     setTaken((ds) => [...ds.filter((x) => x.key !== dose.key), record]);
@@ -132,6 +139,7 @@ export function useAppData() {
     dropSampleFamily,
     saveVisit,
     markTaken,
+    isJustTaken,
     clearEverything,
   };
 }

@@ -83,3 +83,40 @@ test("a direct link opens the sample family inside the app, with no clicks", asy
 
   noErrors();
 });
+
+test("the read-back asks before Back throws the visit away", async ({ page }) => {
+  const noErrors = watchForErrors(page);
+  await page.goto("/app?sample=1");
+  await page.getByRole("button", { name: "Speak", exact: true }).click();
+  await page.getByRole("button", { name: /Done|हो गया/ }).first().click();
+  await page.locator("[class*=footer] button").first().click();
+  await expect(page.getByRole("heading", { name: new RegExp(hi("isThisRight")) })).toBeVisible({ timeout: 10_000 });
+
+  // Back first asks; keeping it stays on the read-back.
+  await page.locator("header button").first().click();
+  const ask = page.getByRole("alertdialog");
+  await expect(ask).toBeVisible();
+  await ask.getByRole("button").first().click();
+  await expect(ask).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: new RegExp(hi("isThisRight")) })).toBeVisible();
+
+  // Discarding goes home without saving.
+  await page.locator("header button").first().click();
+  await page.getByRole("alertdialog").getByRole("button").last().click();
+  await expect(page.getByRole("heading", { name: "Hello, Sunita" })).toBeVisible();
+  noErrors();
+});
+
+test("a tick is drawn once, not again when Medicines is reopened", async ({ page }) => {
+  await page.goto("/app?sample=1");
+  await page.getByRole("button", { name: "Medicines", exact: true }).click();
+  await page.getByRole("button", { name: /\(Taken\):/ }).first().click();
+  const tick = page.getByRole("img", { name: /\(Taken\)/ }).first();
+  await expect(tick).toBeVisible();
+  // Leave and come back after the moment has passed: the tick is already drawn, not animated.
+  await page.waitForTimeout(1600);
+  await page.getByRole("button", { name: hi("tab.home") }).click();
+  await page.getByRole("button", { name: "Medicines", exact: true }).click();
+  const animation = await page.getByRole("img", { name: /\(Taken\)/ }).first().evaluate((el) => getComputedStyle(el).animationName);
+  expect(animation).toBe("none");
+});

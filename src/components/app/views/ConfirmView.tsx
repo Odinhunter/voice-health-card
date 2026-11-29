@@ -23,6 +23,7 @@ export function ConfirmView({
   onVoiceAnswer,
   onRemove,
   onPick,
+  saving,
 }: {
   lang: LanguageCode;
   draft: Draft;
@@ -39,6 +40,8 @@ export function ConfirmView({
   onRemove: (id: string) => void;
   /** Pick the right product when the list offered a few. */
   onPick: (id: string, c: Candidate) => void;
+  /** The visit is being saved: the answers are disabled so it cannot be saved twice. */
+  saving: boolean;
 }) {
   const fromList = draft.plan.medicines.some((m) => m.salt || (m.candidates?.length ?? 0) > 0);
   const unchecked = draft.plan.medicines.some((m) => m.nameStatus === "unverified");
@@ -84,17 +87,17 @@ export function ConfirmView({
         )}
       </div>
       <div className={styles.footer}>
-        <button type="button" className={styles.primaryBtn} onClick={onYes}>
-          <Icon name="check" size={28} />
+        <button type="button" className={styles.primaryBtn} onClick={onYes} disabled={saving} aria-busy={saving}>
+          {saving ? <span className={styles.spinner} aria-hidden="true" /> : <Icon name="check" size={28} />}
           <L lang={lang} k="yesCorrect" big />
         </button>
         {onVoiceAnswer && (
-          <button type="button" className={styles.secondaryBtn} onClick={onVoiceAnswer}>
+          <button type="button" className={styles.secondaryBtn} onClick={onVoiceAnswer} disabled={saving}>
             <Icon name="mic" />
             <L lang={lang} k="sayYesOrNo" />
           </button>
         )}
-        <button type="button" className={onVoiceAnswer ? styles.ghostBtn : styles.secondaryBtn} onClick={onNo}>
+        <button type="button" className={onVoiceAnswer ? styles.ghostBtn : styles.secondaryBtn} onClick={onNo} disabled={saving}>
           <L lang={lang} k="noFix" />
         </button>
         <p className={styles.footNote}>{t(lang, "nothingSaved")}</p>

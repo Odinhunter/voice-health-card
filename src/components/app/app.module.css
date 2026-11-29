@@ -890,18 +890,31 @@
 }
 
 .speakBtnOn {
+  position: relative;
   background: var(--c-brand);
   color: var(--c-on-brand);
-  animation: speaking 1.2s var(--ease-in-out) infinite;
+}
+
+/* While the read-back plays, a ring grows out of the button. Only transform and
+   opacity change, so the phone does not repaint the screen on every frame. */
+.speakBtnOn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--c-brand);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: speaking 1.2s var(--ease-out) infinite;
 }
 
 @keyframes speaking {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgb(14 124 134 / 0.35);
+  from {
+    opacity: 0.6;
+    transform: scale(1);
   }
-  50% {
-    box-shadow: 0 0 0 10px rgb(14 124 134 / 0);
+  to {
+    opacity: 0;
+    transform: scale(1.35);
   }
 }
 
@@ -1557,6 +1570,26 @@
   animation: pop var(--dur-3) var(--ease-out) both;
 }
 
+/* A dose taken earlier: the same tick, already drawn. */
+.doneMarkStill {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--c-ok);
+  color: #ffffff;
+}
+
+.doneMarkStill svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .doneMark svg {
   fill: none;
   stroke: currentColor;
@@ -1946,5 +1979,69 @@
   .ring3 {
     transform: none;
     transition: opacity 1ms;
+  }
+}
+
+/* ---------- Pending and confirm states ---------- */
+/* Speak tapped while the app checks whether live speech is on. */
+.micBusy {
+  transform: scale(0.97);
+  opacity: 0.85;
+}
+
+/* A small spinner inside a button while it works. */
+.spinner {
+  width: 24px;
+  height: 24px;
+  border: 3px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Back on the photo or read-back screen: ask before the visit is lost. */
+.discard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  margin: var(--s-3) var(--s-5) 0;
+  padding: var(--s-4);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  animation: discard-in var(--dur-2) var(--ease-out) both;
+}
+
+.discardQ {
+  margin: 0;
+  font-weight: 700;
+}
+
+.discardActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-3);
+}
+
+@keyframes discard-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .speakBtnOn::after,
+  .spinner {
+    animation-duration: 2s;
+  }
+  .discard {
+    animation: none;
   }
 }

@@ -27,6 +27,7 @@ import { AppHeader, TabBar, type Tab } from "./chrome";
 import { useAppData } from "./useAppData";
 import { useSpeech } from "./useSpeech";
 import { flagSimilar, pickCandidate } from "@/lib/medicine-resolve";
+import { createMeter } from "./meter";
 import { ConfirmView } from "./views/ConfirmView";
 import { DoctorCardView } from "./views/DoctorCardView";
 import { FixView } from "./views/FixView";
@@ -77,8 +78,15 @@ export default function VoiceApp() {
   const { say, speaking } = useSpeech(live);
 
   const [view, setViewState] = useState<View>({ name: "loading" });
-  const [level, setLevel] = useState(0);
-  const [elapsed, setElapsed] = useState(0);
+  // The live level and clock while recording live outside React (see meter.ts).
+  const [meter] = useState(createMeter);
+  // A save in progress: the ref stops a second tap (or a spoken "yes" racing a tap) from saving twice.
+  const saving = useRef(false);
+  const [savingNow, setSavingNow] = useState(false);
+  // Speak was tapped before the server said whether live speech is on.
+  const [micBusy, setMicBusy] = useState(false);
+  // Back on the photo or read-back screen asks before the visit is thrown away.
+  const [askDiscard, setAskDiscard] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
 
@@ -95,6 +103,7 @@ export default function VoiceApp() {
   /** Changes screen. Going deeper slides in, going back slides out, tabs cross-fade. */
   const go = useCallback((next: View, motion: Motion = "push") => {
     viewRef.current = next;
+    setAskDiscard(false);
     startTransition(() => {
       if (motion !== "none") addTransitionType(motion);
       setViewState(next);
@@ -134,6 +143,8 @@ export default function VoiceApp() {
     recorder.current = null;
     pending.current = null;
     attempts.current = 0;
+    saving.current = false;
+    setAskDiscard(false);
     player.stop();
     go({ name: "home" }, "pop");
   }, [go]);
@@ -174,6 +185,7 @@ export default function VoiceApp() {
 
   const showConfirm = useCallback(
     (draft: Draft) => {
+      saving.current = false;
       go({ name: "confirm", draft }, "fade");
       const lang = langOf(draft.personId);
       void say(readbackText(draft.plan, lang), lang);
@@ -203,17 +215,13 @@ export default function VoiceApp() {
       const rec = new Recorder();
       recorder.current = rec;
       onRecorded.current = handle;
-      setLevel(0);
-      setElapsed(0);
+      meter.reset();
       // Into the dark stage with a fade, not a slide: a lateral flash from white to dark is harsh.
       go({ name: "listening", maxSec: limits.maxSec, instruction }, "fade");
       try {
         await rec.start({
           ...limits,
-          onLevel: (l, e) => {
-            setLevel(l);
-            setElapsed(e);
-          },
+          onLevel: (l, e) => meter.set(l, e),
           onAutoStop: () => void stopRecording(),
         });
       } catch {
@@ -222,7 +230,7 @@ export default function VoiceApp() {
         go({ name: "problem", message: "micBlocked", canRetry: true }, "fade");
       }
     },
-    [go, stopRecording],
+    [go, meter, stopRecording],
   );
 
   /**
@@ -415,8 +423,16 @@ export default function VoiceApp() {
     setVisitFor(activePerson?.id ?? null);
     // A tap before the server has said whether live speech is on waits for the answer,
     // so a real consultation is never replaced by the sample.
-    const isLive = liveKnown ? live : await fetchLiveAvailable();
-    if (!liveKnown) setLive(isLive);
+    let isLive = live;
+    if (!liveKnown) {
+      setMicBusy(true);
+      try {
+        isLive = await fetchLiveAvailable();
+      } finally {
+        setMicBusy(false);
+      }
+      setLive(isLive);
+    }
     if (isLive) void startConsultation();
     else void startSample();
   }, [activePerson, live, liveKnown, setLive, startConsultation, startSample]);
@@ -429,30 +445,40 @@ export default function VoiceApp() {
 
   const onConfirmYes = useCallback(
     async (draft: Draft) => {
+      if (saving.current) return;
+      saving.current = true;
+      setSavingNow(true);
       player.stop();
       const lang = langOf(draft.personId);
-      const visit: Visit = {
-        id: draft.sample ? sampleVisitId(draft.personId) : crypto.randomUUID(),
-        personId: draft.personId,
-        createdAt: draft.createdAt,
-        plan: draft.plan,
-        // For someone whose language is English, only the English is kept: nothing they read is in another language.
-        transcript: lang === "en-IN" && draft.english ? draft.english : draft.transcript,
-        english: draft.english,
-        language: lang,
-        audio: draft.audio ? await draft.audio.arrayBuffer() : null,
-        audioType: draft.audio?.type ?? null,
-        audioUrl: draft.sample ? SAMPLE_DOCTOR_AUDIO : undefined,
-        photo: draft.photo ? await draft.photo.arrayBuffer() : null,
-        photoType: draft.photo?.type ?? null,
-        photoUrl: draft.sample ? SAMPLE_PRESCRIPTION_IMAGE : undefined,
-        sample: draft.sample,
-      };
-      await data.saveVisit(visit);
-      go({ name: "summary", visitId: visit.id, justSaved: true }, "fade");
-      void player.chime().then(() => say(t(lang, "say.saved"), lang));
+      try {
+        const visit: Visit = {
+          id: draft.sample ? sampleVisitId(draft.personId) : crypto.randomUUID(),
+          personId: draft.personId,
+          createdAt: draft.createdAt,
+          plan: draft.plan,
+          // For someone whose language is English, only the English is kept: nothing they read is in another language.
+          transcript: lang === "en-IN" && draft.english ? draft.english : draft.transcript,
+          english: draft.english,
+          language: lang,
+          audio: draft.audio ? await draft.audio.arrayBuffer() : null,
+          audioType: draft.audio?.type ?? null,
+          audioUrl: draft.sample ? SAMPLE_DOCTOR_AUDIO : undefined,
+          photo: draft.photo ? await draft.photo.arrayBuffer() : null,
+          photoType: draft.photo?.type ?? null,
+          photoUrl: draft.sample ? SAMPLE_PRESCRIPTION_IMAGE : undefined,
+          sample: draft.sample,
+        };
+        await data.saveVisit(visit);
+        go({ name: "summary", visitId: visit.id, justSaved: true }, "fade");
+        void player.chime().then(() => say(t(lang, "say.saved"), lang));
+      } catch (err) {
+        saving.current = false;
+        showProblem(err);
+      } finally {
+        setSavingNow(false);
+      }
     },
-    [data, go, langOf, say],
+    [data, go, langOf, say, showProblem],
   );
   useEffect(() => {
     confirmRef.current = (draft) => void onConfirmYes(draft);
@@ -540,7 +566,10 @@ export default function VoiceApp() {
           : ["settings", "photo", "confirm", "retry", "problem"].includes(view.name)
             ? "home"
             : null;
-  const onBack = backTo === null ? null : backTo === "home" ? goHome : () => go(backTo, "pop");
+  // Leaving the photo or read-back screen would lose the doctor's recording, so Back asks first.
+  const discardable = view.name === "photo" || view.name === "confirm";
+  const onBack =
+    backTo === null ? null : discardable ? () => setAskDiscard(true) : backTo === "home" ? goHome : () => go(backTo, "pop");
 
   let content: React.ReactNode = null;
   let title: string | null = null;
@@ -552,6 +581,7 @@ export default function VoiceApp() {
       content = (
         <HomeView
           lang={uiLang}
+          micBusy={micBusy}
           people={people}
           active={activePerson}
           live={live}
@@ -576,8 +606,7 @@ export default function VoiceApp() {
         <ListeningView
           lang={langOf(personId)}
           person={personFor(personId)}
-          level={level}
-          elapsed={elapsed}
+          meter={meter}
           maxSec={view.maxSec}
           instruction={view.instruction}
           onDone={() => void stopRecording()}
@@ -620,6 +649,7 @@ export default function VoiceApp() {
       content = (
         <ConfirmView
           lang={lang}
+          saving={savingNow}
           draft={draft}
           person={personFor(draft.personId)}
           tone={personTone(people, draft.personId)}
@@ -769,6 +799,7 @@ export default function VoiceApp() {
             void say(reminderText(dose.medicine, patientLang), patientLang);
           }}
           onTaken={(dose) => void data.markTaken(dose)}
+          isJustTaken={data.isJustTaken}
         />
       );
       break;
@@ -787,6 +818,21 @@ export default function VoiceApp() {
         {/* The title bar moves with its screen, so a screen slides in whole rather than under a bar that has already changed. */}
         <div className={styles.viewport}>
           {(title || backTo) && <AppHeader lang={screenLang} title={title} onBack={onBack} large={!!tab} />}
+          {askDiscard && discardable && (
+            <div className={styles.discard} role="alertdialog" aria-labelledby="discard-q" lang={htmlLang(screenLang)}>
+              <p id="discard-q" className={styles.discardQ}>
+                {t(screenLang, "discardVisit")}
+              </p>
+              <div className={styles.discardActions}>
+                <button type="button" className={styles.secondaryBtn} onClick={() => setAskDiscard(false)} autoFocus>
+                  {t(screenLang, "keepVisit")}
+                </button>
+                <button type="button" className={styles.dangerBtn} onClick={goHome}>
+                  {t(screenLang, "discard")}
+                </button>
+              </div>
+            </div>
+          )}
           {content}
         </div>
       </ViewTransition>

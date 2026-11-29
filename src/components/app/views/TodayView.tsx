@@ -21,6 +21,7 @@ export function TodayView({
   onPick,
   onHear,
   onTaken,
+  isJustTaken,
 }: {
   /** The person's own language: they are the one taking the medicine. */
   lang: LanguageCode;
@@ -33,6 +34,8 @@ export function TodayView({
   onPick: (id: string) => void;
   onHear: (dose: Dose) => void;
   onTaken: (dose: Dose) => void;
+  /** True for a dose marked taken a moment ago; only that tick is drawn. */
+  isJustTaken: (key: string) => boolean;
 }) {
   const next = nextDose(visits, taken, now, meals);
   const doneKeys = new Set(taken.map((d) => d.key));
@@ -132,7 +135,7 @@ export function TodayView({
                             </span>
                           </span>
                           {done ? (
-                            <span className={styles.doneMark} role="img" aria-label={both(lang, "taken")}>
+                            <span className={isJustTaken(d.key) ? styles.doneMark : styles.doneMarkStill} role="img" aria-label={both(lang, "taken")}>
                               <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
                                 <path d="M5 12.5l4.5 4.5L19 7.5" />
                               </svg>
