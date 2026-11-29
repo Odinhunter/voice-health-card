@@ -22,7 +22,6 @@ export type Speaker = (typeof SPEAKERS)[number];
  * - unclear: did not match the photo, or the AI could not back it with the transcript
  */
 export const NAME_STATUSES = ["verified", "unverified", "unclear"] as const;
-export type NameStatus = (typeof NAME_STATUSES)[number];
 
 const shortText = (max: number) => z.string().trim().min(1).max(max);
 
@@ -53,15 +52,6 @@ export type Plan = z.infer<typeof PlanSchema>;
 /** Only the doctor's own words count as doctor-said. Anyone else is patient-said. */
 export function isDoctorSaid(speaker: Speaker): boolean {
   return speaker === "doctor";
-}
-
-/** A medicine needs attention if its name is unclear or a detail was not said. */
-export function missingFields(m: Medicine): Array<"strength" | "timing" | "days"> {
-  const missing: Array<"strength" | "timing" | "days"> = [];
-  if (!m.strength) missing.push("strength");
-  if (m.timing.length === 0) missing.push("timing");
-  if (m.days === null) missing.push("days");
-  return missing;
 }
 
 /** Keeps timings in the order of the day and drops duplicates. */

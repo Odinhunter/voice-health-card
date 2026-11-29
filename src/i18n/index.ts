@@ -14,8 +14,6 @@ import od from "./locales/od-IN.json";
  */
 const corrections: Partial<Record<LanguageCode, Partial<Strings>>> = {
   "hi-IN": {
-    whoIsItFor: "बताइए कि कौन बोल रहा है, और यह किसके लिए है: \"मैं डॉक्टर हूँ, यह इनकी माँ के लिए है\"",
-    showDoctor: "डॉक्टर को दिखाएं",
     listening: "सुन रहे हैं…",
     understanding: "समझ रहे हैं…",
     couldNotHear: "आवाज़ साफ़ सुनाई नहीं दी",
@@ -32,6 +30,8 @@ const corrections: Partial<Record<LanguageCode, Partial<Strings>>> = {
     whatToChange: "क्या बदलना है? अभी बोलिए।",
     "say.whatToChange": "क्या बदलना है? बताइए।",
     patientAge: "उम्र (साल में)",
+    // The machine gave "समधी या समधन" (a child's parents-in-law); the app means the holder's own in-laws.
+    "relation.inlaw": "सास या ससुर",
   },
 };
 

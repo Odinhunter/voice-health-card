@@ -12,6 +12,7 @@ import { languageInfo, type LanguageCode } from "@/lib/languages";
 import { closestName } from "@/lib/match";
 import { FOODS, PlanSchema, TIMINGS, normalizeStrength, sortTimings, type Medicine, type Plan } from "@/lib/plan";
 import { chatJson } from "./sarvam";
+import { clean, nullableString, quote } from "./ai-shapes";
 
 /**
  * Handles the patient's spoken answer to "Is this right?": yes, no, or a
@@ -22,7 +23,6 @@ import { chatJson } from "./sarvam";
 export const INTENTS = ["confirm", "change", "reject", "unclear"] as const;
 export type Intent = (typeof INTENTS)[number];
 
-const nullableString = { type: ["string", "null"] };
 
 const CHANGE_SCHEMA = {
   type: "object",
@@ -61,7 +61,7 @@ const REVISE_SCHEMA = {
   },
 };
 
-const q = z.string().max(500).nullable();
+const q = quote;
 export const RawChange = z.object({
   target: z.enum(["medicine", "problem", "next_step"]),
   action: z.enum(["update", "add", "remove"]),
@@ -126,11 +126,6 @@ export async function revisePlan(
   if (!parsed.success) throw new Error("The AI returned an unexpected shape.");
   return applyRevision(input.plan, parsed.data, [input.reply, input.replyEnglish], () => crypto.randomUUID());
 }
-
-const clean = (text: string | null, max: number) => {
-  const t = text?.replace(/\s+/g, " ").trim();
-  return t ? t.slice(0, max) : null;
-};
 
 /**
  * Applies only the supported changes. Pure, so it is unit tested.

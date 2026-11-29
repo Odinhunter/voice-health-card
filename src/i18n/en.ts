@@ -7,10 +7,6 @@
  * the app and must survive translation unchanged.
  */
 export const en = {
-  // First launch
-  chooseLanguage: "Choose your language",
-  languageHint: "The app will speak to you in this language",
-
   // Home
   greeting: "Hello, {name}",
   handToDoctor: "Hand the phone to the doctor",
@@ -19,17 +15,12 @@ export const en = {
   "tab.visits": "Visits",
   "tab.doctor": "Doctor card",
   speak: "Speak",
-  pressToSpeak: "Press and speak · 20 seconds",
-  whoIsItFor: "Say who is speaking, and who it is for: \"I am the doctor, this is for her mother\"",
   todayMedicines: "Today's medicines",
-  showDoctor: "Show the doctor",
-  pastVisits: "Past visits",
   trySample: "Play a sample consultation",
   sampleMode: "Sample mode",
   sampleBanner: "Sample mode: no API key is set, so the app plays a recorded sample consultation.",
   sampleShort: "Sample mode · plays a recorded visit",
   playingSample: "Playing a sample consultation…",
-  language: "Language",
   clearData: "Delete all data on this device",
   keyNotSet: "API key not set. Live speech is off; the sample still works.",
   rateLimited: "Too many requests right now. Please wait a minute.",
@@ -72,7 +63,6 @@ export const en = {
   medicines: "Medicines",
   nextStep: "Next step",
   yesCorrect: "Yes, correct",
-  tapOrSayYes: "Tap or say yes",
   noFix: "No, fix it by speaking",
   pleaseCheck: "Please check",
   notSaid: "not said",
@@ -88,17 +78,14 @@ export const en = {
   simulatedReply: "Simulated reply",
 
   // Summary
-  forSomeone: "For {who}",
   medicineCount: "{n} medicines",
   medicineOne: "1 medicine",
-  courseDay: "Day {n} of {total}",
   saved: "Saved",
   doctorSaid: "Doctor said",
   patientSaid: "Patient said",
   playRecording: "Play the recording",
   daysLeft: "{n} days left",
   courseDone: "Course finished",
-  noEndDate: "No end date said",
   home: "Home",
   back: "Back",
 
@@ -108,12 +95,9 @@ export const en = {
   hearIt: "Hear it",
   allDoneToday: "All of today's medicines are taken",
   noMedicines: "No medicines yet",
-  laterToday: "Later today",
-  noMoreToday: "No more medicines today",
   tomorrow: "Tomorrow",
 
   // Patient details (for the doctor card)
-  patientDetails: "Patient details",
   patientDetailsHint: "Shown to the doctor on the doctor card. Kept only on this phone.",
   patientName: "Name",
   patientAge: "Age in years",
@@ -144,7 +128,6 @@ export const en = {
   "relation.sibling": "Brother or sister",
   "relation.inlaw": "In-law",
   "relation.other": "Other",
-  yearsOld: "{n} years",
   removePerson: "Remove this person",
   removePersonConfirm: "Tap again to remove {name} and their visits",
   removeSampleFamily: "Remove the sample family",

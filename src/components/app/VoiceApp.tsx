@@ -72,7 +72,7 @@ const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export default function VoiceApp() {
   const router = useRouter();
   const data = useAppData();
-  const { ready, settings, people, visits, taken, live, setLive, activePerson } = data;
+  const { ready, settings, people, visits, taken, live, liveKnown, setLive, activePerson } = data;
   const { say, speaking } = useSpeech(live);
 
   const [view, setViewState] = useState<View>({ name: "loading" });
@@ -518,6 +518,7 @@ export default function VoiceApp() {
           people={people}
           active={activePerson}
           live={live}
+          sampleMode={liveKnown && !live}
           notice={notice}
           visits={visits}
           taken={taken}

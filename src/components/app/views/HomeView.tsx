@@ -17,6 +17,7 @@ export function HomeView({
   people,
   active,
   live,
+  sampleMode,
   notice,
   visits,
   taken,
@@ -34,6 +35,8 @@ export function HomeView({
   people: Person[];
   active: Person | null;
   live: boolean;
+  /** Known to be without a key: shows the small sample-mode pill. */
+  sampleMode: boolean;
   notice: string | null;
   visits: Visit[];
   taken: DoseTaken[];
@@ -61,7 +64,7 @@ export function HomeView({
         </button>
       </div>
 
-      {!live && (
+      {sampleMode && (
         <p className={styles.samplePill} title={t(lang, "sampleBanner")}>
           {t(lang, "sampleShort")}
         </p>

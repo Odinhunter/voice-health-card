@@ -18,7 +18,9 @@ export function useAppData() {
   const [people, setPeople] = useState<Person[]>([]);
   const [visits, setVisits] = useState<Visit[]>([]);
   const [taken, setTaken] = useState<DoseTaken[]>([]);
-  const [live, setLive] = useState(false);
+  // Null until the server has said whether live speech is on.
+  const [liveState, setLive] = useState<boolean | null>(null);
+  const live = liveState === true;
   // The latest settings, so two quick updates never overwrite each other.
   const settingsRef = useRef<Settings>(DEFAULT_SETTINGS);
   const applySettings = useCallback((next: Settings) => {
@@ -114,6 +116,7 @@ export function useAppData() {
     visits,
     taken,
     live,
+    liveKnown: liveState !== null,
     setLive,
     owner,
     activePerson,

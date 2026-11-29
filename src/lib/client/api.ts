@@ -47,7 +47,6 @@ export async function fetchLiveAvailable(): Promise<boolean> {
 export interface TranscribeResult {
   transcript: string;
   english: string;
-  languageProbability: number | null;
 }
 
 export async function transcribe(wav: Blob): Promise<TranscribeResult> {
@@ -56,7 +55,6 @@ export async function transcribe(wav: Blob): Promise<TranscribeResult> {
   return {
     transcript: typeof body.transcript === "string" ? body.transcript : "",
     english: typeof body.english === "string" ? body.english : "",
-    languageProbability: typeof body.languageProbability === "number" ? body.languageProbability : null,
   };
 }
 

@@ -1492,7 +1492,8 @@
   font-size: var(--t-xl);
   font-weight: 700;
   line-height: 1.15;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 .dcFacts {
