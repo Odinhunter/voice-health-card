@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { LANGUAGE_CODES } from "@/lib/languages";
 import { PlanSchema } from "@/lib/plan";
-import { apiError, apiJson, readJson } from "@/lib/server/http";
+import { apiJson, readJson } from "@/lib/server/http";
 import { revisePlan } from "@/lib/server/revise";
 import { withSarvam } from "@/lib/server/route-helpers";
 
@@ -19,11 +19,17 @@ const Body = z.object({
  * { intent: confirm | change | reject | unclear, plan }.
  */
 export async function POST(request: Request) {
-  return withSarvam(request, 1, async (key) => {
-    const body = Body.safeParse(await readJson(request, 24_576));
-    if (!body.success) return apiError("bad_request");
-    const result = await revisePlan(key, body.data);
-    if (result.changed.length > 0) console.info(`[revise] ${result.changed.length} change(s) applied`);
-    return apiJson({ intent: result.intent, plan: result.plan });
-  });
+  return withSarvam(
+    request,
+    1,
+    async () => {
+      const body = Body.safeParse(await readJson(request, 24_576));
+      return body.success ? body.data : null;
+    },
+    async (key, body) => {
+      const result = await revisePlan(key, body);
+      if (result.changed.length > 0) console.info(`[revise] ${result.changed.length} change(s) applied`);
+      return apiJson({ intent: result.intent, plan: result.plan });
+    },
+  );
 }
