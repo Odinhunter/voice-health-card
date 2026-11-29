@@ -116,6 +116,20 @@
   --l-nav: 64px;
   --display: var(--font-display), var(--font);
 
+  /* Layout rhythm. Each screen body owns the space between its blocks (see .body),
+     so no element sets its own outer margin. */
+  --gutter: var(--s-5);
+  --screen-top: var(--s-4);
+  --block-gap: var(--s-6);
+  --group-gap: var(--s-3);
+  --section-gap: var(--s-7);
+  --row-min: 72px;
+  --row-py: var(--s-3);
+  --row-px: var(--s-4);
+  --box-pad: var(--s-4);
+  --line-w: 1px; /* containers and dividers */
+  --control-w: 1.5px; /* outlines of buttons, chips and inputs */
+
   /* Big targets for older hands */
   --touch: 56px;
   --touch-sm: 48px;
@@ -126,6 +140,13 @@
   --dur-1: 120ms;
   --dur-2: 220ms;
   --dur-3: 380ms;
+  /* Motion grammar: feedback, state change, screen change (in / out), the one focal moment */
+  --ease-arrive: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-feedback: 120ms;
+  --dur-state: 200ms;
+  --dur-screen-in: 240ms;
+  --dur-screen-out: 160ms;
+  --dur-focal: 440ms;
 }
 
 @media (min-width: 640px) {

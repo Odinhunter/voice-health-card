@@ -17,12 +17,12 @@ export const en = {
   speak: "Speak",
   todayMedicines: "Today's medicines",
   trySample: "Play a sample consultation",
-  sampleMode: "Sample mode",
-  sampleBanner: "Sample mode: no API key is set, so the app plays a recorded sample consultation.",
-  sampleShort: "Sample mode · plays a recorded visit",
+  sampleMode: "Demo",
+  sampleBanner: "Demo: a recorded consultation plays instead of a live one.",
+  sampleShort: "Demo",
   playingSample: "Playing a sample consultation…",
   clearData: "Delete all data on this device",
-  keyNotSet: "API key not set. Live speech is off; the sample still works.",
+  keyNotSet: "Live speech is off. The demo still works.",
   rateLimited: "Too many requests right now. Please wait a minute.",
   budgetUsed: "Today's limit for live speech is used up. You can still play the sample.",
   noMicSupport: "This browser can't record audio. Try Chrome or Safari.",
@@ -43,7 +43,7 @@ export const en = {
   notConsultationHint: "Please say what is wrong, which medicines to take, and what to do next.",
   tryAgain: "Try again",
   somethingWrong: "Something went wrong. Please try again.",
-  creditsUsed: "Live speech is out of credits. The sample still works.",
+  creditsUsed: "Live speech is not available right now. The demo still works.",
   offline: "No internet connection. Check it and try again.",
 
   // Prescription photo
@@ -85,8 +85,8 @@ export const en = {
   whatToChange: "What should I change? Say it now.",
   sayYesOrNo: "Say yes, or say what to change",
   speakNow: "Tap and speak",
-  fixNeedsKey: "Fixing by voice needs an API key. This sample uses a recorded reply.",
-  simulatedReply: "Simulated reply",
+  fixNeedsKey: "In the demo, a recorded answer plays.",
+  simulatedReply: "Recorded answer",
 
   // Summary
   medicineCount: "{n} medicines",
