@@ -78,6 +78,10 @@ export const en = {
   couldBe: "Could be {names}",
   similarTo: "Looks like {name} too. Please check with the doctor.",
   notPrescribed: "Not prescribed",
+  remove: "Remove",
+  undo: "Undo",
+  removedMedicine: "{name} removed",
+  changeByVoice: "Change by voice",
   removeMedicine: "Remove {name}",
   fromListNote: "Names are matched to a list of common medicines. Check them with your doctor or chemist.",
 
@@ -92,6 +96,7 @@ export const en = {
   medicineCount: "{n} medicines",
   medicineOne: "1 medicine",
   saved: "Saved",
+  savedFor: "Saved for {name}",
   doctorSaid: "Doctor said",
   patientSaid: "Patient said",
   playRecording: "Play the recording",

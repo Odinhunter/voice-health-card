@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { t } from "@/i18n";
+import { shownStrength } from "@/lib/format";
 import { htmlLang, type LanguageCode } from "@/lib/languages";
 import type { Candidate } from "@/lib/medicine-match";
 import { daysLeft, sortTimings, type Medicine, type Plan } from "@/lib/plan";
@@ -37,94 +38,96 @@ function MedicineRow({ m, lang, course, onRemove, onPick }: { m: Medicine; lang:
   const timings = sortTimings(m.timing);
   const left = course ? daysLeft(m, course.startedAt, course.now) : null;
   const candidates = m.candidates ?? [];
+  const strength = shownStrength(m.name, m.strength);
+  // Everything uncertain about this medicine, said once, in one amber block.
+  const doubt = !!m.heardAs || candidates.length > 0 || !!m.similarTo;
   return (
     <li className={styles.med}>
-      <div className={styles.medHead}>
-        <span className={styles.medIcon} aria-hidden="true">
-          <Icon name="pill" size={20} />
-        </span>
-        <span className={styles.medTitle}>
+      <span className={styles.medIcon} aria-hidden="true">
+        <Icon name="pill" size={20} />
+      </span>
+      <div className={styles.medBody}>
+        <p className={styles.medTitle}>
           {/* Medicine names are shown exactly as written, never translated. */}
           <span className={styles.medName} lang="en">
             {m.name}
           </span>
-          {m.strength && (
+          {strength && (
             <span className={styles.medStrength} lang="en">
-              {m.strength}
+              {strength}
             </span>
           )}
           {m.nameStatus === "unclear" && <CheckTag lang={lang} />}
-        </span>
-      </div>
-      {m.heardAs && (
-        <p className={styles.medHeard} lang={htmlLang(lang)}>
-          {t(lang, "heardAs", { name: m.heardAs })}
         </p>
-      )}
-      {candidates.length > 0 &&
-        (onPick ? (
-          <div className={styles.pick} lang={htmlLang(lang)}>
-            <p className={styles.pickLabel}>{t(lang, "whichOne")}</p>
-            <div className={styles.pickRow}>
-              {candidates.map((c) => (
-                <button key={c.name} type="button" className={styles.pickBtn} onClick={() => onPick(m.id, c)}>
-                  <span lang="en">{c.name}</span>
-                </button>
+        {doubt && (
+          <div className={styles.doubt} lang={htmlLang(lang)}>
+            {m.heardAs && <p>{t(lang, "heardAs", { name: m.heardAs })}</p>}
+            {candidates.length > 0 &&
+              (onPick ? (
+                <>
+                  <p className={styles.doubtAsk}>{t(lang, "whichOne")}</p>
+                  <div className={styles.pickRow}>
+                    {candidates.map((c) => (
+                      <button key={c.name} type="button" className={styles.pickBtn} onClick={() => onPick(m.id, c)}>
+                        <span lang="en">{c.name}</span>
+                      </button>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <p>{t(lang, "couldBe", { names: candidates.map((c) => c.name).join(", ") })}</p>
               ))}
-            </div>
+            {m.similarTo && (
+              <p className={styles.doubtWarn}>
+                <Icon name="alert" size={16} />
+                {t(lang, "similarTo", { name: m.similarTo })}
+              </p>
+            )}
           </div>
-        ) : (
-          <p className={styles.medHeard} lang={htmlLang(lang)}>
-            {t(lang, "couldBe", { names: candidates.map((c) => c.name).join(", ") })}
-          </p>
-        ))}
-      {m.similarTo && (
-        <p className={styles.medWarn} lang={htmlLang(lang)}>
-          <Icon name="alert" size={16} />
-          {t(lang, "similarTo", { name: m.similarTo })}
-        </p>
-      )}
-      <div className={styles.chips} lang={htmlLang(lang)}>
-        {!m.strength && <span className={styles.chipMissing}>{t(lang, "strengthNotSaid")}</span>}
-        {timings.length > 0 ? (
-          timings.map((x) => (
-            <span key={x} className={`${styles.chip} ${styles.timed}`} data-time={x}>
-              <Icon name={TIMING_ICON[x]} size={16} />
-              {t(lang, `timing.${x}`)}
+        )}
+        <div className={styles.chips} lang={htmlLang(lang)}>
+          {!m.strength && <span className={styles.chipMissing}>{t(lang, "strengthNotSaid")}</span>}
+          {timings.length > 0 ? (
+            timings.map((x) => (
+              <span key={x} className={`${styles.chip} ${styles.timed}`} data-time={x}>
+                <Icon name={TIMING_ICON[x]} size={16} />
+                {t(lang, `timing.${x}`)}
+              </span>
+            ))
+          ) : (
+            <span className={styles.chipMissing}>
+              <Icon name="clock" size={16} />
+              {t(lang, "notSaid")}
             </span>
-          ))
-        ) : (
-          <span className={styles.chipMissing}>
-            <Icon name="clock" size={16} />
-            {t(lang, "notSaid")}
-          </span>
-        )}
-        {m.dose && (
-          <span className={styles.chip} lang="en">
-            {m.dose}
-          </span>
-        )}
-        {m.food && <span className={styles.chip}>{t(lang, `food.${m.food}`)}</span>}
-        {m.days !== null ? (
-          <span className={styles.chip}>{m.days === 1 ? t(lang, "dayOne") : t(lang, "days", { n: m.days })}</span>
-        ) : (
-          <span className={styles.chipMissing}>
-            {t(lang, "days", { n: "?" })} · {t(lang, "notSaid")}
-          </span>
+          )}
+          {m.dose && (
+            <span className={styles.chip} lang="en">
+              {m.dose}
+            </span>
+          )}
+          {m.food && <span className={styles.chip}>{t(lang, `food.${m.food}`)}</span>}
+          {m.days !== null ? (
+            <span className={styles.chip}>{m.days === 1 ? t(lang, "dayOne") : t(lang, "days", { n: m.days })}</span>
+          ) : (
+            <span className={styles.chipMissing}>
+              {t(lang, "days", { n: "?" })} · {t(lang, "notSaid")}
+            </span>
+          )}
+        </div>
+        {/* Days left only once the course has begun; on day one it would repeat the chip above. */}
+        {m.days !== null && left !== null && left < m.days && <CourseBar total={m.days} left={left} lang={lang} />}
+        {onRemove && (
+          <button
+            type="button"
+            className={styles.medRemove}
+            onClick={() => onRemove(m.id)}
+            aria-label={both(lang, "removeMedicine", { name: m.name })}
+          >
+            <Icon name="close" size={16} />
+            <span lang={htmlLang(lang)}>{t(lang, "remove")}</span>
+          </button>
         )}
       </div>
-      {m.days !== null && left !== null && <CourseBar total={m.days} left={left} lang={lang} />}
-      {onRemove && (
-        <button
-          type="button"
-          className={styles.medRemove}
-          onClick={() => onRemove(m.id)}
-          aria-label={both(lang, "removeMedicine", { name: m.name })}
-        >
-          <Icon name="close" size={16} />
-          <span lang={htmlLang(lang)}>{t(lang, "notPrescribed")}</span>
-        </button>
-      )}
     </li>
   );
 }

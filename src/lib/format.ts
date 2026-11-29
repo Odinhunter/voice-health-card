@@ -32,3 +32,21 @@ export function gist(plan: Plan, lang: LanguageCode): string {
 export function wordCount(text: string): number {
   return text.trim().split(/\s+/).filter(Boolean).length;
 }
+
+/**
+ * The strength to show beside a medicine's name, or null when the name already
+ * says it: "Dolo 650" with "650 mg" shows as just "Dolo 650".
+ */
+export function shownStrength(name: string, strength: string | null | undefined): string | null {
+  if (!strength) return null;
+  const amount = strength.match(/\d+(?:\.\d+)?/)?.[0];
+  if (!amount) return strength;
+  const inName = new RegExp(`(^|[^\\d.])${amount.replace(".", "\\.")}(?![\\d])`).test(name);
+  return inName ? null : strength;
+}
+
+/** A medicine's name with its strength, said once. */
+export function medicineLabel(m: { name: string; strength: string | null }): string {
+  const strength = shownStrength(m.name, m.strength);
+  return strength ? `${m.name} ${strength}` : m.name;
+}

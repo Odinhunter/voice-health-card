@@ -1,6 +1,6 @@
 import { t } from "@/i18n";
 import { PersonSwitch, firstName } from "@/components/people/PersonSwitch";
-import { formatTime } from "@/lib/format";
+import { formatTime, medicineLabel } from "@/lib/format";
 import { htmlLang, type LanguageCode } from "@/lib/languages";
 import type { Person } from "@/lib/people";
 import { nextDose, type Dose } from "@/lib/schedule";
@@ -61,18 +61,17 @@ export function HomeView({
     <div className={styles.body}>
       <div className={styles.homeTop}>
         <h1 className={styles.greeting}>{t(lang, "greeting", { name: owner ? firstName(owner.name) : "" })}</h1>
+        {sampleMode && (
+          <span className={styles.samplePill} title={t(lang, "sampleBanner")}>
+            {t(lang, "sampleShort")}
+          </span>
+        )}
         <button type="button" className={styles.iconBtn} onClick={onSettings} aria-label={both(lang, "settingsTitle")}>
           <Icon name="settings" />
         </button>
       </div>
 
-      {sampleMode && (
-        <p className={styles.samplePill} title={t(lang, "sampleBanner")}>
-          {t(lang, "sampleShort")}
-        </p>
-      )}
-
-      <section className={styles.homeSection} aria-labelledby="who-for">
+      <section className={styles.section} aria-labelledby="who-for">
         <h2 id="who-for" className={styles.sectionLabel}>
           {t(lang, "whoIsThisFor")}
         </h2>
@@ -94,32 +93,29 @@ export function HomeView({
       )}
 
       {next && (
-        <section className={styles.nextCard} aria-labelledby="home-next">
+        // One compact row, tinted by its time of day; keyed so the next dose replaces it, not edits it.
+        <section
+          key={next.dose.key}
+          className={`${styles.nextCard} ${styles.timed}`}
+          data-time={next.dose.timing}
+          aria-labelledby="home-next"
+        >
           <button type="button" className={styles.nextOpen} onClick={onToday}>
-            <span className={styles.nextIcon} aria-hidden="true">
-              <TimeTile timing={next.dose.timing} size="lg" />
-            </span>
+            <TimeTile timing={next.dose.timing} />
             <span className={styles.nextText}>
-              <span id="home-next" className={styles.nextName} lang="en">
-                {next.dose.medicine.name}{" "}
-                {next.dose.medicine.strength && <span className={styles.nowrap}>{next.dose.medicine.strength}</span>}
-              </span>
               <span className={styles.nextLabel} lang={htmlLang(lang)}>
                 {t(lang, "nextDose")} · {next.tomorrow ? `${t(lang, "tomorrow")} · ` : ""}
                 {formatTime(next.dose.at, lang)}
               </span>
-              {next.dose.medicine.nameStatus === "unclear" && (
-                <span className={styles.nextFlag}>
-                  <CheckTag lang={lang} />
-                </span>
-              )}
+              <span id="home-next" className={styles.nextName} lang="en">
+                {medicineLabel(next.dose.medicine)}
+              </span>
+              {next.dose.medicine.nameStatus === "unclear" && <CheckTag lang={lang} />}
             </span>
           </button>
           {!next.tomorrow && (
             <button type="button" className={styles.takeBtn} onClick={() => onTaken(next.dose)}>
-              <span className={styles.takeLabel}>
-                {t(lang, "taken")}
-              </span>
+              {t(lang, "taken")}
             </button>
           )}
         </section>
@@ -141,8 +137,7 @@ export function HomeView({
           </button>
         </span>
         <p id="mic-help" className={styles.micHelp}>
-          <strong>{t(lang, "handToDoctor")}</strong>
-          {active && <span>{t(lang, "forPerson", { name: firstName(active.name) })}</span>}
+          {t(lang, "handToDoctor")}
         </p>
         {live && (
           <button type="button" className={styles.linkBtn} onClick={onSample} aria-label={both(lang, "trySample")}>

@@ -36,7 +36,9 @@ test("a judge with no key can run the whole sample visit", async ({ page }) => {
   await expect(page.getByText("Yes, correct", { exact: true })).toHaveCount(0);
 
   await page.getByRole("button", { name: new RegExp(hi("yesCorrect")) }).click();
-  await expect(page.getByRole("status").filter({ hasText: hi("saved") })).toBeVisible();
+  // The saved moment names who it was saved for, and offers to hear it again.
+  await expect(page.getByRole("status").filter({ hasText: "Sunita" })).toBeVisible();
+  await expect(page.getByRole("button", { name: new RegExp(hi("hearAgain")) })).toBeVisible();
 
   // Medicines: mark one taken, and it stays taken after a reload.
   // Sunita's Medicines screen is in her language, Hindi, title included.

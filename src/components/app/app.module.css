@@ -470,9 +470,17 @@
 .homeTop {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--s-3);
-  margin: 0 calc(-1 * var(--s-2)) var(--s-5) 0;
+  margin-right: calc(-1 * var(--s-2));
+}
+
+.homeTop .greeting {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.homeTop .iconBtn {
+  margin-left: auto;
 }
 
 .greeting {
@@ -481,27 +489,26 @@
   letter-spacing: -0.01em;
 }
 
-.homeSection {
-  margin-bottom: var(--s-5);
-}
 
+
+/* The next dose on Home: one compact row, tinted by its time of day like the Medicines screen. */
 .nextCard {
   display: flex;
   align-items: center;
   gap: var(--s-3);
-  margin: 0 0 var(--s-2);
-  padding: var(--s-3) var(--s-4) var(--s-3) var(--s-3);
+  padding: var(--s-2) var(--row-px) var(--s-2) var(--s-2);
+  border: var(--line-w) solid var(--t-line, var(--c-line));
   border-radius: var(--r-lg);
-  background: var(--c-surface);
+  background: var(--t-soft, var(--c-surface));
 }
 
 .nextOpen {
   display: flex;
   flex: 1 1 auto;
   align-items: center;
-  gap: var(--s-4);
+  gap: var(--s-3);
   min-width: 0;
-  padding: var(--s-1);
+  padding: var(--s-2);
   border: 0;
   border-radius: var(--r-md);
   background: transparent;
@@ -522,6 +529,8 @@
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
   min-width: 0;
 }
 
@@ -530,7 +539,7 @@
 }
 
 .nextLabel {
-  color: var(--c-ink-2);
+  color: var(--t-ink, var(--c-ink-2));
   font-size: var(--t-sm);
   font-weight: 600;
 }
@@ -540,7 +549,7 @@
   flex-direction: column;
   align-items: center;
   gap: var(--s-4);
-  padding: var(--s-6) 0 var(--s-2);
+  padding-top: var(--s-2);
 }
 
 .micWrap {
@@ -557,8 +566,8 @@
   align-items: center;
   justify-content: center;
   gap: var(--s-1);
-  width: 184px;
-  height: 184px;
+  width: 176px;
+  height: 176px;
   border: 0;
   border-radius: 50%;
   background: var(--c-brand);
@@ -621,12 +630,9 @@
 }
 
 .micHelp {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
   margin: 0;
-  color: var(--c-ink-2);
+  color: var(--c-ink);
+  font-weight: 700;
   text-align: center;
 }
 
@@ -936,6 +942,78 @@
   transform: scale(0.94);
 }
 
+/* "Hear again" on the read-back: an icon with its words, at touch size. */
+.hearBtn,
+.hearBtnOn {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--touch-sm);
+  padding: 0 var(--s-4);
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--c-brand-soft);
+  color: var(--c-brand-strong);
+  font-size: var(--t-sm);
+  font-weight: 700;
+  touch-action: manipulation;
+  transition: transform var(--dur-1) var(--ease-out), background var(--dur-2) var(--ease-out);
+}
+
+.hearBtnOn {
+  background: var(--c-brand);
+  color: var(--c-on-brand);
+}
+
+/* While it plays, a ring grows out of it (transform and opacity only). */
+.hearBtnOn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--c-brand);
+  border-radius: inherit;
+  pointer-events: none;
+  animation: speaking 1.2s var(--ease-out) infinite;
+}
+
+.hearBtn:active,
+.hearBtnOn:active {
+  transform: scale(0.96);
+}
+
+/* The read-back's promise, right under its question. */
+.trust {
+  margin: 0;
+  color: var(--c-ink-2);
+  font-size: var(--t-sm);
+}
+
+/* After a medicine is removed: what happened, and the way back. */
+.undo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--c-ink);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.undoBtn {
+  min-height: var(--touch-sm);
+  padding: 0 var(--s-4);
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--c-brand-soft);
+  font-weight: 700;
+  touch-action: manipulation;
+}
+
 /* ---------- Plan card ---------- */
 /* The one container: white, a hairline border, large radius, no shadow. */
 .card {
@@ -973,37 +1051,43 @@
 .meds {
   display: flex;
   flex-direction: column;
-  gap: var(--s-5);
+  gap: var(--s-4);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* A medicine: the pill icon in its own column, everything else lined up beside it. */
 .med {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-2);
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  column-gap: var(--s-3);
 }
 
 .med + .med {
-  padding-top: var(--s-5);
-  border-top: 1px solid var(--c-line);
+  padding-top: var(--s-4);
+  border-top: var(--line-w) solid var(--c-line);
 }
 
-.medHead {
+.medBody {
   display: flex;
+  flex-direction: column;
   align-items: flex-start;
-  gap: var(--s-3);
+  gap: var(--s-2);
+  min-width: 0;
 }
 
-/* Name, strength and the please-check tag wrap together beside the icon. */
+.medBody > .chips {
+  align-self: stretch;
+}
+
+/* Name, strength and the please-check tag wrap together. */
 .medTitle {
   display: flex;
-  flex: 1 1 auto;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 2px var(--s-2);
-  min-width: 0;
+  margin: 0;
   padding-top: 2px;
 }
 
@@ -1012,52 +1096,37 @@
   white-space: nowrap;
 }
 
-/* Details under the name line up with the name, not the icon; boxes that ask something use the full width. */
-.med > .medHeard,
-.med > .chips,
-.med > .medRemove {
-  margin-left: 44px;
-}
-
-.medRemove {
-  display: inline-flex;
-  align-self: flex-start;
-  align-items: center;
-  gap: 4px;
-  min-height: var(--touch-sm);
-  padding: 0 var(--s-3);
-  border: 1px solid var(--c-line-strong);
-  border-radius: var(--r-pill);
-  background: var(--c-bg);
-  color: var(--c-ink-2);
-  font-size: var(--t-xs);
-  font-weight: 600;
-  touch-action: manipulation;
-  transition: transform var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
-}
-
-.medRemove:active {
-  transform: scale(0.96);
-  background: var(--c-surface);
-}
-
-.medHeard {
-  margin: 0;
-  color: var(--c-ink-3);
-  font-size: var(--t-med-detail);
-}
-
-.pick {
+/* Everything uncertain about one medicine, said once: heard-as, which one, looks like another. */
+.doubt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  align-self: stretch;
   padding: var(--s-3);
   border-radius: var(--r-sm);
   background: var(--c-warn-soft);
-}
-
-.pickLabel {
-  margin: 0 0 var(--s-2);
   color: var(--c-warn-ink);
   font-size: var(--t-sm);
+}
+
+.doubt p {
+  margin: 0;
+}
+
+.doubtAsk {
   font-weight: 700;
+}
+
+.doubtWarn {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.doubtWarn svg {
+  flex: 0 0 auto;
+  margin-top: 3px;
 }
 
 .pickRow {
@@ -1069,7 +1138,7 @@
 .pickBtn {
   min-height: var(--touch-sm);
   padding: 0 var(--s-4);
-  border: 1.5px solid var(--c-brand);
+  border: var(--control-w) solid var(--c-brand);
   border-radius: var(--r-pill);
   background: var(--c-bg);
   color: var(--c-brand-strong);
@@ -1084,22 +1153,26 @@
   background: var(--c-brand-soft);
 }
 
-.medWarn {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  margin: 0;
-  padding: var(--s-2) var(--s-3);
-  border-radius: var(--r-sm);
-  background: var(--c-warn-soft);
-  color: var(--c-warn-ink);
+/* Remove: a clear, labelled action at full touch size, with Undo after. */
+.medRemove {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: var(--touch-sm);
+  padding: 0 var(--s-4);
+  border: var(--control-w) solid var(--c-line-strong);
+  border-radius: var(--r-pill);
+  background: var(--c-bg);
+  color: var(--c-ink-2);
   font-size: var(--t-sm);
   font-weight: 600;
+  touch-action: manipulation;
+  transition: transform var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
 }
 
-.medWarn svg {
-  flex: 0 0 auto;
-  margin-top: 3px;
+.medRemove:active {
+  transform: scale(0.96);
+  background: var(--c-surface);
 }
 
 .medIcon {
@@ -1202,27 +1275,37 @@
 }
 
 /* ---------- Saved ---------- */
-.saved {
+/* The saved moment: a tick that draws itself, who it was saved for, and the way to hear it again. */
+.savedMoment {
   display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
   align-items: center;
-  gap: var(--s-3);
-  margin: 0 0 var(--s-5);
-  padding: var(--s-4) var(--s-5);
-  border-radius: var(--r-lg);
-  background: var(--c-ok-soft);
+  justify-content: center;
+  gap: var(--s-4);
+  padding: var(--s-8) 0;
   color: var(--c-ok);
-  animation: rise var(--dur-3) var(--ease-out) both;
+  text-align: center;
+  animation: rise var(--dur-3) var(--ease-arrive) both;
+}
+
+.savedTitle {
+  margin: 0;
+  color: var(--c-ink);
+  font-size: var(--t-xl);
+  font-weight: 700;
+  text-wrap: balance;
 }
 
 .savedCheck {
   flex: 0 0 auto;
-  width: 44px;
-  height: 44px;
+  width: 88px;
+  height: 88px;
   fill: none;
   stroke: currentColor;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-width: 4;
+  stroke-width: 3;
 }
 
 .savedCheck circle {

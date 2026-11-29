@@ -21,6 +21,7 @@ import {
   samplePlanCorrected,
   sampleVisitId,
 } from "@/lib/sample";
+import type { Medicine } from "@/lib/plan";
 import type { Draft, Visit } from "@/lib/types";
 import styles from "./app.module.css";
 import { AppHeader, TabBar, type Tab } from "./chrome";
@@ -52,7 +53,7 @@ type View =
   | { name: "processing" }
   | { name: "retry"; attempts: number; reason: RetryReason }
   | { name: "problem"; message: StringKey; canRetry: boolean }
-  | { name: "confirm"; draft: Draft }
+  | { name: "confirm"; draft: Draft; removed?: { medicine: Medicine; index: number } }
   | { name: "fix"; draft: Draft }
   | { name: "photo"; sample: boolean; photoOnly: boolean }
   | { name: "summary"; visitId: string; justSaved: boolean }
@@ -656,14 +657,27 @@ export default function VoiceApp() {
           speaking={speaking}
           onHearAgain={() => void say(readbackText(draft.plan, lang), lang)}
           onYes={() => void onConfirmYes(draft)}
-          onNo={() => askWhatToChange(draft)}
-          onVoiceAnswer={live && !draft.sample ? () => startAnswer(draft, "sayYesOrNo") : null}
-          onRemove={(id) =>
+          onChange={() => askWhatToChange(draft)}
+          removed={view.removed?.medicine ?? null}
+          onRemove={(id) => {
+            const index = draft.plan.medicines.findIndex((m) => m.id === id);
+            if (index < 0) return;
             go(
-              { name: "confirm", draft: { ...draft, plan: { ...draft.plan, medicines: flagSimilar(draft.plan.medicines.filter((m) => m.id !== id)) } } },
+              {
+                name: "confirm",
+                draft: { ...draft, plan: { ...draft.plan, medicines: flagSimilar(draft.plan.medicines.filter((m) => m.id !== id)) } },
+                removed: { medicine: draft.plan.medicines[index], index },
+              },
               "none",
-            )
-          }
+            );
+          }}
+          onUndo={() => {
+            const back = view.removed;
+            if (!back) return;
+            const medicines = [...draft.plan.medicines];
+            medicines.splice(back.index, 0, back.medicine);
+            go({ name: "confirm", draft: { ...draft, plan: { ...draft.plan, medicines: flagSimilar(medicines) } } }, "none");
+          }}
           onPick={(id, c) =>
             go(
               {
@@ -713,6 +727,8 @@ export default function VoiceApp() {
           person={personFor(visit.personId)}
           justSaved={view.justSaved}
           now={now}
+          speaking={speaking}
+          onHearAgain={() => void say(readbackText(visit.plan, visit.language), visit.language)}
           onPlayRecording={visit.audio || visit.audioUrl ? () => playVisitRecording(visit) : null}
           onToday={() => go({ name: "today" }, "fade")}
           onHome={goHome}
