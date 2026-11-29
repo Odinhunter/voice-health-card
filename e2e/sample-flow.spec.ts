@@ -37,7 +37,8 @@ test("a judge with no key can run the whole sample visit", async ({ page }) => {
   // Medicines: mark one taken, and it stays taken after a reload.
   await page.getByRole("button", { name: new RegExp(hi("todayMedicines")) }).click();
   await expect(page.getByRole("heading", { name: "Medicines", level: 1 })).toBeVisible();
-  const takeButtons = page.getByRole("button", { name: hi("taken"), exact: true });
+  // Each Taken button is named in Hindi with the English after it: "ले ली (Taken): Metformin".
+  const takeButtons = page.getByRole("button", { name: new RegExp(`^${hi("taken")} \\(Taken\\):`) });
   const before = await takeButtons.count();
   expect(before).toBeGreaterThan(0);
   await takeButtons.last().click();
@@ -46,7 +47,7 @@ test("a judge with no key can run the whole sample visit", async ({ page }) => {
   await page.reload();
   await page.getByRole("button", { name: "Medicines" }).click();
   await expect(page.getByRole("heading", { name: "Medicines", level: 1 })).toBeVisible();
-  await expect(page.getByRole("button", { name: hi("taken"), exact: true })).toHaveCount(before - 1);
+  await expect(takeButtons).toHaveCount(before - 1);
 
   // Doctor card: in English, both medicines, the unclear name called out.
   await page.getByRole("button", { name: "Doctor card" }).click();
@@ -57,6 +58,22 @@ test("a judge with no key can run the whole sample visit", async ({ page }) => {
   await page.getByRole("radio", { name: /Ramesh/ }).click();
   await expect(page.getByText("Ramesh Sharma")).toBeVisible();
   await expect(page.getByText("Fever and cough").first()).toBeVisible();
+
+  noErrors();
+});
+
+test("a direct link opens the sample family inside the app, with no clicks", async ({ page }) => {
+  const noErrors = watchForErrors(page);
+
+  await page.goto("/app?sample=1");
+  await expect(page.getByRole("heading", { name: "Hello, Sunita" })).toBeVisible();
+  await expect(page.getByRole("radiogroup", { name: "Who is this visit for?" }).getByRole("radio")).toHaveCount(3);
+  // The link is tidied away, so a reload or a shared screenshot shows the plain address.
+  await expect(page).toHaveURL(/\/app$/);
+
+  // English names reach buttons labelled in the patient's language.
+  await page.getByRole("button", { name: /Medicines/ }).click();
+  await expect(page.getByRole("button", { name: /\(Taken\): Metformin/ }).first()).toBeVisible();
 
   noErrors();
 });

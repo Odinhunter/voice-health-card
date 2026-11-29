@@ -7,7 +7,7 @@ import { TIMINGS } from "@/lib/plan";
 import { dosesForDay, nextDose, type Dose } from "@/lib/schedule";
 import type { DoseTaken, MealTimes, Visit } from "@/lib/types";
 import styles from "../app.module.css";
-import { CheckTag, Icon, L, TimeTile } from "../ui";
+import { both, CheckTag, Icon, L, TimeTile } from "../ui";
 
 /** What to take now and the rest of today, for the person whose card is open. */
 export function TodayView({
@@ -132,13 +132,13 @@ export function TodayView({
                             </span>
                           </span>
                           {done ? (
-                            <span className={styles.doneMark} role="img" aria-label={t(lang, "taken")}>
+                            <span className={styles.doneMark} role="img" aria-label={both(lang, "taken")}>
                               <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
                                 <path d="M5 12.5l4.5 4.5L19 7.5" />
                               </svg>
                             </span>
                           ) : (
-                            <button type="button" className={styles.takeBtn} onClick={() => onTaken(d)}>
+                            <button type="button" className={styles.takeBtn} onClick={() => onTaken(d)} aria-label={`${both(lang, "taken")}: ${d.medicine.name}`}>
                               {t(lang, "taken")}
                             </button>
                           )}

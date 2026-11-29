@@ -6,7 +6,7 @@ import { htmlLang, type LanguageCode } from "@/lib/languages";
 import type { Candidate } from "@/lib/medicine-match";
 import { daysLeft, sortTimings, type Medicine, type Plan } from "@/lib/plan";
 import styles from "../app.module.css";
-import { CheckTag, Icon, L, TIMING_ICON } from "../ui";
+import { both, CheckTag, Icon, L, TIMING_ICON } from "../ui";
 
 type Course = { startedAt: number; now: number };
 
@@ -119,7 +119,7 @@ function MedicineRow({ m, lang, course, onRemove, onPick }: { m: Medicine; lang:
           type="button"
           className={styles.medRemove}
           onClick={() => onRemove(m.id)}
-          aria-label={t(lang, "removeMedicine", { name: m.name })}
+          aria-label={both(lang, "removeMedicine", { name: m.name })}
         >
           <Icon name="close" size={16} />
           <span lang={htmlLang(lang)}>{t(lang, "notPrescribed")}</span>

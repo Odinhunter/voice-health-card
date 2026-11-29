@@ -6,7 +6,7 @@ import type { Person } from "@/lib/people";
 import { nextDose, type Dose } from "@/lib/schedule";
 import type { DoseTaken, MealTimes, Visit } from "@/lib/types";
 import styles from "../app.module.css";
-import { CheckTag, Icon, TimeTile } from "../ui";
+import { both, CheckTag, Icon, TimeTile } from "../ui";
 
 /**
  * Who the visit is for, what to take next, and the big Speak button. The
@@ -59,7 +59,7 @@ export function HomeView({
     <div className={styles.body}>
       <div className={styles.homeTop}>
         <h1 className={styles.greeting}>{t(lang, "greeting", { name: owner ? firstName(owner.name) : "" })}</h1>
-        <button type="button" className={styles.iconBtn} onClick={onSettings} aria-label={t(lang, "settingsTitle")}>
+        <button type="button" className={styles.iconBtn} onClick={onSettings} aria-label={both(lang, "settingsTitle")}>
           <Icon name="settings" />
         </button>
       </div>
@@ -146,7 +146,7 @@ export function HomeView({
           {active && <span>{t(lang, "forPerson", { name: firstName(active.name) })}</span>}
         </p>
         {live && (
-          <button type="button" className={styles.linkBtn} onClick={onSample}>
+          <button type="button" className={styles.linkBtn} onClick={onSample} aria-label={both(lang, "trySample")}>
             {t(lang, "trySample")}
           </button>
         )}

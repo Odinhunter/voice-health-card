@@ -25,6 +25,16 @@ export function L({
   );
 }
 
+/**
+ * A control's accessible name in the screen language with the English after
+ * it, e.g. "ले ली (Taken)": screen-reader users keep their language, and a
+ * doctor, carer or test tool that searches in English still finds it.
+ */
+export function both(lang: LanguageCode, k: StringKey, vars?: Record<string, string | number>): string {
+  const local = t(lang, k, vars);
+  return lang === "en-IN" ? local : `${local} (${caption(k, vars)})`;
+}
+
 /** Solid dot: the doctor said it. Hollow dot: the patient (or someone else) said it. */
 export function SourceDot({ doctor }: { doctor: boolean }) {
   return <span className={doctor ? styles.dotSolid : styles.dotHollow} aria-hidden="true" />;

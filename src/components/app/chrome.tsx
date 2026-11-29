@@ -3,7 +3,7 @@
 import { t } from "@/i18n";
 import type { LanguageCode } from "@/lib/languages";
 import styles from "./app.module.css";
-import { Icon, type IconName } from "./ui";
+import { both, Icon, type IconName } from "./ui";
 
 export type Tab = "home" | "today" | "history" | "doctor";
 
@@ -37,7 +37,7 @@ export function AppHeader({
   return (
     <header className={styles.top}>
       {onBack ? (
-        <button type="button" className={styles.iconBtn} onClick={onBack} aria-label={t(lang, "back")}>
+        <button type="button" className={styles.iconBtn} onClick={onBack} aria-label={both(lang, "back")}>
           <Icon name="back" />
         </button>
       ) : (

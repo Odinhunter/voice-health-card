@@ -3,6 +3,7 @@
 import { t } from "@/i18n";
 import type { LanguageCode } from "@/lib/languages";
 import { personTone, type Person } from "@/lib/people";
+import { both } from "@/components/app/ui";
 import { Avatar } from "./Avatar";
 import styles from "./switch.module.css";
 
@@ -49,7 +50,7 @@ export function PersonSwitch({
         );
       })}
       {onAdd && (
-        <button type="button" className={styles.person} onClick={onAdd} aria-label={t(lang, "addPerson")}>
+        <button type="button" className={styles.person} onClick={onAdd} aria-label={both(lang, "addPerson")}>
           <span className={styles.addRing} aria-hidden="true">
             <svg viewBox="0 0 24 24" width={large ? 28 : 18} height={large ? 28 : 18}>
               <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />

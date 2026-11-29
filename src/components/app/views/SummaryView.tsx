@@ -7,7 +7,7 @@ import type { Person } from "@/lib/people";
 import { isDoctorSaid } from "@/lib/plan";
 import type { Visit } from "@/lib/types";
 import styles from "../app.module.css";
-import { Icon, L, SourceDot } from "../ui";
+import { both, Icon, L, SourceDot } from "../ui";
 import { PlanCard } from "./PlanCard";
 
 export function SummaryView({
@@ -91,13 +91,13 @@ export function SummaryView({
         {(hasPhoto || onPlayRecording) && (
           <div className={styles.inlineActions}>
             {hasPhoto && (
-              <button type="button" className={styles.pillBtn} onClick={togglePhoto} aria-expanded={!!photoSrc}>
+              <button type="button" className={styles.pillBtn} onClick={togglePhoto} aria-expanded={!!photoSrc} aria-label={both(lang, "showPrescription")}>
                 <Icon name="camera" size={20} />
                 {t(lang, "showPrescription")}
               </button>
             )}
             {onPlayRecording && (
-              <button type="button" className={styles.pillBtn} onClick={onPlayRecording}>
+              <button type="button" className={styles.pillBtn} onClick={onPlayRecording} aria-label={both(lang, "playRecording")}>
                 <Icon name="play" size={20} />
                 {t(lang, "playRecording")}
               </button>

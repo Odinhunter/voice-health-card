@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchLiveAvailable } from "@/lib/client/api";
 import * as db from "@/lib/client/db";
-import { removeSampleFamily } from "@/lib/client/profile";
+import { addSampleFamily, hasProfile, removeSampleFamily } from "@/lib/client/profile";
 import { sortPeople, type Person } from "@/lib/people";
 import type { Dose } from "@/lib/schedule";
 import { DEFAULT_SETTINGS, type DoseTaken, type Settings, type Visit } from "@/lib/types";
@@ -35,6 +35,12 @@ export function useAppData() {
       void fetchLiveAvailable().then((isLive) => {
         if (!cancelled) setLive(isLive);
       });
+      // A link ending in ?sample=1 opens the sample family straight away, for
+      // demos and evaluators. It never replaces a family already on this phone.
+      if (new URLSearchParams(window.location.search).get("sample") === "1") {
+        if (!(await hasProfile())) await addSampleFamily("en-IN", "hi-IN");
+        window.history.replaceState(null, "", window.location.pathname);
+      }
       const [s, p, d] = await Promise.all([db.loadSettings(), db.loadPeople(), db.loadDoses()]);
       const v = await db.loadVisits(s.ownerId);
       if (cancelled) return;

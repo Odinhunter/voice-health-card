@@ -4,7 +4,7 @@ import { Avatar } from "@/components/people/Avatar";
 import { LANGUAGES, htmlLang, languageInfo, type LanguageCode } from "@/lib/languages";
 import { personTone, type Person } from "@/lib/people";
 import styles from "../app.module.css";
-import { Icon } from "../ui";
+import { both, Icon } from "../ui";
 
 /** Screen language, the family, and removing data. */
 export function SettingsView({
@@ -80,7 +80,7 @@ export function SettingsView({
 
       <section className={styles.dangerZone}>
         {sampleFamily && (
-          <button type="button" className={styles.secondaryBtn} onClick={onDropSample}>
+          <button type="button" className={styles.secondaryBtn} onClick={onDropSample} aria-label={both(lang, "removeSampleFamily")}>
             {t(lang, "removeSampleFamily")}
           </button>
         )}

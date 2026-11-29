@@ -7,7 +7,7 @@ import type { Candidate } from "@/lib/medicine-match";
 import { isDoctorSaid } from "@/lib/plan";
 import type { Draft } from "@/lib/types";
 import styles from "../app.module.css";
-import { Icon, L, SourceDot } from "../ui";
+import { both, Icon, L, SourceDot } from "../ui";
 import { PlanCard } from "./PlanCard";
 
 /** The read-back: the most important step. Nothing is saved until "yes". */
@@ -54,7 +54,7 @@ export function ConfirmView({
             type="button"
             className={speaking ? styles.speakBtnOn : styles.speakBtn}
             onClick={onHearAgain}
-            aria-label={t(lang, "hearAgain")}
+            aria-label={both(lang, "hearAgain")}
             aria-busy={speaking}
           >
             <Icon name="speaker" size={28} />
