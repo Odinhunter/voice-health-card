@@ -6,14 +6,15 @@ import { DoctorPreview, FamilyPreview, ReadbackPreview } from "@/components/land
 import { TrySample } from "@/components/landing/StartButtons";
 import { VisitCard } from "@/components/landing/VisitCard";
 import styles from "@/components/landing/landing.module.css";
+import { t } from "@/i18n";
 import { LANGUAGES } from "@/lib/languages";
 
 /*
- * Front page. Built with the taste skill: kind software; deal = hero collage,
- * palette from the client's own colours (the app's teal), type Instrument Sans
- * for headings over Noto Sans, moment liquid-type in the statement section,
- * nav plain bar (one page, four links), footer dark, close type, rhythm space,
- * buttons tonal, mark initial.
+ * Front page. Every section sits on the same frame: words on one side, a
+ * lit gradient stage on the other, holding a real piece of the app. The
+ * stages take the family colours (teal, blue, rose) and amber only where the
+ * section is about doubt. Hindi on this page comes from the app's own
+ * strings, which are marked for native-speaker review in src/i18n.
  */
 
 export const metadata: Metadata = {
@@ -42,67 +43,204 @@ const FAQ = [
   },
 ];
 
+/** A spoken-voice waveform drawn once on the server: bar heights from two sine waves. */
+const WAVE = Array.from({ length: 64 }, (_, i) => {
+  const h = 0.25 + 0.75 * Math.abs(Math.sin(i * 0.37) * Math.cos(i * 0.11 + 0.6));
+  return Math.round(h * 100);
+});
+
+function Wave() {
+  return (
+    <svg className={styles.wave} viewBox="0 0 640 120" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="wave-g" x1="0" x2="640" y1="0" y2="0" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#0e7c86" />
+          <stop offset="0.5" stopColor="#1d4ed8" />
+          <stop offset="1" stopColor="#be185d" />
+        </linearGradient>
+      </defs>
+      {WAVE.map((h, i) => (
+        <rect key={i} x={i * 10 + 3} y={60 - (h * 0.55)} width="4" height={h * 1.1} rx="2" fill="url(#wave-g)" />
+      ))}
+    </svg>
+  );
+}
+
+function Check() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" className={styles.tick}>
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  );
+}
+
 export default function LandingPage() {
   return (
-    <>
+    <div className={styles.canvas}>
+      <div className={styles.ambient} aria-hidden="true" />
       <Nav />
       <main>
+        {/* ---------- Hero ---------- */}
         <section className={styles.hero} aria-labelledby="hero-h">
-          <div className={`wrap ${styles.wrap}`}>
-            <div className={styles.heroGrid}>
-              <div className={styles.heroText}>
-                <h1 id="hero-h" className={styles.h1}>
-                  Voice health card for Indian families
-                </h1>
-                <p className={styles.lead}>
-                  The doctor speaks the plan into your phone. You hear it back in your own language and say yes. The
-                  next doctor reads it in English.
-                </p>
-                <div className={styles.btnRow}>
-                  <TrySample secondary />
-                </div>
-                <p className={styles.proof}>Seven languages, from Hindi to Odia. No account and no password.</p>
+          <div className={styles.heroDots} aria-hidden="true" />
+          <div className={`${styles.wrap} ${styles.heroGrid}`}>
+            <div className={styles.heroText}>
+              <p className={styles.badge}>
+                <span className={styles.badgeDot} aria-hidden="true" />
+                Speak · hear it back · keep it
+              </p>
+              <h1 id="hero-h" className={styles.h1}>
+                Voice health card <span className={styles.h1Accent}>for Indian families</span>
+              </h1>
+              <p className={styles.lead}>
+                The doctor speaks the plan into your phone. You hear it back in your own language and say yes. The next
+                doctor reads it in English.
+              </p>
+              <div className={styles.btnRow}>
+                <TrySample size="lg" secondary />
               </div>
-              <div className={styles.heroArt} role="img" aria-label="The app reading a doctor's plan back in Hindi, with Sunita's visit saved">
-                <div className={styles.window}>
+              <ul className={styles.proofRow} aria-label="At a glance">
+                <li>
+                  <Check /> Seven Indian languages
+                </li>
+                <li>
+                  <Check /> No account, no password
+                </li>
+                <li>
+                  <Check /> Stays on your phone
+                </li>
+              </ul>
+            </div>
+            <div
+              className={`${styles.stage} ${styles.gTeal} ${styles.heroArt}`}
+              role="img"
+              aria-label="The app reading a doctor's plan back in Hindi, with Sunita's visit saved"
+            >
+              <div className={`${styles.phone} ${styles.phoneSm}`}>
+                <div className={styles.phoneScreen}>
                   <ReadbackPreview />
                 </div>
-                <VisitCard />
               </div>
+              <p className={styles.floatPill} aria-hidden="true">
+                <span className={styles.bars}>
+                  <span />
+                  <span />
+                  <span />
+                  <span />
+                </span>
+                <span lang="hi">हिन्दी</span> read-back
+              </p>
+              <VisitCard />
             </div>
           </div>
         </section>
 
+        {/* ---------- How it works ---------- */}
         <section className={styles.section} id="how" aria-labelledby="how-h">
-          <div className={`wrap ${styles.wrap} ${styles.split}`}>
-            <div className={styles.splitText}>
+          <div className={styles.wrap}>
+            <header className={styles.head}>
               <h2 id="how-h" className={styles.h2}>
                 A visit in three steps
               </h2>
-              <ol className={styles.steps}>
-                <li>
-                  <h3>1. The doctor&apos;s plan, spoken in 20 seconds</h3>
-                  <p>Hand over the phone at the end of the visit. The doctor says the problem, the medicines and the next step.</p>
-                </li>
-                <li>
-                  <h3>2. A read-back in your language</h3>
-                  <p>You hear the plan read aloud and say yes. Nothing is saved until you do, and you can correct it by voice.</p>
-                </li>
-                <li>
-                  <h3>3. A doctor card for the next visit</h3>
-                  <p>One screen in English: what you take now, what you reported, and every earlier visit.</p>
-                </li>
-              </ol>
-            </div>
-            <div className={styles.phoneFrame} role="img" aria-label="The doctor card: medicines taken now, with an unclear name flagged">
-              <DoctorPreview />
-            </div>
-
+              <p className={styles.sub}>About a minute at the end of the visit. The doctor only holds the phone for the first.</p>
+            </header>
+            <ol className={styles.steps}>
+              <li className={styles.howStep}>
+                <div className={`${styles.stage} ${styles.gTeal} ${styles.stepArt}`} aria-hidden="true">
+                  <div className={styles.mic}>
+                    <span className={styles.micRing} />
+                    <span className={styles.micRing} />
+                    <span className={styles.micCore}>
+                      <svg viewBox="0 0 24 24" width="30" height="30">
+                        <rect x="9" y="3" width="6" height="12" rx="3" />
+                        <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
+                      </svg>
+                    </span>
+                  </div>
+                  <span className={styles.timer}>0:21</span>
+                </div>
+                <p className={styles.stepNum}>1</p>
+                <h3 className={styles.h3}>The doctor speaks the plan</h3>
+                <p>Hand over the phone. In about 20 seconds the doctor says the problem, the medicines and the next step.</p>
+              </li>
+              <li className={styles.howStep}>
+                <div className={`${styles.stage} ${styles.gBlue} ${styles.stepArt}`} aria-hidden="true">
+                  <div className={styles.bubble}>
+                    <p className={styles.bubbleQ} lang="hi">
+                      {t("hi-IN", "isThisRight")}
+                    </p>
+                    <p className={styles.bubbleMed}>
+                      Amlodipine <span>5 mg</span>
+                    </p>
+                    <span className={styles.bubbleYes} lang="hi">
+                      {t("hi-IN", "yesCorrect")}
+                    </span>
+                  </div>
+                </div>
+                <p className={styles.stepNum}>2</p>
+                <h3 className={styles.h3}>You hear it in your language</h3>
+                <p>The plan is read aloud and you say yes. Nothing is saved until you do, and you can correct it by voice.</p>
+              </li>
+              <li className={styles.howStep}>
+                <div className={`${styles.stage} ${styles.gRose} ${styles.stepArt}`} aria-hidden="true">
+                  <div className={styles.mini}>
+                    <p className={styles.miniHead}>Sunita Sharma · 58</p>
+                    <p className={styles.miniLabel}>Taking now</p>
+                    <p className={styles.miniRow}>
+                      Amlodipine 5 mg <span>Night</span>
+                    </p>
+                    <p className={styles.miniRow}>
+                      Metformin 500 mg <span>Morning, night</span>
+                    </p>
+                  </div>
+                </div>
+                <p className={styles.stepNum}>3</p>
+                <h3 className={styles.h3}>The next doctor reads it</h3>
+                <p>One screen in English: what you take now, what you reported, and every earlier visit.</p>
+              </li>
+            </ol>
           </div>
         </section>
 
-        <section className={`${styles.section} ${styles.sectionSurface}`} id="family" aria-labelledby="family-h">
-          <div className={`wrap ${styles.wrap} ${styles.split}`}>
+        {/* ---------- Doctor card ---------- */}
+        <section className={styles.section} id="doctor" aria-labelledby="doctor-h">
+          <div className={`${styles.wrap} ${styles.split} ${styles.splitFlip}`}>
+            <div className={styles.splitText}>
+              <h2 id="doctor-h" className={styles.h2}>
+                A doctor card that reads in ten seconds
+              </h2>
+              <p className={styles.sub}>
+                Show it at any clinic. It is in English, whatever language the family speaks at home.
+              </p>
+              <ul className={styles.points}>
+                <li>
+                  <Check /> Every medicine taken now, with its timing and day of the course
+                </li>
+                <li>
+                  <Check /> Where each line came from: the doctor, or the family
+                </li>
+                <li>
+                  <Check /> Unclear names marked for checking, never guessed
+                </li>
+              </ul>
+            </div>
+            <div className={`${styles.stage} ${styles.gTeal} ${styles.stageTall}`}>
+              <div
+                className={`${styles.phone} ${styles.phoneSm}`}
+                role="img"
+                aria-label="The doctor card: medicines taken now, with an unclear name flagged"
+              >
+                <div className={styles.phoneScreen}>
+                  <DoctorPreview />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- Family ---------- */}
+        <section className={styles.section} id="family" aria-labelledby="family-h">
+          <div className={`${styles.wrap} ${styles.split}`}>
             <div className={styles.splitText}>
               <h2 id="family-h" className={styles.h2}>
                 One phone for the whole family
@@ -111,16 +249,28 @@ export default function LandingPage() {
                 Add parents and children once. Each person keeps their own card, and hears their plan in the language they
                 understand.
               </p>
+              <ul className={styles.points}>
+                <li>
+                  <Check /> Pick who the visit is for with one tap
+                </li>
+                <li>
+                  <Check /> Medicine reminders for each person
+                </li>
+              </ul>
             </div>
-            <div className={styles.uiGround}>
+            <div className={`${styles.stage} ${styles.gBlue} ${styles.stagePad}`}>
               <FamilyPreview />
             </div>
           </div>
         </section>
 
+        {/* ---------- Languages ---------- */}
         <section className={styles.statement} id="languages" aria-labelledby="lang-h">
-          <div className={`wrap ${styles.wrap}`}>
-            <LiquidType id="lang-h">Heard in your own language</LiquidType>
+          <div className={styles.wrap}>
+            <LiquidType id="lang-h">
+              Heard in your <span className={styles.accent}>own language</span>
+            </LiquidType>
+            <Wave />
             <ul className={styles.langRow} aria-label="Languages">
               {LANGUAGES.map((l) => (
                 <li key={l.code} lang={l.html}>
@@ -128,51 +278,66 @@ export default function LandingPage() {
                 </li>
               ))}
             </ul>
-            <p className={styles.sub}>
+            <p className={styles.statementNote}>
               Read-backs are spoken in all seven by Sarvam voices. The screen text is machine-translated and still needs
               checking by native speakers.
             </p>
           </div>
         </section>
 
+        {/* ---------- Checks ---------- */}
         <section className={styles.section} id="checks" aria-labelledby="checks-h">
-          <div className={`wrap ${styles.wrap}`}>
-            <h2 id="checks-h" className={styles.h2}>
-              Shows doubt instead of guessing
-            </h2>
+          <div className={styles.wrap}>
+            <header className={styles.head}>
+              <h2 id="checks-h" className={styles.h2}>
+                Shows doubt instead of guessing
+              </h2>
+              <p className={styles.sub}>A wrong dose is worse than a blank one, so the card says what it does not know.</p>
+            </header>
             <div className={styles.cards}>
               <article className={styles.card}>
-                <div className={styles.cardArt}>
+                <div className={`${styles.stage} ${styles.gTeal} ${styles.cardArt}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- next/image adds an inline style the CSP blocks */}
                   <img src="/sample/prescription.svg" alt="A made-up prescription with one illegible line" className={styles.rx} />
                 </div>
-                <h3>Checks names against the prescription</h3>
-                <p>Take a photo of the paper. The names the doctor said are matched to the printed ones.</p>
+                <div className={styles.cardBody}>
+                  <h3 className={styles.h3}>Checks names against the prescription</h3>
+                  <p>Take a photo of the paper. The names the doctor said are matched to the printed ones.</p>
+                </div>
               </article>
               <article className={styles.card}>
-                <div className={`${styles.cardArt} ${styles.cardArtUi}`} aria-hidden="true">
-                  <p className={styles.uiMed}>
-                    Metformin <span>500 mg</span>
-                  </p>
-                  <p className={styles.uiChips}>
-                    <span className={styles.uiFlag}>Please check</span>
-                    <span className={styles.uiMissing}>days not said</span>
-                    <span className={styles.uiChip}>After food</span>
-                  </p>
+                <div className={`${styles.stage} ${styles.gSand} ${styles.cardArt}`} aria-hidden="true">
+                  <div className={styles.flagCard}>
+                    <p className={styles.uiMed}>
+                      Metformin <span>500 mg</span>
+                    </p>
+                    <p className={styles.uiChips}>
+                      <span className={styles.uiFlag}>Please check</span>
+                      <span className={styles.uiMissing}>days not said</span>
+                      <span className={styles.uiChip}>After food</span>
+                    </p>
+                  </div>
                 </div>
-                <h3>Never fills in a missing dose</h3>
-                <p>If the doctor did not say how long, the card says &ldquo;not said&rdquo; and asks you to check.</p>
+                <div className={styles.cardBody}>
+                  <h3 className={styles.h3}>Never fills in a missing dose</h3>
+                  <p>If the doctor did not say how long, the card says &ldquo;not said&rdquo; and asks you to check.</p>
+                </div>
               </article>
             </div>
           </div>
         </section>
 
-        <section className={`${styles.section} ${styles.sectionSurface}`} id="faq" aria-labelledby="faq-h">
-          <div className={`wrap ${styles.wrap} ${styles.split}`}>
+        {/* ---------- FAQ ---------- */}
+        <section className={styles.section} id="faq" aria-labelledby="faq-h">
+          <div className={`${styles.wrap} ${styles.split}`}>
             <div className={styles.splitText}>
               <h2 id="faq-h" className={styles.h2}>
                 Questions families ask
               </h2>
+              <p className={styles.sub}>
+                Still unsure? Open the sample family and try a whole visit. Nothing you do there is kept anywhere but this
+                browser.
+              </p>
             </div>
             <div className={styles.faq}>
               {FAQ.map((f) => (
@@ -186,12 +351,32 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className={`closing ${styles.closing}`} id="contact">
-        <div className={`wrap ${styles.wrap}`}>
-          <div className={styles.close}>
-            <h2 className={styles.closeTitle}>See a whole visit before you set up</h2>
-            <p className={styles.sub}>The sample family has a saved visit and a recorded consultation in Hindi.</p>
-            <TrySample />
+      <footer className={styles.closing} id="contact">
+        <div className={styles.wrap}>
+          <div className={styles.closeCard}>
+            <div className={styles.closeText}>
+              <h2 className={styles.closeTitle}>See a whole visit before you set up</h2>
+              <p className={styles.closeSub}>The sample family has a saved visit and a recorded consultation in Hindi.</p>
+              <div className={styles.btnRow}>
+                <TrySample size="lg" />
+                <Link href="/start" className={styles.btnGhost}>
+                  Set up my family
+                </Link>
+              </div>
+            </div>
+            <div className={styles.closeArt} aria-hidden="true">
+              <div className={`${styles.mic} ${styles.micLg}`}>
+                <span className={styles.micRing} />
+                <span className={styles.micRing} />
+                <span className={styles.micRing} />
+                <span className={styles.micCore}>
+                  <svg viewBox="0 0 24 24" width="40" height="40">
+                    <rect x="9" y="3" width="6" height="12" rx="3" />
+                    <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
+                  </svg>
+                </span>
+              </div>
+            </div>
           </div>
           <div className={styles.footRow}>
             <p className={styles.footBrand}>
@@ -202,8 +387,8 @@ export default function LandingPage() {
             </p>
             <nav className={styles.footLinks} aria-label="Footer">
               <a href="#how">How it works</a>
+              <a href="#family">Families</a>
               <a href="#faq">Questions</a>
-              <Link href="/start">Set up my family</Link>
             </nav>
             <p className={styles.legal}>
               © 2026 Voice Health Card · Built for Scaler × Wispr Flow, India Runs on Voice · Not medical advice
@@ -211,6 +396,6 @@ export default function LandingPage() {
           </div>
         </div>
       </footer>
-    </>
+    </div>
   );
 }

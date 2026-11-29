@@ -4,16 +4,16 @@ import styles from "./landing.module.css";
 
 const LINKS = [
   { href: "#how", label: "How it works" },
+  { href: "#doctor", label: "Doctor card" },
   { href: "#family", label: "Families" },
-  { href: "#checks", label: "Checks" },
   { href: "#faq", label: "Questions" },
 ];
 
 /** One fixed bar. On a phone the links fold into a full-screen menu (a details element, no script). */
 export function Nav() {
   return (
-    <header className={`nav ${styles.nav}`} id="top">
-      <div className={`wrap ${styles.navInner}`}>
+    <header className={styles.nav} id="top">
+      <div className={styles.navInner}>
         <a href="#top" className={styles.brand}>
           <span className={styles.mark} aria-hidden="true">
             V
