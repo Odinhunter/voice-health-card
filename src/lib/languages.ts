@@ -35,11 +35,19 @@ export function languageInfo(code: LanguageCode) {
  * uses Bulbul v3. Checked against Sarvam's voice catalog on 28 Nov 2026.
  */
 export const VOICES: Record<LanguageCode, { model: "bulbul:v4-flash" | "bulbul:v3"; speaker: string }> = {
-  "hi-IN": { model: "bulbul:v4-flash", speaker: "roopa_hi_conversational" },
+  "hi-IN": { model: "bulbul:v4-flash", speaker: "ritu_hi_medical" },
   "bn-IN": { model: "bulbul:v4-flash", speaker: "roopa_bn_conversational" },
-  "mr-IN": { model: "bulbul:v4-flash", speaker: "ishita_mr_conversational" },
+  "mr-IN": { model: "bulbul:v4-flash", speaker: "ritu_mr_narration" },
   "ta-IN": { model: "bulbul:v4-flash", speaker: "gokul_ta_narration" },
   "te-IN": { model: "bulbul:v4-flash", speaker: "kavitha_te_conversation" },
   "od-IN": { model: "bulbul:v3", speaker: "priya" },
-  "en-IN": { model: "bulbul:v4-flash", speaker: "aparna_en_companion" },
+  "en-IN": { model: "bulbul:v4-flash", speaker: "ritu_en_medical" },
 };
+
+/**
+ * How every voice speaks, shared by the server and the sample recordings:
+ * normal pace (slower only lengthened the pauses), a steadier delivery than
+ * Sarvam's default, and clean-up of English medicine names and numbers that
+ * appear inside Indian-language sentences.
+ */
+export const VOICE_SETTINGS = { pace: 1.0, temperature: 0.45, enable_preprocessing: true } as const;

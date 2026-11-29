@@ -26,28 +26,36 @@ export function spokenStrength(strength: string, lang: LanguageCode): string {
   return key ? `${parsed.amount} ${strings(lang)[key]}` : `${parsed.amount} ${parsed.unit}`;
 }
 
+/**
+ * One medicine as a single flowing phrase: "Amlodipine 5 mg at night for 30
+ * days". Every comma makes the voice stop, so commas are kept only around a
+ * part that was not said, where the break helps it stand out.
+ */
 export function medicineSentence(m: Medicine, lang: LanguageCode): string {
   const s = strings(lang);
-  const details: string[] = [];
+  const details: { text: string; missing: boolean }[] = [];
+  const add = (text: string, missing = false) => details.push({ text, missing });
 
-  details.push(m.strength ? `${m.name} ${spokenStrength(m.strength, lang)}` : `${m.name}, ${s["say.strengthMissing"]}`);
+  add(m.name);
+  if (m.strength) add(spokenStrength(m.strength, lang));
+  else add(s["say.strengthMissing"], true);
   // The amount per dose, when the prescription says it ("4 ml", "2 tab").
-  if (m.dose) details.push(spokenStrength(m.dose, lang));
+  if (m.dose) add(spokenStrength(m.dose, lang));
 
   const timings = sortTimings(m.timing);
-  details.push(
-    timings.length > 0
-      ? timings.map((t) => s[`say.when.${t}`]).join(` ${s["say.and"]} `)
-      : s["say.timingMissing"],
-  );
+  if (timings.length > 0) add(timings.map((t) => s[`say.when.${t}`]).join(` ${s["say.and"]} `));
+  else add(s["say.timingMissing"], true);
 
-  if (m.food) details.push(s[`say.food.${m.food}`]);
+  if (m.food) add(s[`say.food.${m.food}`]);
 
-  if (m.days === 1) details.push(s["say.dayOne"]);
-  else if (m.days !== null) details.push(fill(s["say.days"], { n: m.days }));
-  else details.push(s["say.daysMissing"]);
+  if (m.days === 1) add(s["say.dayOne"]);
+  else if (m.days !== null) add(fill(s["say.days"], { n: m.days }));
+  else add(s["say.daysMissing"], true);
 
-  return fill(s["say.medicine"], { details: details.join(", ") });
+  const text = details
+    .map((d, i) => (i === 0 ? d.text : `${d.missing || details[i - 1].missing ? "," : ""} ${d.text}`))
+    .join("");
+  return fill(s["say.medicine"], { details: text });
 }
 
 function lowerFirst(text: string): string {

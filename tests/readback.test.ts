@@ -22,8 +22,8 @@ describe("readbackText", () => {
   it("follows the fixed shape in English", () => {
     expect(readbackText(plan, "en-IN")).toBe(
       "You have high blood pressure. " +
-        "Take Amlodipine 5 milligrams, at night, for 30 days. " +
-        "Take Metfornin, strength not said, in the morning and at night, after food, number of days not said. " +
+        "Take Amlodipine 5 milligrams at night for 30 days. " +
+        "Take Metfornin, strength not said, in the morning and at night after food, number of days not said. " +
         "The name Metfornin is not clear. Please check it with the doctor or chemist. " +
         "Next: see the doctor in a month. Is this right?",
     );

@@ -1,5 +1,5 @@
 import "server-only";
-import { VOICES, type LanguageCode } from "@/lib/languages";
+import { VOICE_SETTINGS, VOICES, type LanguageCode } from "@/lib/languages";
 
 /**
  * The only place the app talks to Sarvam. Every call has a timeout, and errors
@@ -75,7 +75,7 @@ export async function speak(key: string, text: string, language: LanguageCode): 
       speaker: voice.speaker,
       output_audio_codec: "mp3",
       speech_sample_rate: 24000,
-      pace: 0.9, // a little slower for older listeners
+      ...VOICE_SETTINGS,
     }),
     "application/json",
     30_000,

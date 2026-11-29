@@ -1,8 +1,10 @@
 /**
  * Generates the sample consultation's content and audio with Sarvam, so the
  * app can play real voices when no API key is set.
- * Run: npx tsx scripts/generate-sample.ts [--retranslate]
+ * Run: npx tsx scripts/generate-sample.ts [--retranslate] [--revoice]
  * Lines whose text has not changed keep their existing audio, to save credits.
+ * --revoice records the app's lines again (after a voice or setting change);
+ * the doctor's recording and the patient's reply are kept.
  *
  * Writes:
  *  - src/lib/sample-content.json  problem and next step in each language (machine translated)
@@ -11,7 +13,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { LANGUAGES, VOICES, type LanguageCode } from "../src/lib/languages";
+import { LANGUAGES, VOICE_SETTINGS, VOICES, type LanguageCode } from "../src/lib/languages";
 import { loadKey, sarvamJson } from "./sarvam-script-client";
 
 const root = process.cwd();
@@ -24,8 +26,8 @@ async function tts(text: string, language: LanguageCode, voice = VOICES[language
     model: voice.model,
     speaker: voice.speaker,
     output_audio_codec: "mp3",
-    speech_sample_rate: 16000,
-    pace: 0.9,
+    speech_sample_rate: 24000,
+    ...VOICE_SETTINGS,
   });
   return Buffer.from(res.audios[0], "base64");
 }
@@ -125,7 +127,7 @@ async function run() {
     for (const [name, text] of Object.entries(lines)) {
       const file = `${lang.code}-${name}.mp3`;
       const manifestKey = `${lang.code}|${text}`;
-      if (oldManifest[manifestKey] !== `/sample/${file}` || !existsSync(path.join(outDir, file))) {
+      if (process.argv.includes("--revoice") || oldManifest[manifestKey] !== `/sample/${file}` || !existsSync(path.join(outDir, file))) {
         writeFileSync(path.join(outDir, file), await tts(text, lang.code));
         console.log(`audio ${file}`);
       }
