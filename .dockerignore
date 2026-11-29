@@ -14,3 +14,5 @@ tests
 Dockerfile
 docker-compose.yml
 scripts
+.agents
+skills-lock.json

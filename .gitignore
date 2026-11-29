@@ -40,3 +40,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local AI-assistant skills (installed with `npx skills`), not part of the app
+.agents/
+.claude/
+skills-lock.json
