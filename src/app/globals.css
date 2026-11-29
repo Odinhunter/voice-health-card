@@ -132,22 +132,26 @@ input {
   }
 }
 
+/*
+ * Going deeper (push) and coming back (pop): a short fade with a small shift,
+ * not a full-width slide, so the whole screen never sweeps across the phone.
+ * Exits are quicker than entrances.
+ */
 ::view-transition-new(.push) {
   animation-name: vt-in-right;
-  animation-duration: var(--dur-3);
+  animation-duration: 240ms;
 }
 ::view-transition-old(.push) {
-  animation-name: vt-under-left;
-  animation-duration: var(--dur-3);
+  animation-name: vt-out-left;
+  animation-duration: 160ms;
 }
 ::view-transition-old(.pop) {
-  z-index: 1;
   animation-name: vt-out-right;
-  animation-duration: 260ms;
+  animation-duration: 160ms;
 }
 ::view-transition-new(.pop) {
-  animation-name: vt-back-from-left;
-  animation-duration: 260ms;
+  animation-name: vt-in-left;
+  animation-duration: 220ms;
 }
 ::view-transition-old(.fade) {
   animation-name: vt-fade-out;
@@ -160,24 +164,26 @@ input {
 
 @keyframes vt-in-right {
   from {
-    transform: translateX(100%);
+    opacity: 0;
+    transform: translateX(28px);
   }
 }
-@keyframes vt-under-left {
+@keyframes vt-out-left {
   to {
-    transform: translateX(-25%);
-    filter: brightness(0.92);
+    opacity: 0;
+    transform: translateX(-12px);
   }
 }
 @keyframes vt-out-right {
   to {
-    transform: translateX(100%);
+    opacity: 0;
+    transform: translateX(28px);
   }
 }
-@keyframes vt-back-from-left {
+@keyframes vt-in-left {
   from {
-    transform: translateX(-25%);
-    filter: brightness(0.92);
+    opacity: 0;
+    transform: translateX(-12px);
   }
 }
 @keyframes vt-fade-in {

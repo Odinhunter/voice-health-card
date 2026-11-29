@@ -746,14 +746,17 @@ export default function VoiceApp() {
   const tone = activePerson ? personTone(people, activePerson.id) : 0;
   return (
     <div className={`${styles.app} ${dark ? styles.dark : ""}`} lang={htmlLang(uiLang)} data-tone={tone} data-dark={dark ? "" : undefined}>
-      {(title || backTo) && <AppHeader lang={uiLang} title={title} onBack={onBack} large={!!tab} />}
       <ViewTransition
         key={view.name}
         enter={{ push: "push", pop: "pop", fade: "fade", default: "none" }}
         exit={{ push: "push", pop: "pop", fade: "fade", default: "none" }}
         default="none"
       >
-        <div className={styles.viewport}>{content}</div>
+        {/* The title bar moves with its screen, so a screen slides in whole rather than under a bar that has already changed. */}
+        <div className={styles.viewport}>
+          {(title || backTo) && <AppHeader lang={uiLang} title={title} onBack={onBack} large={!!tab} />}
+          {content}
+        </div>
       </ViewTransition>
       {tab && (
         <TabBar
