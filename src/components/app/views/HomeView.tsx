@@ -94,7 +94,7 @@ export function HomeView({
       )}
 
       {next && (
-        // One slim row: when, what, and Taken. Food and the full plan are on Medicines (tap the row).
+        // One slim row: when, what, and Taken. Food, "Please check" and the full plan are on Medicines (tap the row).
         // Keyed so the next dose replaces this one rather than editing it.
         <section key={next.dose.key} className={styles.nextCard} aria-label={t(lang, "nextDose")}>
           <button type="button" className={styles.nextOpen} onClick={onToday}>
@@ -106,12 +106,6 @@ export function HomeView({
               <span className={styles.nextLabel} lang={htmlLang(lang)}>
                 {next.tomorrow ? `${t(lang, "tomorrow")} · ` : ""}
                 {formatTime(next.dose.at, lang)}
-                {next.dose.medicine.nameStatus === "unclear" && (
-                  <span className={styles.nextCheck}>
-                    <span className={styles.nextCheckDot} aria-hidden="true" />
-                    {t(lang, "pleaseCheck")}
-                  </span>
-                )}
               </span>
             </span>
           </button>

@@ -552,23 +552,6 @@
   padding: 0 var(--s-3);
 }
 
-/* "Please check", said small on the time line: amber, as everywhere it means doubt. */
-.nextCheck {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: var(--s-2);
-  color: var(--c-warn-ink);
-  font-weight: 700;
-}
-
-.nextCheckDot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--c-warn);
-}
-
 .nextChevron {
   display: grid;
   flex: 0 0 auto;
