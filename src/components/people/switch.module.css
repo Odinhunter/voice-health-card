@@ -193,3 +193,26 @@
     transform: none;
   }
 }
+
+/* Unfolded under the chip: the family wraps inside the screen's margins (no
+   row running off the edge), and the chosen person's face keeps a white disc
+   so it does not melt into the selected fill. */
+.chipPanel .row {
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+}
+
+.chipPanel .ring {
+  padding: 2px;
+}
+
+.chipPanel .personOn .ring {
+  background: var(--c-bg);
+}
+
+.chipPanel .person,
+.chipPanel .personOn {
+  padding-left: 2px;
+}

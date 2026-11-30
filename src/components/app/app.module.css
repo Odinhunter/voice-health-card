@@ -2036,9 +2036,11 @@
   color: var(--c-ink-3);
 }
 
+/* Recording and Prescription share one line, splitting it evenly. */
 .dcActions {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
   gap: var(--s-2);
   margin-top: var(--s-2);
 }
@@ -2046,9 +2048,12 @@
 .dcBtn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--s-2);
+  min-width: 0;
   min-height: var(--touch-sm);
-  padding: 0 var(--s-4);
+  padding: 0 var(--s-3);
+  white-space: nowrap;
   border: var(--control-w) solid var(--c-line-strong);
   border-radius: var(--r-pill);
   background: var(--c-bg);
@@ -2178,4 +2183,8 @@
   .discard {
     animation: none;
   }
+}
+
+.dcBtn svg {
+  flex-shrink: 0;
 }
