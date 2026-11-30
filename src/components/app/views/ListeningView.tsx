@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, ViewTransition } from "react";
 import { t, type StringKey } from "@/i18n";
 import { firstName } from "@/components/people/PersonSwitch";
 import { formatClock } from "@/lib/format";
@@ -32,9 +32,11 @@ function Rings({ meter, live }: { meter: Meter; live: boolean }) {
       <span className={styles.ring3} />
       <span className={styles.ring2} />
       <span className={styles.ring1} />
-      <span className={styles.ringCore}>
-        <Icon name="mic" size={44} />
-      </span>
+      <ViewTransition name="speak-orb" share={{ fade: "orb-morph", default: "none" }} default="none">
+        <span className={styles.ringCore}>
+          <Icon name="mic" size={44} />
+        </span>
+      </ViewTransition>
     </div>
   );
 }

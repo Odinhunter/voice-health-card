@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, ViewTransition } from "react";
 import { t } from "@/i18n";
 import { shownStrength } from "@/lib/format";
 import { htmlLang, type LanguageCode } from "@/lib/languages";
@@ -168,7 +168,16 @@ export function PlanCard({
         ) : (
           <ul className={styles.meds}>
             {plan.medicines.map((m) => (
-              <MedicineRow key={m.id} m={m} lang={lang} course={course} onRemove={onRemove} onPick={onPick} />
+              // Removing a medicine: its row fades out and the rows below close the gap; Undo fades it back in.
+              <ViewTransition
+                key={m.id}
+                enter={{ edit: "row-in", default: "none" }}
+                exit={{ edit: "row-out", default: "none" }}
+                update={{ edit: "row-shift", default: "none" }}
+                default="none"
+              >
+                <MedicineRow m={m} lang={lang} course={course} onRemove={onRemove} onPick={onPick} />
+              </ViewTransition>
             ))}
           </ul>
         )}

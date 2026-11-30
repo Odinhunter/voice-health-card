@@ -65,7 +65,8 @@ type View =
   | { name: "settings" }
   | { name: "person"; personId: string | null; from: "doctor" | "settings" | "home" };
 
-type Motion = "push" | "pop" | "fade" | "none";
+/** edit: a row added, removed or changed in place; person: another person's card. */
+type Motion = "push" | "pop" | "fade" | "edit" | "none";
 
 const TABS: Record<string, Tab> = { home: "home", today: "today", history: "history", doctor: "doctor" };
 // The consultation: up to 30 s, stops after 5 s of silence.
@@ -494,7 +495,15 @@ export default function VoiceApp() {
     confirmRef.current = (draft) => void onConfirmYes(draft);
   }, [onConfirmYes]);
 
-  const onPickPerson = useCallback((id: string) => void data.updateSettings({ activePersonId: id }), [data]);
+  // Another person's card cross-fades in as a whole (the screen stays where it is).
+  const onPickPerson = useCallback(
+    (id: string) =>
+      startTransition(() => {
+        addTransitionType("person");
+        void data.updateSettings({ activePersonId: id });
+      }),
+    [data],
+  );
 
   const onSavePerson = useCallback(
     async (input: PersonInput, existing: Person | null, from: "doctor" | "settings" | "home") => {
@@ -680,7 +689,7 @@ export default function VoiceApp() {
                 draft: { ...draft, plan: { ...draft.plan, medicines: flagSimilar(draft.plan.medicines.filter((m) => m.id !== id)) } },
                 removed: { medicine: draft.plan.medicines[index], index },
               },
-              "none",
+              "edit",
             );
           }}
           onUndo={() => {
@@ -688,7 +697,7 @@ export default function VoiceApp() {
             if (!back) return;
             const medicines = [...draft.plan.medicines];
             medicines.splice(back.index, 0, back.medicine);
-            go({ name: "confirm", draft: { ...draft, plan: { ...draft.plan, medicines: flagSimilar(medicines) } } }, "none");
+            go({ name: "confirm", draft: { ...draft, plan: { ...draft.plan, medicines: flagSimilar(medicines) } } }, "edit");
           }}
           onPick={(id, c) =>
             go(
@@ -835,6 +844,7 @@ export default function VoiceApp() {
         key={view.name}
         enter={{ push: "push", pop: "pop", fade: "fade", default: "none" }}
         exit={{ push: "push", pop: "pop", fade: "fade", default: "none" }}
+        update={{ person: "fade", default: "none" }}
         default="none"
       >
         {/* The title bar moves with its screen, so a screen slides in whole rather than under a bar that has already changed. */}

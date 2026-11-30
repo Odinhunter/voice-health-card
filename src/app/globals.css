@@ -116,20 +116,35 @@ input {
  * whole page, so without this a sliding screen shows outside the phone frame
  * on a laptop. The page-wide (root) snapshot is left unclipped.
  */
-::view-transition-image-pair(*) {
+::view-transition-image-pair(.push),
+::view-transition-image-pair(.pop),
+::view-transition-image-pair(.fade) {
   overflow: clip;
 }
-::view-transition-image-pair(root) {
-  overflow: visible;
-}
-/* In the laptop frame the screen's bottom corners are rounded; match them while sliding. */
+/* In the laptop frame the screen's bottom corners are rounded; match them while sliding.
+   Only whole screens are clipped, never the Speak orb flying between them. */
 @media (min-width: 900px) {
-  ::view-transition-image-pair(*) {
+  ::view-transition-image-pair(.push),
+  ::view-transition-image-pair(.pop),
+  ::view-transition-image-pair(.fade) {
     border-radius: 0 0 49px 49px;
   }
-  ::view-transition-image-pair(root) {
-    border-radius: 0;
-  }
+}
+
+/*
+ * The hand-over: Speak on Home becomes the listening circle. The orb travels
+ * and resizes (the group), the old picture leaves early and the new one comes
+ * in after, so two circles never show at once.
+ */
+::view-transition-group(.orb-morph) {
+  animation-duration: var(--dur-focal);
+  animation-timing-function: var(--ease-arrive);
+}
+::view-transition-old(.orb-morph) {
+  animation: vt-fade-out var(--dur-screen-out) var(--ease-out) both;
+}
+::view-transition-new(.orb-morph) {
+  animation: vt-fade-in var(--dur-screen-in) var(--ease-out) 120ms both;
 }
 
 /*
@@ -197,11 +212,32 @@ input {
   }
 }
 
+/* A medicine removed or put back on the read-back: the row fades, the others slide to close the gap. */
+::view-transition-group(.row-shift) {
+  animation-duration: var(--dur-state);
+  animation-timing-function: var(--ease-arrive);
+}
+::view-transition-old(.row-out) {
+  animation: vt-fade-out var(--dur-screen-out) var(--ease-out) both;
+}
+::view-transition-new(.row-in) {
+  animation: vt-fade-in var(--dur-state) var(--ease-out) 80ms both;
+}
+
+/* Reduced motion: nothing moves, but screens still cross-fade (no hard white-to-dark cut). */
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
+  ::view-transition-group(*) {
     animation: none !important;
+  }
+  ::view-transition-old(*) {
+    animation: vt-fade-out 160ms linear both !important;
+  }
+  ::view-transition-new(*) {
+    animation: vt-fade-in 200ms linear both !important;
+  }
+  ::view-transition-old(.orb-morph) {
+    animation: none !important;
+    opacity: 0;
   }
 }
 

@@ -1,3 +1,4 @@
+import { ViewTransition } from "react";
 import { t } from "@/i18n";
 import { PersonSwitch, firstName } from "@/components/people/PersonSwitch";
 import { formatTime, medicineLabel } from "@/lib/format";
@@ -125,17 +126,20 @@ export function HomeView({
       <div className={styles.micArea}>
         <span className={styles.micWrap}>
           <span className={styles.micHalo} aria-hidden="true" />
-          <button
-            type="button"
-            className={micBusy ? `${styles.mic} ${styles.micBusy}` : styles.mic}
-            onClick={onMic}
-            disabled={micBusy}
-            aria-busy={micBusy}
-            aria-describedby="mic-help"
-          >
-            <Icon name="mic" size={56} />
-            <span className={styles.micLabel}>{t(lang, "speak")}</span>
-          </button>
+          {/* Shares its name with the listening circle: the orb flies there on Speak. */}
+          <ViewTransition name="speak-orb" share={{ fade: "orb-morph", default: "none" }} default="none">
+            <button
+              type="button"
+              className={micBusy ? `${styles.mic} ${styles.micBusy}` : styles.mic}
+              onClick={onMic}
+              disabled={micBusy}
+              aria-busy={micBusy}
+              aria-describedby="mic-help"
+            >
+              <Icon name="mic" size={56} />
+              <span className={styles.micLabel}>{t(lang, "speak")}</span>
+            </button>
+          </ViewTransition>
         </span>
         <p id="mic-help" className={styles.micHelp}>
           {t(lang, "handToDoctor")}
