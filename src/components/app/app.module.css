@@ -1639,7 +1639,16 @@
 
 /* The dose due now, emphasised where it sits in the day. */
 .doseRowNow {
+  /* The speaker's own padding spaces it from the name and from Taken. */
+  gap: 0;
   background: var(--t-soft, var(--c-brand-soft));
+}
+
+/* The due dose carries a speaker as well as Taken: a narrower speaker keeps
+   room for the medicine name on one line. Still 44px wide and 56px tall. */
+.doseRowNow .iconBtn {
+  flex: 0 0 auto;
+  width: 44px;
 }
 
 .doseRowNext {
@@ -1651,7 +1660,7 @@
 .takeBtnNow {
   flex: 0 0 auto;
   min-height: var(--touch-sm);
-  padding: 0 var(--s-5);
+  padding: 0 var(--s-3);
   border: 0;
   border-radius: var(--r-pill);
   background: var(--c-brand);

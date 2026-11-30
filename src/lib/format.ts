@@ -20,7 +20,8 @@ export const formatDate = (ms: number, lang: LanguageCode) =>
  */
 export function formatTime(ms: number, lang: LanguageCode): string {
   const options: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit", hour12: true };
-  if (lang === "en-IN") return safeFormat(lang, options, ms);
+  // A time never breaks across lines ("8:30" on one line, "pm" on the next).
+  if (lang === "en-IN") return safeFormat(lang, options, ms).replace(/\s/g, "\u00a0");
   let parts: Intl.DateTimeFormatPart[];
   try {
     parts = new Intl.DateTimeFormat(lang, options).formatToParts(ms);
@@ -34,7 +35,7 @@ export function formatTime(ms: number, lang: LanguageCode): string {
     .trim();
   const h = new Date(ms).getHours();
   const part = h < 4 ? "night" : h < 12 ? "morning" : h < 16 ? "afternoon" : h < 20 ? "evening" : "night";
-  return `${t(lang, `timing.${part}`)} ${clock}`;
+  return `${t(lang, `timing.${part}`)}\u00a0${clock}`;
 }
 
 export function formatClock(seconds: number): string {

@@ -37,7 +37,7 @@ function medicineDetails(m: CardMedicine): string {
   if (m.dose) parts.push(m.dose);
   parts.push(m.timing.length > 0 ? m.timing.map((x) => TIMING_WORD[x]).join(", ") : "time not said");
   if (m.food) parts.push(FOOD_WORD[m.food]);
-  parts.push(m.day !== null && m.days !== null ? `day ${m.day} of ${m.days}` : "duration not said");
+  parts.push(m.day !== null && m.days !== null ? `day\u00a0${m.day}\u00a0of\u00a0${m.days}` : "duration not said");
   return parts.join(" · ");
 }
 

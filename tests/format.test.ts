@@ -19,8 +19,8 @@ describe("formatTime", () => {
   const at = (h: number, m: number) => new Date(2026, 10, 30, h, m).getTime();
   it("keeps am/pm in English and uses the language's own day-part words elsewhere", () => {
     expect(formatTime(at(8, 30), "en-IN")).toMatch(/8:30\s?am/i);
-    expect(formatTime(at(8, 30), "hi-IN")).toBe("सुबह 8:30");
-    expect(formatTime(at(20, 30), "hi-IN")).toBe("रात 8:30");
+    expect(formatTime(at(8, 30), "hi-IN")).toBe("सुबह\u00a08:30");
+    expect(formatTime(at(20, 30), "hi-IN")).toBe("रात\u00a08:30");
     expect(formatTime(at(14, 0), "gu-IN")).not.toMatch(/[AP]M/i);
   });
 });
