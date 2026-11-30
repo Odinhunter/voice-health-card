@@ -13,12 +13,12 @@ test("a judge with no key can run the whole sample visit", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Voice health card");
   await page.getByRole("button", { name: "Try with a sample family" }).first().click();
 
-  // Home: the family, with Sunita picked.
+  // Home: the family, with Lakshmi picked.
   await expect(page).toHaveURL(/\/app$/);
-  await expect(page.getByRole("heading", { name: "Hello, Sunita" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Hello, Lakshmi" })).toBeVisible();
   const family = page.getByRole("radiogroup", { name: "Who is this visit for?" });
   await expect(family.getByRole("radio")).toHaveCount(3);
-  await expect(family.getByRole("radio", { name: /Sunita/ })).toHaveAttribute("aria-checked", "true");
+  await expect(family.getByRole("radio", { name: /Lakshmi/ })).toHaveAttribute("aria-checked", "true");
 
   // The doctor "speaks" (a recording plays), then the sample prescription.
   await page.getByRole("button", { name: "Speak", exact: true }).click();
@@ -35,7 +35,7 @@ test("a judge with no key can run the whole sample visit", async ({ page }) => {
 
   await page.getByRole("button", { name: en("yesCorrect") }).click();
   // The saved moment names who it was saved for, and offers to hear it again.
-  await expect(page.getByRole("status").filter({ hasText: "Saved for Sunita" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Saved for Lakshmi" })).toBeVisible();
   await expect(page.getByRole("button", { name: en("hearAgain") })).toBeVisible();
 
   // Medicines: mark one taken, and it stays taken after a reload.
@@ -54,10 +54,10 @@ test("a judge with no key can run the whole sample visit", async ({ page }) => {
 
   // Doctor card: always in English.
   await page.getByRole("button", { name: en("tab.doctor") }).click();
-  await expect(page.getByText("Sunita Sharma").filter({ visible: true })).toBeVisible();
+  await expect(page.getByText("Lakshmi Sharma").filter({ visible: true })).toBeVisible();
   await expect(page.getByText("name unclear, check prescription")).toBeVisible();
 
-  // Ramesh's card shows his own earlier visit, not Sunita's.
+  // Ramesh's card shows his own earlier visit, not Lakshmi's.
   // Whose card: the chip in the title bar drops down the family list.
   await page.getByRole("button", { name: /Whose card/ }).click();
   await page.getByRole("radio", { name: /Ramesh/ }).click();
@@ -71,7 +71,7 @@ test("a direct link opens the sample family inside the app, with no clicks", asy
   const noErrors = watchForErrors(page);
 
   await page.goto("/app?sample=1");
-  await expect(page.getByRole("heading", { name: "Hello, Sunita" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Hello, Lakshmi" })).toBeVisible();
   await expect(page.getByRole("radiogroup", { name: "Who is this visit for?" }).getByRole("radio")).toHaveCount(3);
   // The link is tidied away, so a reload or a shared screenshot shows the plain address.
   await expect(page).toHaveURL(/\/app$/);
@@ -101,7 +101,7 @@ test("the read-back asks before Back throws the visit away", async ({ page }) =>
   // Discarding goes home without saving.
   await page.locator("header button").first().click();
   await page.getByRole("alertdialog").getByRole("button").last().click();
-  await expect(page.getByRole("heading", { name: "Hello, Sunita" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Hello, Lakshmi" })).toBeVisible();
   noErrors();
 });
 

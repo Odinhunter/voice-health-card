@@ -922,6 +922,10 @@
   gap: var(--s-3);
 }
 
+.headRow > :first-child {
+  min-width: 0;
+}
+
 .speakBtn,
 .speakBtnOn {
   display: grid;
@@ -975,11 +979,14 @@
 .hearBtnOn {
   position: relative;
   display: inline-flex;
+  /* Long words (Tamil, Malayalam-length labels) wrap inside it rather than off the screen. */
   flex: 0 0 auto;
+  max-width: 60%;
   align-items: center;
   gap: var(--s-2);
   min-height: var(--touch-sm);
-  padding: 0 var(--s-4);
+  padding: var(--s-1) var(--s-4);
+  text-align: start;
   border: 0;
   border-radius: var(--r-pill);
   background: var(--c-brand-soft);
@@ -988,6 +995,11 @@
   font-weight: 700;
   touch-action: manipulation;
   transition: transform var(--dur-1) var(--ease-out), background var(--dur-2) var(--ease-out);
+}
+
+.hearBtn svg,
+.hearBtnOn svg {
+  flex: none;
 }
 
 /* Playing keeps the soft fill (only Yes is solid teal); the ring says it is playing. */

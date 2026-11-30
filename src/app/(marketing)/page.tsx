@@ -114,7 +114,7 @@ export default function LandingPage() {
             <div
               className={`${styles.stage} ${styles.gTeal} ${styles.heroArt}`}
               role="img"
-              aria-label="The app reading a doctor's plan back in Hindi, with Sunita's visit saved"
+              aria-label="The app reading a doctor's plan back in Hindi, with Lakshmi's visit saved"
             >
               <div className={`${styles.phone} ${styles.phoneSm}`}>
                 <div className={styles.phoneScreen}>
@@ -184,7 +184,7 @@ export default function LandingPage() {
               <li className={styles.howStep}>
                 <div className={`${styles.stage} ${styles.gRose} ${styles.stepArt}`} aria-hidden="true">
                   <div className={styles.mini}>
-                    <p className={styles.miniHead}>Sunita Sharma · 58</p>
+                    <p className={styles.miniHead}>Lakshmi Sharma · 58</p>
                     <p className={styles.miniLabel}>Taking now</p>
                     <p className={styles.miniRow}>
                       Amlodipine 5 mg <span>Night</span>

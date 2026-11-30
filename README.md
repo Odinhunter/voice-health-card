@@ -30,17 +30,17 @@ Then open one of these:
 
 | Link | Opens |
 |---|---|
-| http://localhost:3000/app?sample=1 | **Straight into the app** with the sample family (Sunita, her father-in-law Ramesh, her grandson Aarav) and one saved visit. No clicks. |
+| http://localhost:3000/app?sample=1 | **Straight into the app** with the sample family (Lakshmi, her father-in-law Ramesh, her grandson Aarav) and one saved visit. No clicks. |
 | http://localhost:3000/ | The front page. Press **Try with a sample family** (one click) for the same result. |
 | http://localhost:3000/start | Set up your own family instead: pick a language (each one greets you in its own voice), your name, then family members. |
 
 The whole flow, in order, with what you should see:
 
-1. **Home** shows "Hello, Sunita", the family row, the next dose and a large **Speak** button. The sample phone is set up in English, so every screen is English. To see it all in Hindi (or any of the eight languages), open http://localhost:3000/start, tap हिन्दी, then **Try with a sample family**.
+1. **Home** shows "Hello, Lakshmi", the family row, the next dose and a large **Speak** button. The sample phone is set up in English, so every screen is English. To see it all in Hindi (or any of the eight languages), open http://localhost:3000/start, tap हिन्दी, then **Try with a sample family**.
 2. Press **Speak**. The button flies into the dark recording screen. Without a key, a recorded doctor speaks Hindi mixed with English. The doctor holds the phone here, so these screens are in English: press **Done** to skip ahead.
 3. Press **Use the sample prescription**. The app "reads" it and shows **Is this right?**: problem, medicines and next step, read aloud. The doctor spoke Hindi mixed with English; the plan comes out in the phone's language. Metformin is marked "Please check" because it is illegible on the photo; nothing is filled in that was not said. The x beside a medicine removes it (with Undo); nothing is saved until "yes".
-4. Press **Yes, correct**. A short saved moment ("Saved for Sunita") with **Hear it again**. The visit is saved on this browser only.
-5. **Medicines** tab: Sunita's doses for today, grouped by time of day (gold sun for morning, indigo moon for night); the dose due now is highlighted in place. Press Taken on one; reload the page and it stays taken. The chip at the top right ("Sunita") switches to another family member.
+4. Press **Yes, correct**. A short saved moment ("Saved for Lakshmi") with **Hear it again**. The visit is saved on this browser only.
+5. **Medicines** tab: Lakshmi's doses for today, grouped by time of day (gold sun for morning, indigo moon for night); the dose due now is highlighted in place. Press Taken on one; reload the page and it stays taken. The chip at the top right ("Lakshmi") switches to another family member.
 6. **Visits** tab: her saved visits; open one to hear it again, see the photo or play the recording. **Doctor card** tab: the one-screen summary a later doctor reads, always in English, with the unclear name flagged.
 7. Settings (gear on Home): family members, screen language, remove the sample family.
 
@@ -65,7 +65,7 @@ Open http://localhost:3000. No API key is needed.
 ## Try it
 
 1. On the front page, press **Try with a sample family**. This opens the app
-   with a made-up family (Sunita, her father-in-law Ramesh, her grandson
+   with a made-up family (Lakshmi, her father-in-law Ramesh, her grandson
    Aarav) and one saved visit, all in English (one phone, one language).
 2. Press **Speak**. Without a key, a recorded sample consultation plays (a
    doctor speaking Hindi mixed with English).

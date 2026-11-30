@@ -42,7 +42,7 @@ export function DoctorPreview() {
   const { people } = sampleFamily("hi-IN", NOW);
   const owner = people.find((p) => p.id === SAMPLE_OWNER_ID) ?? null;
   const visits = [sampleSavedVisit(NOW, SAMPLE_OWNER_ID, "hi-IN")];
-  // Only Sunita, so the card shows no person switcher (a sideways scroller has no place in a picture).
+  // Only Lakshmi, so the card shows no person switcher (a sideways scroller has no place in a picture).
   return (
     <div className={`${appStyles.app} ${styles.screen}`} inert>
       <DoctorCardView

@@ -97,7 +97,7 @@ function db(): Promise<IDBPDatabase<Schema> | null> {
                 cursor = await cursor.continue();
               }
               // Someone who only ever played the old sample has nothing of their own:
-              // drop the sample and start onboarding, rather than turning "Sunita" into a real person.
+              // drop the sample and start onboarding, rather than turning the old sample patient into a real person.
               if (isLegacySampleOnly(raw, old)) {
                 for (const v of old) await visits.delete(v.id);
                 if (raw) await kv.put(stripLegacy(raw, null), "settings");

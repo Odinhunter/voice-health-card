@@ -65,7 +65,7 @@ describe("people helpers", () => {
 });
 
 describe("sample family", () => {
-  it("is the same every time, with a saved visit for Sunita and one for Ramesh", () => {
+  it("is the same every time, with a saved visit for Lakshmi and one for Ramesh", () => {
     const a = sampleFamily("hi-IN", now);
     const b = sampleFamily("hi-IN", now + 1000);
     expect(a.people.map((p) => p.id)).toEqual(b.people.map((p) => p.id));

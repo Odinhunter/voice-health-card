@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import styles from "./landing.module.css";
 
-const STEPS = [{ text: "Doctor spoke for 21 seconds" }, { text: "Read back in हिन्दी" }, { text: "Sunita said yes" }];
+const STEPS = [{ text: "Doctor spoke for 21 seconds" }, { text: "Read back in हिन्दी" }, { text: "Lakshmi said yes" }];
 
 /**
  * The small card over the hero's window: one visit, in three steps. It shows
@@ -38,7 +38,7 @@ export function VisitCard() {
       }}
     >
       <p className={styles.visitHead}>
-        <span>Sunita&apos;s visit</span>
+        <span>Lakshmi&apos;s visit</span>
         <span className={shown === STEPS.length ? styles.visitChipOn : styles.visitChip}>Saved</span>
       </p>
       <ol className={styles.visitSteps}>

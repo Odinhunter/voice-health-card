@@ -25,8 +25,8 @@ export async function createProfile(language: LanguageCode, owner: PersonInput, 
 }
 
 /**
- * Adds the made-up sample family (safe to repeat) and makes Sunita the phone
- * holder. The screens use `uiLanguage`; Sunita hears read-backs in `ownerLanguage`.
+ * Adds the made-up sample family (safe to repeat) and makes Lakshmi the phone
+ * holder. The screens use `uiLanguage`; Lakshmi hears read-backs in `ownerLanguage`.
  */
 /** The sample family, all in the phone's language (one phone, one language). */
 export async function addSampleFamily(uiLanguage: LanguageCode): Promise<void> {
