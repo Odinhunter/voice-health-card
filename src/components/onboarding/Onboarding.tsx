@@ -105,7 +105,6 @@ export default function Onboarding() {
           {/* Keyed by language, so the words cross-fade when another language is chosen. */}
           <div key={language} className={styles.helloWords}>
             <h1 className={styles.hero}>{t(language, "onb.welcome")}</h1>
-            <p className={styles.lead}>{t(language, "onb.welcomeHint")}</p>
           </div>
           <section className={styles.langPick} aria-labelledby="pick-lang">
             <h2 id="pick-lang" className={styles.langLabel}>

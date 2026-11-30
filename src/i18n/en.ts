@@ -157,7 +157,6 @@ export const en = {
 
   // Onboarding
   "onb.welcome": "Your family's health card, by voice",
-  "onb.welcomeHint": "The doctor speaks once. You hear it in your language. The next doctor reads it in English.",
   "onb.start": "Set up my family",
   "onb.sample": "Try with a sample family",
   "onb.pickLanguage": "Which language should the app use?",
