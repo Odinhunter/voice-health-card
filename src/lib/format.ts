@@ -13,8 +13,29 @@ function safeFormat(lang: LanguageCode, options: Intl.DateTimeFormatOptions, ms:
 export const formatDate = (ms: number, lang: LanguageCode) =>
   safeFormat(lang, { day: "numeric", month: "long", year: "numeric" }, ms);
 
-export const formatTime = (ms: number, lang: LanguageCode) =>
-  safeFormat(lang, { hour: "numeric", minute: "2-digit" }, ms);
+/**
+ * A clock time. English keeps "8:30 am"; every other language says the part of
+ * the day in its own words instead of an English AM/PM ("सुबह 8:30", "रात 8:30"),
+ * which is how the times are said aloud.
+ */
+export function formatTime(ms: number, lang: LanguageCode): string {
+  const options: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit", hour12: true };
+  if (lang === "en-IN") return safeFormat(lang, options, ms);
+  let parts: Intl.DateTimeFormatPart[];
+  try {
+    parts = new Intl.DateTimeFormat(lang, options).formatToParts(ms);
+  } catch {
+    parts = new Intl.DateTimeFormat("en-IN", options).formatToParts(ms);
+  }
+  const clock = parts
+    .filter((p) => p.type !== "dayPeriod")
+    .map((p) => p.value)
+    .join("")
+    .trim();
+  const h = new Date(ms).getHours();
+  const part = h < 4 ? "night" : h < 12 ? "morning" : h < 16 ? "afternoon" : h < 20 ? "evening" : "night";
+  return `${t(lang, `timing.${part}`)} ${clock}`;
+}
 
 export function formatClock(seconds: number): string {
   const s = Math.max(0, Math.floor(seconds));
