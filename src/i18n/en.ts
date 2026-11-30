@@ -41,7 +41,7 @@ export const en = {
   // Trouble hearing
   couldNotHear: "I couldn't hear that clearly",
   holdCloser: "Hold the phone closer and say it again",
-  notConsultation: "That didn't sound like a doctor's plan",
+  notConsultation: "That didn't sound like a doctor's consultation",
   notConsultationHint: "Please say what is wrong, which medicines to take, and what to do next.",
   tryAgain: "Try again",
   somethingWrong: "Something went wrong. Please try again.",
@@ -217,7 +217,7 @@ export const en = {
   "say.hello": "Hello. I will read your medicines to you in this language.",
   "say.saved": "Saved. Your medicines are on the Medicines tab.",
   "say.whatToChange": "What should I change?",
-  "say.notConsultation": "That didn't sound like a doctor's plan. Please say what is wrong, which medicines to take, and what to do next.",
+  "say.notConsultation": "That didn't sound like a doctor's consultation. Please say what is wrong, which medicines to take, and what to do next.",
   "say.couldNotHear": "I couldn't hear that clearly. Please hold the phone closer and say it again.",
 } as const;
 

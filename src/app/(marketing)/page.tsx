@@ -20,7 +20,7 @@ import { LANGUAGES } from "@/lib/languages";
 export const metadata: Metadata = {
   title: "Parchi · voice health records for Indian families",
   description:
-    "The doctor speaks the plan into your phone. You hear it back in your own language and confirm it. The next doctor reads it in English.",
+    "Your family's health record, built by voice. The doctor speaks a short summary of each consultation into your phone, you hear it back in your language, and every visit is kept for the next doctor.",
   other: { "page-type": "software", "site-kind": "software" },
 };
 
@@ -90,11 +90,12 @@ export default function LandingPage() {
                 A voice health card for Indian families
               </p>
               <h1 id="hero-h" className={styles.h1}>
-                The doctor&rsquo;s plan, <span className={styles.h1Accent}>in your own language</span>
+                Your family&rsquo;s health record, <span className={styles.h1Accent}>built by voice</span>
               </h1>
               <p className={styles.lead}>
-                Most prescriptions are written in English, in a hurry. With Parchi, the doctor speaks the plan into your
-                phone, you hear it back in your language and confirm it, and the next doctor reads it in English.
+                Every doctor visit ends with a slip that gets lost and forgotten. With Parchi, the doctor speaks a short
+                summary into your phone, you hear it back in your language and confirm it, and every visit is kept for the
+                next doctor.
               </p>
               <div className={styles.btnRow}>
                 <TrySample size="lg" secondary />
@@ -114,7 +115,7 @@ export default function LandingPage() {
             <div
               className={`${styles.stage} ${styles.gTeal} ${styles.heroArt}`}
               role="img"
-              aria-label="The app reading a doctor's plan back in Hindi, with Lakshmi's visit saved"
+              aria-label="The app reading a consultation summary back in Hindi, with Lakshmi's visit saved"
             >
               <div className={`${styles.phone} ${styles.phoneSm}`}>
                 <div className={styles.phoneScreen}>
@@ -160,7 +161,7 @@ export default function LandingPage() {
                   <span className={styles.timer}>0:21</span>
                 </div>
                 <p className={styles.stepNum}>1</p>
-                <h3 className={styles.h3}>The doctor speaks the plan</h3>
+                <h3 className={styles.h3}>The doctor sums up the visit</h3>
                 <p>Hand over the phone. In about 20 seconds the doctor says the problem, the medicines and the next step.</p>
               </li>
               <li className={styles.howStep}>
@@ -179,7 +180,7 @@ export default function LandingPage() {
                 </div>
                 <p className={styles.stepNum}>2</p>
                 <h3 className={styles.h3}>You hear it in your language</h3>
-                <p>The plan is read aloud and you say yes. Nothing is saved until you do, and you can correct it by voice.</p>
+                <p>The summary is read aloud and you say yes. Nothing is saved until you do, and you can correct it by voice.</p>
               </li>
               <li className={styles.howStep}>
                 <div className={`${styles.stage} ${styles.gRose} ${styles.stepArt}`} aria-hidden="true">
