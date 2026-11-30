@@ -3,7 +3,11 @@
 *Parchi* (पर्ची) is what Indians call the doctor's prescription slip. This one
 speaks.
 
-At the end of a visit, the doctor speaks the plan into the patient's phone for
+**The problem.** Many patients in India leave the clinic with a handwritten
+prescription in English and a plan explained once, out loud. Many cannot read
+it, half-remember it by evening, and cannot show it to the next doctor.
+
+**What Parchi does.** At the end of a visit, the doctor speaks the plan into the patient's phone for
 about 20 seconds. The patient hears it read back in their own language and
 confirms it by voice. Nothing is saved until they say yes. At the next visit,
 any doctor can open a one-screen summary in English.

@@ -1,23 +1,92 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="Sample prescription (made up)">
-  <title>Sample prescription (made up for the demo)</title>
-  <rect width="600" height="800" fill="#fdfcf7"/>
-  <rect x="0" y="0" width="600" height="110" fill="#e8f1ec"/>
-  <text x="30" y="48" font-family="Georgia, serif" font-size="28" font-weight="bold" fill="#0f3d30">Sample Clinic</text>
-  <text x="30" y="78" font-family="Arial, sans-serif" font-size="16" fill="#355">Dr. A. Example, MBBS, MD (Medicine)</text>
-  <text x="30" y="98" font-family="Arial, sans-serif" font-size="13" fill="#577">Made up for the Parchi demo. Not a real prescription.</text>
-  <text x="400" y="150" font-family="Arial, sans-serif" font-size="16" fill="#333">Date: 28/11/2026</text>
-  <text x="30" y="150" font-family="Arial, sans-serif" font-size="16" fill="#333">Name: Lakshmi Sharma   58 / F</text>
-  <line x1="30" y1="170" x2="570" y2="170" stroke="#bbb"/>
-  <text x="30" y="215" font-family="Georgia, serif" font-size="22" fill="#333">C/o: High BP, Diabetes</text>
-  <text x="30" y="280" font-family="Georgia, serif" font-size="40" font-weight="bold" fill="#0f3d30">Rx</text>
-  <text x="70" y="345" font-family="'Comic Sans MS', 'Segoe Print', cursive" font-size="30" fill="#1b3a8a">Tab Amlodipine 5 mg</text>
-  <text x="110" y="385" font-family="'Comic Sans MS', 'Segoe Print', cursive" font-size="24" fill="#1b3a8a">0-0-1   x 30 days</text>
-  <!-- Second line deliberately illegible: an unclear name the app must flag. -->
-  <path d="M75 445 q12 -28 24 0 t24 0 q8 -20 18 -2 l10 -14 q14 22 28 -4 t30 6 q10 -18 22 0 t26 -6 q14 16 30 -2" fill="none" stroke="#1b3a8a" stroke-width="3.5" stroke-linecap="round"/>
-  <text x="300" y="455" font-family="'Comic Sans MS', 'Segoe Print', cursive" font-size="28" fill="#1b3a8a">500</text>
-  <text x="110" y="495" font-family="'Comic Sans MS', 'Segoe Print', cursive" font-size="24" fill="#1b3a8a">1-0-1  after food  x 30 days</text>
-  <ellipse cx="240" cy="452" rx="120" ry="34" fill="#c8a46a" opacity="0.25"/>
-  <text x="70" y="580" font-family="'Comic Sans MS', 'Segoe Print', cursive" font-size="24" fill="#1b3a8a">Review after 1 month with sugar test</text>
-  <text x="430" y="720" font-family="'Comic Sans MS', 'Segoe Print', cursive" font-size="26" fill="#1b3a8a">A. Example</text>
-  <text x="300" y="440" font-family="Arial, sans-serif" font-size="110" font-weight="bold" fill="#b26a00" opacity="0.08" text-anchor="middle" transform="rotate(-25 300 440)">SAMPLE</text>
+  <title>Sample prescription (made up for the Parchi demo)</title>
+  <!-- A printed clinic pad filled in by hand, the way most Indian prescriptions look.
+       Everything on it is made up. The second medicine's name is deliberately illegible:
+       the app must flag it, not guess it. -->
+  <rect width="600" height="800" fill="#fbf8ef"/>
+
+  <!-- Printed letterhead -->
+  <g font-family="Georgia, 'Times New Roman', serif" fill="#8b1d2c">
+    <text x="28" y="50" font-size="31" font-weight="bold">Dr. A. K. Verma</text>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#4a3b3b">
+    <text x="28" y="74" font-size="14" font-weight="bold">MBBS, MD (General Medicine)</text>
+    <text x="28" y="93" font-size="13">Consultant Physician &amp; Diabetologist</text>
+    <text x="28" y="111" font-size="12">Reg. No. 00000 (sample)</text>
+  </g>
+  <g font-family="'Kohinoor Devanagari', 'Noto Sans Devanagari', 'Mangal', sans-serif" fill="#8b1d2c" text-anchor="end">
+    <text x="572" y="48" font-size="23" font-weight="bold">डॉ. ए. के. वर्मा</text>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#4a3b3b" text-anchor="end">
+    <text x="572" y="72" font-size="13" font-weight="bold">Verma Clinic</text>
+    <text x="572" y="90" font-size="12">Indira Nagar, Lucknow</text>
+    <text x="572" y="108" font-size="12">Timing: 10 am–1 pm, 6–8 pm · Sunday closed</text>
+  </g>
+  <rect x="20" y="124" width="560" height="3" fill="#8b1d2c"/>
+  <rect x="20" y="130" width="560" height="1" fill="#8b1d2c"/>
+
+  <!-- Printed patient fields, filled in by hand -->
+  <g font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#4a3b3b">
+    <text x="28" y="168">Name</text>
+    <text x="352" y="168">Age/Sex</text>
+    <text x="474" y="168">Date</text>
+    <text x="28" y="204">Wt.</text>
+    <text x="150" y="204">BP</text>
+  </g>
+  <g stroke="#9c8f86" stroke-width="1" stroke-dasharray="2 3">
+    <line x1="70" y1="171" x2="342" y2="171"/>
+    <line x1="406" y1="171" x2="466" y2="171"/>
+    <line x1="508" y1="171" x2="574" y2="171"/>
+    <line x1="56" y1="207" x2="140" y2="207"/>
+    <line x1="174" y1="207" x2="262" y2="207"/>
+  </g>
+  <g font-family="'Bradley Hand', 'Segoe Print', 'Ink Free', 'Comic Sans MS', cursive" fill="#1f3a93" font-size="21">
+    <text x="78" y="166">Lakshmi Sharma</text>
+    <text x="410" y="166">58 / F</text>
+    <text x="510" y="166" font-size="18">28/11/26</text>
+    <text x="62" y="202">64 kg</text>
+    <text x="180" y="202">150/94</text>
+  </g>
+
+  <!-- Printed list of what the clinic treats, down the left side -->
+  <line x1="150" y1="226" x2="150" y2="732" stroke="#d8c9bf" stroke-width="1"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#7a6a66" font-size="12">
+    <text x="28" y="250" font-weight="bold" fill="#8b1d2c">Speciality</text>
+    <text x="28" y="276">Diabetes</text>
+    <text x="28" y="298">Blood pressure</text>
+    <text x="28" y="320">Thyroid</text>
+    <text x="28" y="342">Heart disease</text>
+    <text x="28" y="364">Asthma</text>
+    <text x="28" y="386">Fever</text>
+    <text x="28" y="408">Joint pain</text>
+    <text x="28" y="430">Acidity</text>
+  </g>
+
+  <!-- Handwritten body -->
+  <g font-family="'Bradley Hand', 'Segoe Print', 'Ink Free', 'Comic Sans MS', cursive" fill="#1f3a93">
+    <text x="172" y="262" font-size="24">C/o  ↑BP,  DM-2</text>
+    <text x="172" y="294" font-size="20">FBS - 168 mg/dl</text>
+    <text x="172" y="356" font-family="Georgia, 'Times New Roman', serif" font-size="46" font-weight="bold" font-style="italic">℞</text>
+    <text x="200" y="404" font-size="25">1)  Tab. Amlodipine  5 mg</text>
+    <text x="250" y="438" font-size="22">0 — 0 — 1   × 30 d</text>
+    <text x="200" y="494" font-size="25">2)  Tab.</text>
+    <text x="448" y="494" font-size="25">500</text>
+    <text x="250" y="528" font-size="22">1 — 0 — 1   (A/F)  × 30 d</text>
+    <text x="172" y="598" font-size="23">Adv:</text>
+    <text x="232" y="598" font-size="21">FBS / PPBS after 1 month,</text>
+    <text x="232" y="628" font-size="21">then review.</text>
+  </g>
+  <!-- The illegible name of the second medicine -->
+  <path d="M290 488 q8 -22 16 0 t16 -2 q6 -18 14 -2 l8 -12 q10 18 20 -4 t22 6 q8 -16 16 0 t20 -6 q10 12 22 -2" fill="none" stroke="#1f3a93" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Signature -->
+  <path d="M430 700 c10 -40 30 -40 22 -6 c-6 22 -18 24 -10 4 c10 -26 34 -30 30 -6 c-2 14 6 14 14 -2 c6 -12 14 -10 16 2 c2 10 12 6 26 -8" fill="none" stroke="#1f3a93" stroke-width="2.4" stroke-linecap="round"/>
+  <text x="470" y="728" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#7a6a66" text-anchor="middle">Signature</text>
+
+  <!-- Printed footer -->
+  <rect x="20" y="744" width="560" height="1" fill="#8b1d2c"/>
+  <text x="300" y="766" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#7a6a66" text-anchor="middle">Not valid for medico-legal purposes · Please bring this slip on your next visit</text>
+  <text x="300" y="784" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" fill="#b26a00" text-anchor="middle">Made up for the Parchi demo. Not a real doctor or prescription.</text>
+
+  <text x="360" y="470" font-family="Arial, sans-serif" font-size="100" font-weight="bold" fill="#b26a00" opacity="0.06" text-anchor="middle" transform="rotate(-25 360 470)">SAMPLE</text>
 </svg>

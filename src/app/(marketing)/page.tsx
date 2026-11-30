@@ -87,14 +87,14 @@ export default function LandingPage() {
             <div className={styles.heroText}>
               <p className={styles.badge}>
                 <span className={styles.badgeDot} aria-hidden="true" />
-                Speak · hear it back · keep it
+                A voice health card for Indian families
               </p>
               <h1 id="hero-h" className={styles.h1}>
-                Voice health card <span className={styles.h1Accent}>for Indian families</span>
+                The doctor&rsquo;s plan, <span className={styles.h1Accent}>in your own language</span>
               </h1>
               <p className={styles.lead}>
-                The doctor speaks the plan into your phone. You hear it back in your own language and say yes. The next
-                doctor reads it in English.
+                Most prescriptions are written in English, in a hurry. With Parchi, the doctor speaks the plan into your
+                phone, you hear it back in your language and confirm it, and the next doctor reads it in English.
               </p>
               <div className={styles.btnRow}>
                 <TrySample size="lg" secondary />

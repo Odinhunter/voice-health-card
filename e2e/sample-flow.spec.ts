@@ -10,7 +10,7 @@ test("a judge with no key can run the whole sample visit", async ({ page }) => {
   const noErrors = watchForErrors(page);
 
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Voice health card");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("in your own language");
   await page.getByRole("button", { name: "Try with a sample family" }).first().click();
 
   // Home: the family, with Lakshmi picked.
