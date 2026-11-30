@@ -120,6 +120,7 @@ async function run() {
       readback: readbackText(plan, lang.code),
       "readback-fixed": readbackText(samplePlanCorrected(lang.code), lang.code),
       saved: t(lang.code, "say.saved"),
+      hello: t(lang.code, "say.hello"),
       couldnothear: t(lang.code, "say.couldNotHear"),
       whattochange: t(lang.code, "say.whatToChange"),
     };

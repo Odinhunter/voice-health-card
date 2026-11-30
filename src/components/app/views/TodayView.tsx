@@ -82,7 +82,6 @@ export function TodayView({
                       return (
                         <li key={d.key} className={done ? styles.doseRowTaken : isNow ? styles.doseRowNow : styles.doseRow}>
                           <span className={styles.doseRowText}>
-                            {isNow && <span className={styles.doseRowNext}>{t(lang, "nextDose")}</span>}
                             <span className={styles.doseRowName} lang="en">
                               {medicineLabel(d.medicine)}
                             </span>
@@ -92,6 +91,7 @@ export function TodayView({
                               </span>
                             )}
                             <span className={styles.doseRowMeta}>
+                              {isNow && <span className={styles.doseRowNext}>{t(lang, "nextDose")} · </span>}
                               {formatTime(d.at, lang)}
                               {d.medicine.food && <> · {t(lang, `food.${d.medicine.food}`)}</>}
                             </span>

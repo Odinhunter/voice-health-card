@@ -93,8 +93,8 @@ export const en = {
   whatToChange: "What should I change? Say it now.",
   sayYesOrNo: "Say yes, or say what to change",
   speakNow: "Tap and speak",
-  fixNeedsKey: "In the demo, a recorded answer plays.",
-  simulatedReply: "Recorded answer",
+  whatToChangeShort: "What should I change?",
+  hearExample: "Hear an example answer",
 
   // Summary
   medicineCount: "{n} medicines",
@@ -218,6 +218,7 @@ export const en = {
   "say.noMedicines": "No medicines were said.",
   "say.isThisRight": "Is this right?",
   "say.reminder": "Time to take {name} {strength}.",
+  "say.hello": "Hello. I will read your medicines to you in this language.",
   "say.saved": "Saved. Your medicines are on the Medicines tab.",
   "say.whatToChange": "What should I change?",
   "say.notConsultation": "That didn't sound like a doctor's plan. Please say what is wrong, which medicines to take, and what to do next.",

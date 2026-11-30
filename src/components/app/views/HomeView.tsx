@@ -98,17 +98,18 @@ export function HomeView({
           key={next.dose.key}
           className={`${styles.nextCard} ${styles.timed}`}
           data-time={next.dose.timing}
-          aria-labelledby="home-next"
+          aria-label={t(lang, "nextDose")}
         >
           <button type="button" className={styles.nextOpen} onClick={onToday}>
             <TimeTile timing={next.dose.timing} />
             <span className={styles.nextText}>
-              <span className={styles.nextLabel} lang={htmlLang(lang)}>
-                {t(lang, "nextDose")} · {next.tomorrow ? `${t(lang, "tomorrow")} · ` : ""}
-                {formatTime(next.dose.at, lang)}
-              </span>
               <span id="home-next" className={styles.nextName} lang="en">
                 {medicineLabel(next.dose.medicine)}
+              </span>
+              <span className={styles.nextLabel} lang={htmlLang(lang)}>
+                {next.tomorrow ? `${t(lang, "tomorrow")} · ` : ""}
+                {formatTime(next.dose.at, lang)}
+                {next.dose.medicine.food && <> · {t(lang, `food.${next.dose.medicine.food}`)}</>}
               </span>
               {next.dose.medicine.nameStatus === "unclear" && <CheckTag lang={lang} />}
             </span>

@@ -72,6 +72,10 @@ export function DoctorCardView({
   const [photo, setPhoto] = useState<{ id: string; src: string } | null>(null);
   const [showAll, setShowAll] = useState(false);
   const shownVisits = showAll ? card.visits : card.visits.slice(0, CARD_VISIT_LIMIT);
+  // When every current medicine has the same source, it is said once under the heading.
+  const first = card.takingNow[0];
+  const oneSource =
+    first && card.takingNow.every((m) => m.speaker === first.speaker && m.forWhom === first.forWhom) ? first : null;
 
   // Release the photo's temporary URL when it is closed or the screen is left.
   useEffect(
@@ -104,14 +108,15 @@ export function DoctorCardView({
         <div className={styles.dcWho}>
           <p className={styles.dcName}>{person?.name ?? "Name not given"}</p>
           <p className={styles.dcFacts}>{facts}</p>
+          <p className={styles.dcDate}>As of {formatDate(now)}</p>
         </div>
       </div>
-      <p className={styles.dcDate}>As of {formatDate(now)}</p>
 
       <section className={styles.dcSection} aria-labelledby="dc-now">
         <H id="dc-now" className={styles.dcTitle}>
           Taking now
         </H>
+        {oneSource && <Source speaker={oneSource.speaker} forWhom={oneSource.forWhom} />}
         {card.takingNow.length === 0 ? (
           <p className={styles.dcEmpty}>No current medicines recorded</p>
         ) : (
@@ -128,7 +133,7 @@ export function DoctorCardView({
                   {medicineDetails(m)}
                   {m.days === null && <> · since {formatDate(m.startedAt)}</>}
                 </span>
-                <Source speaker={m.speaker} forWhom={m.forWhom} />
+                {!oneSource && <Source speaker={m.speaker} forWhom={m.forWhom} />}
               </li>
             ))}
           </ul>
@@ -170,15 +175,19 @@ export function DoctorCardView({
                     <span className={styles.dcVisitDate}>{isToday(cv.at, now) ? "Today" : formatDate(cv.at)}</span>{" "}
                     {cv.problem ?? "Problem not said"}
                   </p>
+                  {/* Medicines still taken are already under "Taking now"; only the rest are listed. */}
                   {cv.medicines.length > 0 && (
                     <p className={styles.dcMedDetail}>
-                      {cv.medicines.map((m, i) => (
-                        <span key={i}>
-                          {i > 0 && ", "}
-                          {m.label}
-                          {m.stillTaking && <span className={styles.dcMuted}> (still taking)</span>}
+                      {cv.medicines
+                        .filter((m) => !m.stillTaking)
+                        .map((m) => m.label)
+                        .join(", ")}
+                      {cv.medicines.some((m) => m.stillTaking) && (
+                        <span className={styles.dcMuted}>
+                          {cv.medicines.some((m) => !m.stillTaking) ? "; " : ""}
+                          {cv.medicines.filter((m) => m.stillTaking).length} in Taking now
                         </span>
-                      ))}
+                      )}
                     </p>
                   )}
                   {cv.nextStep && <p className={styles.dcMedDetail}>Next: {cv.nextStep}</p>}

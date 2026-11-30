@@ -1,5 +1,5 @@
 import { t } from "@/i18n";
-import { htmlLang, type LanguageCode } from "@/lib/languages";
+import type { LanguageCode } from "@/lib/languages";
 import { SAMPLE_REPLY_ENGLISH, SAMPLE_REPLY_TEXT } from "@/lib/sample";
 import styles from "../app.module.css";
 import { Icon, L } from "../ui";
@@ -23,13 +23,10 @@ export function FixView({
     <>
       <div className={styles.body}>
         <h1 className={styles.screenTitle}>
-          <L lang={lang} k="whatToChange" big />
+          <L lang={lang} k={sample ? "whatToChangeShort" : "whatToChange"} big />
         </h1>
         {sample ? (
           <>
-            <p className={styles.note} lang={htmlLang(lang)}>
-              {t(lang, "fixNeedsKey")}
-            </p>
             {/* The recorded reply is Hindi; anyone else reads its English meaning, never both. */}
             <blockquote className={styles.quote}>
               {lang === "hi-IN" ? <span lang="hi">“{SAMPLE_REPLY_TEXT}”</span> : <span lang="en">“{SAMPLE_REPLY_ENGLISH}”</span>}
@@ -51,7 +48,7 @@ export function FixView({
         <div className={styles.footer}>
           <button type="button" className={styles.primaryBtn} onClick={onSimulate}>
             <Icon name="play" />
-            <L lang={lang} k="simulatedReply" />
+            <L lang={lang} k="hearExample" />
           </button>
         </div>
       )}

@@ -53,9 +53,9 @@
    * ink: heading text and icon outline (AA on white); fill: the sun or moon
    * itself; soft: tile and card tint; line: the border of that part's list.
    */
-  --time-morning-ink: #8a5a00;
+  --time-morning-ink: #6f5c00; /* yellow-gold, kept clear of the amber please-check (#b45309) */
   --time-morning-fill: #f6bd16;
-  --time-morning-soft: #fffaea;
+  --time-morning-soft: #fffbe3;
   --time-morning-line: #f6e7b8;
   --time-afternoon-ink: #0b5f8a;
   --time-afternoon-fill: #f6bd16;

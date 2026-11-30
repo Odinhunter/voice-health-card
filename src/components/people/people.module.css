@@ -201,3 +201,12 @@
     background: var(--c-brand-strong);
   }
 }
+
+/* The language already chosen, shown as plain text beside "Change" (not a selected chip). */
+.langCurrent {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-sm);
+  padding-right: var(--s-2);
+  font-weight: 700;
+}

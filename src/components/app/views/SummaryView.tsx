@@ -94,8 +94,15 @@ export function SummaryView({
 
   return (
     <div className={styles.body}>
+      {/* Which visit and whose, then the one action: hear it again. */}
+      <div className={styles.headRow}>
+        <h1 className={styles.screenTitle} lang={htmlLang(lang)}>
+          {formatDate(visit.createdAt, lang)}
+        </h1>
+        {hear}
+      </div>
       <p className={styles.meta} lang={htmlLang(lang)}>
-        <span className={styles.metaStrong}>{formatDate(visit.createdAt, lang)}</span>
+        {person && <span className={styles.metaStrong}>{t(lang, "forPerson", { name: firstName(person.name) })}</span>}
         <span className={styles.metaItem}>
           <SourceDot doctor={doctor} />
           {t(lang, doctor ? "doctorSaid" : "patientSaid")}
@@ -103,21 +110,22 @@ export function SummaryView({
         {visit.sample && <span className={styles.metaPill}>{t(lang, "sampleMode")}</span>}
       </p>
       <PlanCard plan={visit.plan} lang={lang} course={{ startedAt: visit.createdAt, now }} />
-      <div className={styles.inlineActions} lang={htmlLang(lang)}>
-        {hear}
-        {hasPhoto && (
-          <button type="button" className={styles.pillBtn} onClick={togglePhoto} aria-expanded={!!photoSrc} aria-label={both(lang, "showPrescription")}>
-            <Icon name="camera" size={20} />
-            {t(lang, "showPrescription")}
-          </button>
-        )}
-        {onPlayRecording && (
-          <button type="button" className={styles.pillBtn} onClick={onPlayRecording} aria-label={both(lang, "playRecording")}>
-            <Icon name="play" size={20} />
-            {t(lang, "playRecording")}
-          </button>
-        )}
-      </div>
+      {(hasPhoto || onPlayRecording) && (
+        <div className={styles.inlineActions} lang={htmlLang(lang)}>
+          {hasPhoto && (
+            <button type="button" className={styles.pillBtn} onClick={togglePhoto} aria-expanded={!!photoSrc} aria-label={both(lang, "showPrescription")}>
+              <Icon name="camera" size={20} />
+              {t(lang, "showPrescription")}
+            </button>
+          )}
+          {onPlayRecording && (
+            <button type="button" className={styles.pillBtn} onClick={onPlayRecording} aria-label={both(lang, "playRecording")}>
+              <Icon name="play" size={20} />
+              {t(lang, "playRecording")}
+            </button>
+          )}
+        </div>
+      )}
       {photoSrc && (
         <figure className={styles.paper}>
           {/* eslint-disable-next-line @next/next/no-img-element -- local photo from this device; next/image adds an inline style the CSP blocks */}

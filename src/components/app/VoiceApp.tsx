@@ -395,6 +395,12 @@ export default function VoiceApp() {
     go({ name: "photo", sample: true, photoOnly: false }, "fade");
   }, [go]);
 
+  /** Done on the sample recording: move on even if the audio has not started yet. */
+  const skipSample = useCallback(() => {
+    player.stop();
+    if (currentView() === "sampleListening") go({ name: "photo", sample: true, photoOnly: false }, "fade");
+  }, [go]);
+
   /** Sample mode: "read" the bundled sample prescription, then read back. */
   const finishSample = useCallback(
     async (personId: string) => {
@@ -622,7 +628,7 @@ export default function VoiceApp() {
       );
       break;
     case "sampleListening":
-      content = <SampleListeningView lang={screenLang} person={personFor(personId)} onSkip={() => player.stop()} />;
+      content = <SampleListeningView lang={screenLang} person={personFor(personId)} onSkip={skipSample} />;
       break;
     case "processing":
       content = <ProcessingView lang={screenLang} />;
@@ -704,6 +710,8 @@ export default function VoiceApp() {
       content = (
         <PhotoView
           lang={screenLang}
+          person={personFor(personId)}
+          tone={personTone(people, personId)}
           sample={view.sample}
           photoOnly={view.photoOnly}
           onPhoto={(file) => void finishWithPhoto(file, personId)}

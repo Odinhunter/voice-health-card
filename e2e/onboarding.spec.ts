@@ -10,13 +10,12 @@ test("a new family sets up on the phone, and it is remembered", async ({ page })
   await page.goto("/");
   await page.getByRole("link", { name: "Set up my family" }).first().click();
   await expect(page).toHaveURL(/\/start$/);
-  await page.getByRole("button", { name: t("en-IN", "onb.start") }).click();
 
-  // Language: Tamil. The screens switch to Tamil straight away.
+  // Hello: welcome and language on one screen. Picking Tamil switches the screen to Tamil.
   await expect(page.getByRole("heading", { name: /language/ })).toBeVisible();
   await page.getByRole("button", { name: /தமிழ்/ }).click();
-  await expect(page.locator(".app-loading")).toHaveCount(0);
-  await page.getByRole("button", { name: ta("onb.next") }).click();
+  await expect(page.getByRole("heading", { name: ta("onb.welcome") })).toBeVisible();
+  await page.getByRole("button", { name: ta("onb.start") }).click();
 
   // About you: only the name is needed.
   await expect(page.getByRole("heading", { name: ta("onb.you") })).toBeVisible();
@@ -25,6 +24,7 @@ test("a new family sets up on the phone, and it is remembered", async ({ page })
 
   // Family: add a mother who speaks Hindi.
   await expect(page.getByRole("heading", { name: ta("onb.family") })).toBeVisible();
+  await page.getByRole("button", { name: ta("addPerson") }).click();
   await page.getByLabel(ta("patientName")).fill("Kamala");
   await page.getByRole("button", { name: ta("relation.mother"), exact: true }).click();
   // Her language starts as yours; "Change" shows them all.

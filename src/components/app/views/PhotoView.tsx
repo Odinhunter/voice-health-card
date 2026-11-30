@@ -1,4 +1,8 @@
+import { t } from "@/i18n";
+import { Avatar } from "@/components/people/Avatar";
+import { firstName } from "@/components/people/PersonSwitch";
 import type { LanguageCode } from "@/lib/languages";
+import type { Person } from "@/lib/people";
 import { SAMPLE_PRESCRIPTION_IMAGE } from "@/lib/sample";
 import styles from "../app.module.css";
 import { Icon, L } from "../ui";
@@ -14,8 +18,13 @@ export function PhotoView({
   onPhoto,
   onSkip,
   onUseSample,
+  person,
+  tone,
 }: {
   lang: LanguageCode;
+  /** Whose visit this is, said as on the recording screen. */
+  person: Person | null;
+  tone: number;
   sample: boolean;
   photoOnly: boolean;
   onPhoto: (file: File) => void;
@@ -25,6 +34,12 @@ export function PhotoView({
   return (
     <>
       <div className={styles.body}>
+        {person && (
+          <p className={styles.meta}>
+            <Avatar name={person.name} tone={tone} size="sm" />
+            <span className={styles.metaStrong}>{t(lang, "forPerson", { name: firstName(person.name) })}</span>
+          </p>
+        )}
         <h1 className={styles.screenTitle}>
           <L lang={lang} k="photoTitle" big />
         </h1>

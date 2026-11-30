@@ -4,8 +4,7 @@
     "generatedBy": "Sarvam sarvam-105b via scripts/translate-strings.ts",
     "generatedOn": "2026-11-30",
     "reviewedByNativeSpeaker": false,
-    "leftInEnglish": [],
-    "note": "Revamp strings (30 Nov) machine-translated; demo tag, saved line and a few Hindi/Gujarati words corrected by hand; not native-reviewed."
+    "leftInEnglish": []
   },
   "strings": {
     "greeting": "नमस्ते, {name}",
@@ -81,8 +80,8 @@
     "whatToChange": "मुझे क्या बदलना चाहिए? अभी बोलें।",
     "sayYesOrNo": "हाँ कहें, या कहें कि क्या बदलना है",
     "speakNow": "टैप करें और बोलें",
-    "fixNeedsKey": "डेमो में, एक रिकॉर्ड किया गया जवाब बजता है।",
-    "simulatedReply": "रिकॉर्ड किया गया जवाब",
+    "whatToChangeShort": "मुझे क्या बदलना चाहिए?",
+    "hearExample": "एक उदाहरण जवाब सुनें",
     "medicineCount": "{n} दवाइयाँ",
     "medicineOne": "1 दवा",
     "saved": "सेव हो गया",
@@ -190,6 +189,7 @@
     "say.noMedicines": "कोई दवा नहीं बताई गई।",
     "say.isThisRight": "क्या यह सही है?",
     "say.reminder": "{name} {strength} लेने का समय हो गया है।",
+    "say.hello": "नमस्ते। आपकी दवाइयाँ इसी भाषा में पढ़कर सुनाई जाएँगी।",
     "say.saved": "सेव हो गया। आपकी दवाइयाँ, दवाइयाँ टैब में हैं।",
     "say.whatToChange": "मुझे क्या बदलना चाहिए?",
     "say.notConsultation": "वो डॉक्टर का प्लान नहीं लग रहा। कृपया बताइए क्या परेशानी है, कौन सी दवाइयां लेनी हैं, और आगे क्या करना है।",

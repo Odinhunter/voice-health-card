@@ -2,12 +2,32 @@
 
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { t } from "@/i18n";
-import { htmlLang, LANGUAGES, type LanguageCode } from "@/lib/languages";
-import { ageFrom, PersonInputSchema, RELATIONS, SEXES, type Person, type PersonInput, type Relation, type Sex } from "@/lib/people";
+import {
+  htmlLang,
+  languageInfo,
+  LANGUAGES,
+  type LanguageCode,
+} from "@/lib/languages";
+import {
+  ageFrom,
+  PersonInputSchema,
+  RELATIONS,
+  SEXES,
+  type Person,
+  type PersonInput,
+  type Relation,
+  type Sex,
+} from "@/lib/people";
 import styles from "./people.module.css";
 
 /** The relations most families need; the rest are one tap away under "More". */
-const COMMON_RELATIONS: Relation[] = ["mother", "father", "spouse", "son", "daughter"];
+const COMMON_RELATIONS: Relation[] = [
+  "mother",
+  "father",
+  "spouse",
+  "son",
+  "daughter",
+];
 
 /**
  * Name, relation, language, age and sex. Typed, not spoken: speech-to-text
@@ -40,10 +60,16 @@ export function PersonForm({
   const id = useId();
   const [name, setName] = useState(initial?.name ?? "");
   // Nothing is chosen for them: "other" until a relation is tapped.
-  const [relation, setRelation] = useState<Relation>(owner ? "self" : (initial?.relation ?? "other"));
-  const [allRelations, setAllRelations] = useState(() => !!initial && !COMMON_RELATIONS.includes(initial.relation));
+  const [relation, setRelation] = useState<Relation>(
+    owner ? "self" : (initial?.relation ?? "other"),
+  );
+  const [allRelations, setAllRelations] = useState(
+    () => !!initial && !COMMON_RELATIONS.includes(initial.relation),
+  );
   const [changeLanguage, setChangeLanguage] = useState(false);
-  const [language, setLanguage] = useState<LanguageCode>(initial?.language ?? defaultLanguage);
+  const [language, setLanguage] = useState<LanguageCode>(
+    initial?.language ?? defaultLanguage,
+  );
   const [age, setAge] = useState(() => {
     const years = initial ? ageFrom(initial.birthYear, Date.now()) : null;
     return years === null ? "" : String(years);
@@ -64,7 +90,12 @@ export function PersonForm({
   };
 
   return (
-    <form className={styles.form} onSubmit={submit} noValidate lang={htmlLang(lang)}>
+    <form
+      className={styles.form}
+      onSubmit={submit}
+      noValidate
+      lang={htmlLang(lang)}
+    >
       <label className={styles.field} htmlFor={`${id}-name`}>
         <span className={styles.label}>{t(lang, "patientName")}</span>
         <input
@@ -84,7 +115,10 @@ export function PersonForm({
         <fieldset className={styles.field}>
           <legend className={styles.label}>{t(lang, "relationLabel")}</legend>
           <div className={styles.chips}>
-            {(allRelations ? RELATIONS.filter((r) => r !== "self") : COMMON_RELATIONS).map((r) => (
+            {(allRelations
+              ? RELATIONS.filter((r) => r !== "self")
+              : COMMON_RELATIONS
+            ).map((r) => (
               <button
                 key={r}
                 type="button"
@@ -96,7 +130,11 @@ export function PersonForm({
               </button>
             ))}
             {!allRelations && (
-              <button type="button" className={styles.chip} onClick={() => setAllRelations(true)}>
+              <button
+                type="button"
+                className={styles.chip}
+                onClick={() => setAllRelations(true)}
+              >
                 {t(lang, "more")}
               </button>
             )}
@@ -106,26 +144,41 @@ export function PersonForm({
 
       {askLanguage && (
         <fieldset className={styles.field}>
-          <legend className={styles.label}>{t(lang, owner ? "languageYou" : "languageLabel")}</legend>
+          <legend className={styles.label}>
+            {t(lang, owner ? "languageYou" : "languageLabel")}
+          </legend>
           <div className={styles.chips}>
-            {(changeLanguage ? LANGUAGES : LANGUAGES.filter((l) => l.code === language)).map((l) => (
-              <button
-                key={l.code}
-                type="button"
-                className={language === l.code ? styles.chipOn : styles.chip}
-                aria-pressed={language === l.code}
-                onClick={() => setLanguage(l.code)}
-              >
-                <span lang={l.html}>{l.native}</span>
-              </button>
-            ))}
             {!changeLanguage && (
-              <button type="button" className={styles.chip} onClick={() => setChangeLanguage(true)}>
+              <span
+                className={styles.langCurrent}
+                lang={languageInfo(language).html}
+              >
+                {languageInfo(language).native}
+              </span>
+            )}
+            {changeLanguage &&
+              LANGUAGES.map((l) => (
+                <button
+                  key={l.code}
+                  type="button"
+                  className={language === l.code ? styles.chipOn : styles.chip}
+                  aria-pressed={language === l.code}
+                  onClick={() => setLanguage(l.code)}
+                >
+                  <span lang={l.html}>{l.native}</span>
+                </button>
+              ))}
+            {!changeLanguage && (
+              <button
+                type="button"
+                className={styles.chip}
+                onClick={() => setChangeLanguage(true)}
+              >
                 {t(lang, "change")}
               </button>
-      )}
-        </div>
-      </fieldset>
+            )}
+          </div>
+        </fieldset>
       )}
 
       <div className={styles.row}>
@@ -135,7 +188,9 @@ export function PersonForm({
             id={`${id}-age`}
             className={styles.inputShort}
             value={age}
-            onChange={(e) => setAge(e.target.value.replace(/\D/g, "").slice(0, 3))}
+            onChange={(e) =>
+              setAge(e.target.value.replace(/\D/g, "").slice(0, 3))
+            }
             inputMode="numeric"
             autoComplete="off"
           />
@@ -159,7 +214,11 @@ export function PersonForm({
       </div>
 
       <div className={styles.actions}>
-        <button type="submit" className={styles.submit} disabled={!parsed.success}>
+        <button
+          type="submit"
+          className={styles.submit}
+          disabled={!parsed.success}
+        >
           {submitLabel}
         </button>
         {extra}

@@ -42,7 +42,7 @@ function MedicineRow({ m, lang, course, onRemove, onPick }: { m: Medicine; lang:
   // Everything uncertain about this medicine, said once, in one amber block.
   const doubt = !!m.heardAs || candidates.length > 0 || !!m.similarTo;
   return (
-    <li className={styles.med}>
+    <li className={onRemove ? `${styles.med} ${styles.medEditable}` : styles.med}>
       <span className={styles.medIcon} aria-hidden="true">
         <Icon name="pill" size={20} />
       </span>
@@ -116,18 +116,18 @@ function MedicineRow({ m, lang, course, onRemove, onPick }: { m: Medicine; lang:
         </div>
         {/* Days left only once the course has begun; on day one it would repeat the chip above. */}
         {m.days !== null && left !== null && left < m.days && <CourseBar total={m.days} left={left} lang={lang} />}
-        {onRemove && (
-          <button
-            type="button"
-            className={styles.medRemove}
-            onClick={() => onRemove(m.id)}
-            aria-label={both(lang, "removeMedicine", { name: m.name })}
-          >
-            <Icon name="close" size={16} />
-            <span lang={htmlLang(lang)}>{t(lang, "remove")}</span>
-          </button>
-        )}
       </div>
+      {/* Remove sits at the end of the name row: a 48px target that costs no extra line. */}
+      {onRemove && (
+        <button
+          type="button"
+          className={styles.medRemove}
+          onClick={() => onRemove(m.id)}
+          aria-label={both(lang, "removeMedicine", { name: m.name })}
+        >
+          <Icon name="close" size={20} />
+        </button>
+      )}
     </li>
   );
 }

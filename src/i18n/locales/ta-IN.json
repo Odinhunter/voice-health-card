@@ -4,8 +4,7 @@
     "generatedBy": "Sarvam sarvam-105b via scripts/translate-strings.ts",
     "generatedOn": "2026-11-30",
     "reviewedByNativeSpeaker": false,
-    "leftInEnglish": [],
-    "note": "Revamp strings (30 Nov) machine-translated; demo tag, saved line and a few Hindi/Gujarati words corrected by hand; not native-reviewed."
+    "leftInEnglish": []
   },
   "strings": {
     "greeting": "வணக்கம், {name}",
@@ -81,8 +80,8 @@
     "whatToChange": "நான் எதை மாற்ற வேண்டும்? இப்போது சொல்லுங்கள்.",
     "sayYesOrNo": "ஆமான்னு சொல்லுங்க, அல்லது என்ன மாத்தணும்னு சொல்லுங்க",
     "speakNow": "டேப் பண்ணிட்டு பேசுங்க",
-    "fixNeedsKey": "டெமோவில், பதிவு செய்யப்பட்ட பதில் ஒலிக்கிறது.",
-    "simulatedReply": "பதிவு செய்யப்பட்ட பதில்",
+    "whatToChangeShort": "நான் என்ன மாத்தணும்?",
+    "hearExample": "ஒரு உதாரண பதிலை கேளுங்க",
     "medicineCount": "{n} மருந்துகள்",
     "medicineOne": "1 மருந்து",
     "saved": "சேமிக்கப்பட்டது",
@@ -190,6 +189,7 @@
     "say.noMedicines": "எந்த மருந்துகளும் சொல்லப்படவில்லை.",
     "say.isThisRight": "இது சரியா?",
     "say.reminder": "{name} {strength} எடுத்துக்கொள்ள வேண்டிய நேரம் வந்துவிட்டது.",
+    "say.hello": "வணக்கம். இந்த மொழியில உங்க மருந்துகள நான் படிச்சு சொல்றேன்.",
     "say.saved": "சேமிக்கப்பட்டது. உங்கள் மருந்துகள், மருந்துகள் டேப்பில் உள்ளன.",
     "say.whatToChange": "நான் எதை மாற்ற வேண்டும்?",
     "say.notConsultation": "அது டாக்டரோட பிளான் மாதிரி இல்ல. தயவுசெய்து என்ன பிரச்சனை, எந்த மருந்து சாப்பிடணும், அடுத்து என்ன செய்யணும்னு சொல்லுங்க.",

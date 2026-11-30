@@ -251,8 +251,8 @@
 
 .footNote {
   margin: 0;
-  color: var(--c-ink-3);
-  font-size: var(--t-xs);
+  color: var(--c-ink-2);
+  font-size: var(--t-sm);
   text-align: center;
 }
 
@@ -619,7 +619,7 @@
 
 .samplePill {
   display: inline-flex;
-  align-self: flex-start;
+  align-self: center;
   margin: 0;
   padding: 2px var(--s-3);
   border-radius: var(--r-pill);
@@ -968,9 +968,9 @@
   transition: transform var(--dur-1) var(--ease-out), background var(--dur-2) var(--ease-out);
 }
 
+/* Playing keeps the soft fill (only Yes is solid teal); the ring says it is playing. */
 .hearBtnOn {
-  background: var(--c-brand);
-  color: var(--c-on-brand);
+  background: var(--c-brand-soft);
 }
 
 /* While it plays, a ring grows out of it (transform and opacity only). */
@@ -1160,20 +1160,22 @@
 }
 
 /* Remove: a clear, labelled action at full touch size, with Undo after. */
+.medEditable {
+  grid-template-columns: 32px minmax(0, 1fr) var(--touch-sm);
+}
+
 .medRemove {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-1);
-  min-height: var(--touch-sm);
-  padding: 0 var(--s-4);
-  border: var(--control-w) solid var(--c-line-strong);
-  border-radius: var(--r-pill);
-  background: var(--c-bg);
+  display: grid;
+  place-items: center;
+  width: var(--touch-sm);
+  height: var(--touch-sm);
+  margin-top: calc(-1 * var(--s-2));
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
   color: var(--c-ink-2);
-  font-size: var(--t-sm);
-  font-weight: 600;
   touch-action: manipulation;
-  transition: transform var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
 }
 
 .medRemove:active {
@@ -1199,7 +1201,7 @@
   font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1.25;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .medStrength {
@@ -1912,9 +1914,10 @@
   background: rgb(255 255 255 / 0.12);
 }
 
+/* Inside the dark banner, under the facts. */
 .dcDate {
-  margin: 0 0 var(--s-5);
-  color: var(--c-ink-3);
+  margin: var(--s-1) 0 0;
+  color: #cbd5e1;
   font-size: var(--t-xs);
 }
 

@@ -48,5 +48,6 @@ export function shownStrength(name: string, strength: string | null | undefined)
 /** A medicine's name with its strength, said once. */
 export function medicineLabel(m: { name: string; strength: string | null }): string {
   const strength = shownStrength(m.name, m.strength);
-  return strength ? `${m.name} ${strength}` : m.name;
+  // A no-break space inside the strength, so "500 mg" never splits across lines.
+  return strength ? `${m.name} ${strength.replace(/ /g, "\u00a0")}` : m.name;
 }

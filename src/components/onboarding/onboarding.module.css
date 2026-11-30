@@ -41,11 +41,15 @@
   transform: scale(0.94);
 }
 
+/* "Step 2 of 3", for screen readers; the dots say it on screen. */
 .progress {
-  margin: 0;
-  font-size: var(--t-sm);
-  font-weight: 600;
-  color: var(--c-ink-2);
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .dots {
@@ -75,22 +79,44 @@
 }
 
 .step,
-.welcome {
+.hello {
   display: flex;
   flex-direction: column;
+  gap: var(--block-gap);
   min-height: 100%;
-  padding: var(--s-4) var(--s-5) 0;
+  padding: var(--screen-top) var(--gutter) 0;
 }
 
-.welcome {
-  padding-top: calc(var(--s-8) + env(safe-area-inset-top, 0px));
+.step > *,
+.hello > * {
+  flex-shrink: 0;
+  margin-block: 0;
+}
+
+/* Hello: welcome and language on one screen. */
+.hello {
+  padding-top: calc(var(--s-6) + env(safe-area-inset-top, 0px));
+  gap: var(--s-5);
+}
+
+.helloWords {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
   text-align: center;
+  animation: words-in var(--dur-state) var(--ease-arrive) both;
+}
+
+@keyframes words-in {
+  from {
+    opacity: 0;
+  }
 }
 
 .art {
-  width: min(100%, 300px);
+  width: min(100%, 200px);
   height: auto;
-  margin: 0 auto var(--s-7);
+  margin: 0 auto;
   animation: art-in var(--dur-3) var(--ease-out) both;
 }
 
@@ -102,29 +128,23 @@
 }
 
 .hero {
-  margin: 0 0 var(--s-3);
-  font-size: var(--t-2xl);
+  margin: 0;
+  font-size: var(--t-xl);
   font-weight: 700;
   letter-spacing: -0.02em;
 }
 
 .lead {
   margin: 0 auto;
-  max-width: 30ch;
-  font-size: var(--t-lg);
+  max-width: 32ch;
   color: var(--c-ink-2);
 }
 
 .title {
-  margin: var(--s-2) 0 var(--s-3);
+  margin: 0;
   font-size: var(--t-xl);
   font-weight: 700;
   letter-spacing: -0.01em;
-}
-
-.hint {
-  margin: 0 0 var(--s-6);
-  color: var(--c-ink-2);
 }
 
 /* Pinned to the bottom of the screen, above the home indicator. */
@@ -191,11 +211,23 @@
 }
 
 /* Language grid */
+.langPick {
+  display: flex;
+  flex-direction: column;
+  gap: var(--group-gap);
+}
+
+.langLabel {
+  margin: 0;
+  font-size: var(--t-md);
+  font-weight: 700;
+}
+
 .langGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--s-3);
-  margin: var(--s-4) 0 0;
+  gap: var(--s-2);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -203,13 +235,13 @@
 .lang,
 .langOn {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 2px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
   width: 100%;
-  min-height: 76px;
-  padding: var(--s-3) var(--s-4);
+  min-height: 60px;
+  padding: var(--s-2) var(--s-4);
   border: var(--control-w) solid var(--c-line-strong);
   border-radius: var(--r-md);
   background: var(--c-bg);
@@ -223,7 +255,48 @@
 .langOn {
   border-color: var(--c-brand);
   background: var(--c-brand-soft);
-  box-shadow: inset 0 0 0 1px var(--c-brand);
+}
+
+/* A small sound wave on the tile while its greeting plays. */
+.wave,
+.waveOn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 18px;
+  opacity: 0;
+  transition: opacity var(--dur-state) var(--ease-out);
+}
+
+.waveOn {
+  opacity: 1;
+}
+
+.wave span,
+.waveOn span {
+  width: 3px;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--c-brand);
+  transform: scaleY(0.35);
+}
+
+.waveOn span {
+  animation: wave 0.9s var(--ease-in-out) infinite;
+}
+
+.waveOn span:nth-child(2) {
+  animation-delay: -0.3s;
+}
+
+.waveOn span:nth-child(3) {
+  animation-delay: -0.6s;
+}
+
+@keyframes wave {
+  50% {
+    transform: scaleY(1);
+  }
 }
 
 .lang:active,
@@ -237,25 +310,6 @@
 }
 
 /* Family list */
-.people {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-2);
-  margin: 0 0 var(--s-6);
-  padding: 0;
-  list-style: none;
-}
-
-.person {
-  display: flex;
-  align-items: center;
-  gap: var(--s-3);
-  min-height: 72px;
-  padding: var(--s-3) var(--s-3) var(--s-3) var(--s-4);
-  border-radius: var(--r-md);
-  background: var(--c-surface);
-  animation: person-in var(--dur-3) var(--ease-out) both;
-}
 
 @keyframes person-in {
   from {
@@ -264,64 +318,98 @@
   }
 }
 
-.personText {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  min-width: 0;
+.addCard {
+  padding: var(--box-pad);
+  border: var(--line-w) solid var(--c-line);
+  border-radius: var(--r-lg);
+  animation: card-in var(--dur-state) var(--ease-arrive) both;
 }
 
-.personName {
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+/* The family, as it grows: you first, then each person added, then Add. */
+.familyRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-4) var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.member {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 76px;
+  text-align: center;
+  animation: person-in var(--dur-3) var(--ease-arrive) both;
+}
+
+.memberName {
+  max-width: 100%;
   overflow: hidden;
+  margin-top: var(--s-1);
+  font-size: var(--t-sm);
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.personMeta {
-  font-size: var(--t-sm);
+.memberMeta {
+  max-width: 100%;
+  overflow: hidden;
   color: var(--c-ink-2);
+  font-size: var(--t-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.remove {
+/* Remove sits on the avatar's corner; the button itself is a full 48px target. */
+.memberRemove {
+  position: absolute;
+  top: -14px;
+  right: -6px;
   display: grid;
   place-items: center;
   width: var(--touch-sm);
   height: var(--touch-sm);
+  padding: 0;
   border: 0;
-  border-radius: 50%;
   background: transparent;
   color: var(--c-ink-2);
 }
 
-.remove:active {
-  background: var(--c-surface-2);
+.memberRemove svg {
+  box-sizing: content-box;
+  padding: 5px;
+  border: var(--line-w) solid var(--c-line-strong);
+  border-radius: 50%;
+  background: var(--c-bg);
 }
 
-.addCard {
-  padding: var(--s-5);
-  border: var(--control-w) solid var(--c-line);
-  border-radius: var(--r-lg);
-}
-
-.addBtn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--s-2);
-  width: 100%;
-  min-height: var(--touch);
-  border: 1.5px dashed var(--c-brand);
-  border-radius: var(--r-md);
-  background: var(--c-brand-soft);
+.addTile {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: var(--control-w) dashed var(--c-line-strong);
+  border-radius: 50%;
+  background: var(--c-bg);
   color: var(--c-brand-strong);
-  font-size: var(--t-md);
-  font-weight: 700;
-  transition: transform var(--dur-1) var(--ease-out);
+  transition: transform var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
 }
 
-.addBtn:active {
-  transform: scale(0.98);
+.addTile:active {
+  transform: scale(0.94);
+  border-color: var(--c-brand);
 }
 
 .textBtn {
@@ -330,11 +418,6 @@
   background: transparent;
   color: var(--c-ink-2);
   font-weight: 600;
-}
-
-.addTitle {
-  margin: 0 0 var(--s-4);
-  font-size: var(--t-lg);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -349,7 +432,20 @@
 
 @media (prefers-reduced-motion: reduce) {
   .art,
-  .person {
+  .member,
+  .addCard {
     animation: none;
   }
+
+  .waveOn span {
+    animation: none;
+    transform: scaleY(0.7);
+  }
+}
+
+/* Hello fits on one screen; its footer sits in the flow, never over the tiles. */
+.hello .footerStack {
+  position: static;
+  margin-top: 0;
+  background: none;
 }

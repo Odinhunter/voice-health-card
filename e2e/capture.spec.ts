@@ -60,6 +60,8 @@ test("capture every screen", async ({ page, browser }) => {
     await shot(ob, "03-onboarding-you-filled");
     await ob.getByRole("button", { name: /Next/ }).first().click();
     await shot(ob, "04-onboarding-family");
+    await ob.getByRole("button", { name: /Add someone|Add/ }).first().click();
+    await shot(ob, "05-onboarding-add");
   });
   await fresh.close();
 

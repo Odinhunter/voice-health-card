@@ -4,8 +4,7 @@
     "generatedBy": "Sarvam sarvam-105b via scripts/translate-strings.ts",
     "generatedOn": "2026-11-30",
     "reviewedByNativeSpeaker": false,
-    "leftInEnglish": [],
-    "note": "Revamp strings (30 Nov) machine-translated; demo tag, saved line and a few Hindi/Gujarati words corrected by hand; not native-reviewed."
+    "leftInEnglish": []
   },
   "strings": {
     "greeting": "నమస్కారం, {name}",
@@ -81,8 +80,8 @@
     "whatToChange": "నేను ఏమి మార్చాలి? ఇప్పుడే చెప్పండి.",
     "sayYesOrNo": "అవును చెప్పండి, లేదా ఏమి మార్చాలో చెప్పండి",
     "speakNow": "ట్యాప్ చేసి మాట్లాడండి",
-    "fixNeedsKey": "డెమోలో, రికార్డ్ చేసిన సమాధానం ప్లే అవుతుంది.",
-    "simulatedReply": "రికార్డ్ చేసిన సమాధానం",
+    "whatToChangeShort": "నేను ఏమి మార్చాలి?",
+    "hearExample": "ఒక ఉదాహరణ సమాధానం వినండి",
     "medicineCount": "{n} మందులు",
     "medicineOne": "1 మందు",
     "saved": "సేవ్ చేయబడింది",
@@ -190,6 +189,7 @@
     "say.noMedicines": "మందులు ఏమీ చెప్పబడలేదు.",
     "say.isThisRight": "ఇది కరెక్టేనా?",
     "say.reminder": "{name} {strength} తీసుకునే సమయం ఆసన్నమైంది.",
+    "say.hello": "నమస్కారం. ఈ భాషలో నేను మీకు మీ మందుల వివరాలు చదువుతాను.",
     "say.saved": "సేవ్ అయింది. మీ మందులు, మందులు ట్యాబ్‌లో ఉన్నాయి.",
     "say.whatToChange": "నేను ఏమి మార్చాలి?",
     "say.notConsultation": "అది డాక్టరు ప్లాన్ లాగా అనిపించలేదు. దయచేసి ఏమైంది, ఏ మందులు వేసుకోవాలి, తర్వాత ఏం చేయాలి అనేది చెప్పండి.",
