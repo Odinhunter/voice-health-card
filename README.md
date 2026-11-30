@@ -1,4 +1,7 @@
-# Voice Health Card
+# Parchi
+
+*Parchi* (पर्ची) is what Indians call the doctor's prescription slip. This one
+speaks.
 
 At the end of a visit, the doctor speaks the plan into the patient's phone for
 about 20 seconds. The patient hears it read back in their own language and
@@ -10,7 +13,7 @@ language chosen for that phone (the phone holder is the one reading).
 
 Built for the Scaler x Wispr Flow "India Runs on Voice" hackathon.
 
-![The front page: voice health card for Indian families](docs/screenshots/landing.webp)
+![The front page: Parchi, a voice health card for Indian families](docs/screenshots/landing.webp)
 
 | Home | Read-back to confirm | Medicines by time of day |
 |---|---|---|

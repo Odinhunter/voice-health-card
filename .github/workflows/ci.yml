@@ -54,7 +54,7 @@ jobs:
           exit 1
       - name: Main screen loads without any API key
         run: |
-          curl -fsS http://localhost:3000/ | grep -q "Voice Health Card"
+          curl -fsS http://localhost:3000/ | grep -q "Parchi"
           curl -fsS http://localhost:3000/start | grep -q "Set up"
           curl -fsS http://localhost:3000/app | grep -q "My health card"
           curl -fsS http://localhost:3000/api/status | grep -q '"sarvam":false'

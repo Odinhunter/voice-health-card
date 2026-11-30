@@ -35,7 +35,7 @@ Cross-language handover by voice: the doctor speaks once, the patient hears it b
 - Translations are machine-made and not yet reviewed by native speakers; this must stay visible.
 
 ## Brand Commitments
-Name: Voice Health Card. Voice: plain, warm, short sentences; no marketing tone; no medical claims.
+Name: Parchi (पर्ची, the doctor's prescription slip). Voice: plain, warm, short sentences; no marketing tone; no medical claims.
 
 Look (chosen by Ishan, 29 Nov 2026): the category standard, played straight and executed impeccably. A clean health app, not a themed one. Quality bar: Apple Health, Medisafe, Google Fit.
 

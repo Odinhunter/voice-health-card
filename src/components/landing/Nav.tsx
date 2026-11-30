@@ -16,9 +16,9 @@ export function Nav() {
       <div className={styles.navInner}>
         <a href="#top" className={styles.brand}>
           <span className={styles.mark} aria-hidden="true">
-            V
+            P
           </span>
-          Voice Health Card
+          Parchi
         </a>
         <nav className={styles.navLinks} aria-label="Sections">
           {LINKS.map((l) => (

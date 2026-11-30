@@ -1,4 +1,4 @@
-# Voice Health Card: notes for AI agents
+# Parchi: notes for AI agents
 
 A phone web app (Next.js 16) for Indian families. At the end of a doctor's
 visit the doctor speaks the plan into the patient's phone; the patient hears

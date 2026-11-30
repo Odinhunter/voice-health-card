@@ -25,7 +25,7 @@ const gujarati = Noto_Sans_Gujarati({ variable: "--font-gujarati", subsets: ["gu
 const oriya = Noto_Sans_Oriya({ variable: "--font-oriya", subsets: ["oriya"], weight: ["400", "600", "700"], preload: false });
 
 export const metadata: Metadata = {
-  title: "Voice Health Card",
+  title: "Parchi",
   description: "Speak the doctor's plan once. Hear it in your language. Show it at the next visit.",
 };
 

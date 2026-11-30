@@ -41,7 +41,7 @@ export default function PhoneLayout({ children }: { children: React.ReactNode })
     <div className={styles.stage}>
       <aside className={styles.about} aria-label="About this prototype">
         <Link href="/" className={styles.back}>
-          ← Voice Health Card
+          ← Parchi
         </Link>
         <h2 className={styles.title}>Try it like a patient would</h2>
         <ol className={styles.steps}>

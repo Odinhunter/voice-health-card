@@ -4,7 +4,7 @@
   <rect x="0" y="0" width="600" height="110" fill="#e8f1ec"/>
   <text x="30" y="48" font-family="Georgia, serif" font-size="28" font-weight="bold" fill="#0f3d30">Sample Clinic</text>
   <text x="30" y="78" font-family="Arial, sans-serif" font-size="16" fill="#355">Dr. A. Example, MBBS, MD (Medicine)</text>
-  <text x="30" y="98" font-family="Arial, sans-serif" font-size="13" fill="#577">Made up for the Voice Health Card demo. Not a real prescription.</text>
+  <text x="30" y="98" font-family="Arial, sans-serif" font-size="13" fill="#577">Made up for the Parchi demo. Not a real prescription.</text>
   <text x="400" y="150" font-family="Arial, sans-serif" font-size="16" fill="#333">Date: 28/11/2026</text>
   <text x="30" y="150" font-family="Arial, sans-serif" font-size="16" fill="#333">Name: Lakshmi Sharma   58 / F</text>
   <line x1="30" y1="170" x2="570" y2="170" stroke="#bbb"/>

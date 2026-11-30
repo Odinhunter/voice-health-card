@@ -18,7 +18,7 @@ import { LANGUAGES } from "@/lib/languages";
  */
 
 export const metadata: Metadata = {
-  title: "Voice Health Card · voice health records for Indian families",
+  title: "Parchi · voice health records for Indian families",
   description:
     "The doctor speaks the plan into your phone. You hear it back in your own language and confirm it. The next doctor reads it in English.",
   other: { "page-type": "software", "site-kind": "software" },
@@ -381,9 +381,9 @@ export default function LandingPage() {
           <div className={styles.footRow}>
             <p className={styles.footBrand}>
               <span className={styles.mark} aria-hidden="true">
-                V
+                P
               </span>
-              Voice Health Card
+              Parchi
             </p>
             <nav className={styles.footLinks} aria-label="Footer">
               <a href="#how">How it works</a>
@@ -391,7 +391,7 @@ export default function LandingPage() {
               <a href="#faq">Questions</a>
             </nav>
             <p className={styles.legal}>
-              © 2026 Voice Health Card · Built for Scaler × Wispr Flow, India Runs on Voice · Not medical advice
+              © 2026 Parchi · Built for Scaler × Wispr Flow, India Runs on Voice · Not medical advice
             </p>
           </div>
         </div>

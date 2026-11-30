@@ -1,5 +1,5 @@
 ---
-name: Voice Health Card
+name: Parchi
 description: A calm, clean health app played straight, for older hands, seven scripts and cheap phones.
 colors:
   clinic-teal: "#0e7c86"
@@ -220,10 +220,10 @@ components:
     height: "56px"
 ---
 
-# Design System: Voice Health Card
+# Design System: Parchi
 
 <!-- impeccable:design-map -->
-Name: Voice Health Card
+Name: Parchi
 Colors: primary: clinic-teal #0e7c86; neutral: paper-white #ffffff; semantic: check-amber #b45309; stage: night-stage #0b2a30; tone: tone-teal #0e7c86; primary: clinic-teal-deep #0a5f67 (+23 more in the sidecar)
 Fonts: Noto Sans (display, headline, title-large, title, body, body-strong, label, caption)
 Spacing: s-1 4px, s-2 8px, s-3 12px, s-4 16px, s-5 20px, s-6 24px, s-7 32px, s-8 40px, s-9 56px, s-10 80px

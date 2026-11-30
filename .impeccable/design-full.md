@@ -1,5 +1,5 @@
 ---
-name: Voice Health Card
+name: Parchi
 description: A calm, clean health app played straight, for older hands, seven scripts and cheap phones.
 colors:
   clinic-teal: "#0e7c86"
@@ -220,7 +220,7 @@ components:
     height: "56px"
 ---
 
-# Design System: Voice Health Card
+# Design System: Parchi
 
 ## Overview
 
