@@ -498,14 +498,16 @@
 
 
 /* The next dose on Home: one compact row, tinted by its time of day like the Medicines screen. */
+/* Home's next dose: one slim white row; only the time icon carries the time-of-day colour. */
 .nextCard {
   display: flex;
   align-items: center;
-  gap: var(--s-3);
-  padding: var(--s-2) var(--row-px) var(--s-2) var(--s-2);
-  border: var(--line-w) solid var(--t-line, var(--c-line));
+  gap: var(--s-2);
+  min-height: 64px;
+  padding: var(--s-1) var(--s-3) var(--s-1) var(--s-1);
+  border: var(--line-w) solid var(--c-line);
   border-radius: var(--r-lg);
-  background: var(--t-soft, var(--c-surface));
+  background: var(--c-bg);
 }
 
 .nextOpen {
@@ -536,8 +538,41 @@
   flex: 1 1 auto;
   flex-direction: column;
   align-items: flex-start;
-  gap: 2px;
+  gap: 0;
   min-width: 0;
+}
+
+/* Never cut a medicine name short: it may wrap, but the strength stays whole. */
+.nextCard .nextName {
+  font-size: var(--t-md);
+  line-height: 1.3;
+}
+
+.nextCard .takeBtn {
+  padding: 0 var(--s-3);
+}
+
+/* "Please check", said small on the time line: amber, as everywhere it means doubt. */
+.nextCheck {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: var(--s-2);
+  color: var(--c-warn-ink);
+  font-weight: 700;
+}
+
+.nextCheckDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c-warn);
+}
+
+.nextChevron {
+  display: grid;
+  flex: 0 0 auto;
+  color: var(--c-ink-3);
 }
 
 .nowrap {
@@ -545,9 +580,13 @@
 }
 
 .nextLabel {
-  color: var(--t-ink, var(--c-ink-2));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  color: var(--c-ink-2);
   font-size: var(--t-sm);
   font-weight: 600;
+  line-height: 1.4;
 }
 
 .micArea {

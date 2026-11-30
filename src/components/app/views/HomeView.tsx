@@ -7,7 +7,7 @@ import type { Person } from "@/lib/people";
 import { nextDose, type Dose } from "@/lib/schedule";
 import type { DoseTaken, MealTimes, Visit } from "@/lib/types";
 import styles from "../app.module.css";
-import { both, CheckTag, Icon, TimeTile } from "../ui";
+import { both, Icon, TimeTile } from "../ui";
 
 /**
  * Who the visit is for, what to take next, and the big Speak button. The
@@ -94,28 +94,32 @@ export function HomeView({
       )}
 
       {next && (
-        // One compact row, tinted by its time of day; keyed so the next dose replaces it, not edits it.
-        <section
-          key={next.dose.key}
-          className={`${styles.nextCard} ${styles.timed}`}
-          data-time={next.dose.timing}
-          aria-label={t(lang, "nextDose")}
-        >
+        // One slim row: when, what, and Taken. Food and the full plan are on Medicines (tap the row).
+        // Keyed so the next dose replaces this one rather than editing it.
+        <section key={next.dose.key} className={styles.nextCard} aria-label={t(lang, "nextDose")}>
           <button type="button" className={styles.nextOpen} onClick={onToday}>
             <TimeTile timing={next.dose.timing} />
             <span className={styles.nextText}>
-              <span id="home-next" className={styles.nextName} lang="en">
+              <span className={styles.nextName} lang="en">
                 {medicineLabel(next.dose.medicine)}
               </span>
               <span className={styles.nextLabel} lang={htmlLang(lang)}>
                 {next.tomorrow ? `${t(lang, "tomorrow")} · ` : ""}
                 {formatTime(next.dose.at, lang)}
-                {next.dose.medicine.food && <> · {t(lang, `food.${next.dose.medicine.food}`)}</>}
+                {next.dose.medicine.nameStatus === "unclear" && (
+                  <span className={styles.nextCheck}>
+                    <span className={styles.nextCheckDot} aria-hidden="true" />
+                    {t(lang, "pleaseCheck")}
+                  </span>
+                )}
               </span>
-              {next.dose.medicine.nameStatus === "unclear" && <CheckTag lang={lang} />}
             </span>
           </button>
-          {!next.tomorrow && (
+          {next.tomorrow ? (
+            <span className={styles.nextChevron} aria-hidden="true">
+              <Icon name="chevron" size={20} />
+            </span>
+          ) : (
             <button type="button" className={styles.takeBtn} onClick={() => onTaken(next.dose)}>
               {t(lang, "taken")}
             </button>
