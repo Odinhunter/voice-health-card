@@ -131,6 +131,7 @@ export default function Onboarding() {
           <h1 className={styles.title}>{t(language, "onb.you")}</h1>
           <p className={styles.hint}>{t(language, "onb.youHint")}</p>
           <PersonForm
+            askLanguage={false}
             lang={language}
             owner
             initial={null}

@@ -48,12 +48,9 @@ export function DoctorPreview() {
     <div className={`${appStyles.app} ${styles.screen}`} inert>
       <DoctorCardView
         person={owner}
-        people={owner ? [owner] : []}
         visits={visits}
         now={NOW}
-        onPick={noop}
         onPlay={noop}
-        onEditPerson={noop}
         heading="h3"
       />
     </div>

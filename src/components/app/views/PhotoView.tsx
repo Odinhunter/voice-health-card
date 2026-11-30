@@ -1,5 +1,4 @@
-import { t } from "@/i18n";
-import { htmlLang, type LanguageCode } from "@/lib/languages";
+import type { LanguageCode } from "@/lib/languages";
 import { SAMPLE_PRESCRIPTION_IMAGE } from "@/lib/sample";
 import styles from "../app.module.css";
 import { Icon, L } from "../ui";
@@ -29,9 +28,6 @@ export function PhotoView({
         <h1 className={styles.screenTitle}>
           <L lang={lang} k="photoTitle" big />
         </h1>
-        <p className={styles.lead} lang={htmlLang(lang)}>
-          {t(lang, "photoHint")}
-        </p>
         {sample ? (
           <figure className={styles.paper}>
             {/* eslint-disable-next-line @next/next/no-img-element -- static sample image; next/image adds an inline style the CSP blocks */}

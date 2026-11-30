@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { buildDoctorCard, CARD_VISIT_LIMIT, type CardMedicine } from "@/lib/doctor-card";
-import { PersonSwitch } from "@/components/people/PersonSwitch";
 import { languageInfo } from "@/lib/languages";
 import { ageFrom, type Person } from "@/lib/people";
 import { isDoctorSaid, type Speaker } from "@/lib/plan";
@@ -56,22 +55,16 @@ function Source({ speaker, forWhom }: { speaker: Speaker; forWhom: string }) {
 
 export function DoctorCardView({
   person,
-  people,
   visits,
   now,
-  onPick,
   onPlay,
-  onEditPerson,
   heading: H = "h2",
 }: {
   person: Person | null;
-  people: Person[];
   /** This person's visits only. */
   visits: Visit[];
   now: number;
-  onPick: (id: string) => void;
   onPlay: (visit: Visit) => void;
-  onEditPerson: () => void;
   /** h3 when the card is shown inside another page (the front page's preview). */
   heading?: "h2" | "h3";
 }) {
@@ -106,17 +99,14 @@ export function DoctorCardView({
 
   return (
     <div className={styles.body} lang="en">
-      <PersonSwitch lang="en-IN" people={people} active={person} onPick={onPick} label="Whose card" />
+
       <div className={styles.dcHead}>
         <div className={styles.dcWho}>
           <p className={styles.dcName}>{person?.name ?? "Name not given"}</p>
           <p className={styles.dcFacts}>{facts}</p>
         </div>
-        <button type="button" className={styles.dcEdit} onClick={onEditPerson}>
-          Edit
-        </button>
       </div>
-      <p className={styles.dcDate}>Patient&apos;s own record · as of {formatDate(now)}</p>
+      <p className={styles.dcDate}>As of {formatDate(now)}</p>
 
       <section className={styles.dcSection} aria-labelledby="dc-now">
         <H id="dc-now" className={styles.dcTitle}>
@@ -134,7 +124,9 @@ export function DoctorCardView({
                   {m.nameStatus === "verified" && <span className={styles.dcOk}>matches photo</span>}
                 </span>
                 <span className={styles.dcMedDetail}>
-                  {medicineDetails(m)} · since {formatDate(m.startedAt)}
+                  {/* "day 3 of 30" already dates the course; the start date is only needed without it. */}
+                  {medicineDetails(m)}
+                  {m.days === null && <> · since {formatDate(m.startedAt)}</>}
                 </span>
                 <Source speaker={m.speaker} forWhom={m.forWhom} />
               </li>
@@ -226,14 +218,6 @@ export function DoctorCardView({
         )}
       </section>
 
-      <div className={styles.key}>
-        <span className={styles.keyItem}>
-          <SourceDot doctor /> Doctor said
-        </span>
-        <span className={styles.keyItem}>
-          <SourceDot doctor={false} /> Patient said
-        </span>
-      </div>
       <p className={styles.dcFoot}>
         Made on the patient&apos;s phone from recordings and prescription photos. Not a prescription. Please check
         before acting on it.

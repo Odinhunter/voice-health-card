@@ -11,7 +11,7 @@ import { wordCount } from "@/lib/format";
 import { htmlLang, type LanguageCode } from "@/lib/languages";
 import { makePerson, personTone, type Person, type PersonInput } from "@/lib/people";
 import { mergePhoto, planFromPhoto } from "@/lib/prescription";
-import { readbackText, reminderText } from "@/lib/readback";
+import { medicineSentence, readbackText, reminderText } from "@/lib/readback";
 import {
   SAMPLE_DOCTOR_AUDIO,
   SAMPLE_DOCTOR_TEXT,
@@ -28,6 +28,7 @@ import { AppHeader, TabBar, type Tab } from "./chrome";
 import { useAppData } from "./useAppData";
 import { useSpeech } from "./useSpeech";
 import { flagSimilar, pickCandidate } from "@/lib/medicine-resolve";
+import { PersonChip } from "@/components/people/PersonChip";
 import { createMeter } from "./meter";
 import { ConfirmView } from "./views/ConfirmView";
 import { DoctorCardView } from "./views/DoctorCardView";
@@ -50,7 +51,8 @@ type View =
   | { name: "home" }
   | { name: "listening"; maxSec: number; instruction: StringKey }
   | { name: "sampleListening" }
-  | { name: "processing" }
+  /** patient: working out the patient's spoken answer, so shown in their language. */
+  | { name: "processing"; patient?: boolean }
   | { name: "retry"; attempts: number; reason: RetryReason }
   | { name: "problem"; message: StringKey; canRetry: boolean }
   | { name: "confirm"; draft: Draft; removed?: { medicine: Medicine; index: number } }
@@ -178,9 +180,10 @@ export default function VoiceApp() {
     (reason: RetryReason) => {
       attempts.current += 1;
       go({ name: "retry", attempts: attempts.current, reason }, "fade");
-      void say(t(patientLang, reason === "unheard" ? "say.couldNotHear" : "say.notConsultation"), patientLang);
+      // The doctor is holding the phone at this point: ask in English.
+      void say(t("en-IN", reason === "unheard" ? "say.couldNotHear" : "say.notConsultation"), "en-IN");
     },
-    [go, patientLang, say],
+    [go, say],
   );
   const couldNotHear = useCallback(() => askAgain("unheard"), [askAgain]);
 
@@ -344,7 +347,7 @@ export default function VoiceApp() {
         void say(t(lang, "say.couldNotHear"), lang);
       };
       if (!result.speechDetected || result.durationSec < 0.5) return backToConfirm();
-      go({ name: "processing" }, "fade");
+      go({ name: "processing", patient: true }, "fade");
       try {
         const heard = await transcribe(result.wav);
         if (currentView() !== "processing") return;
@@ -540,13 +543,17 @@ export default function VoiceApp() {
       case "confirm":
       case "fix":
         return langOf(view.draft.personId);
+      // The doctor holds the phone for these, so they are in English. The
+      // patient's own spoken answer keeps the patient's language.
       case "listening":
-      case "sampleListening":
+        return view.instruction === "listeningSteps" ? "en-IN" : langOf(personId);
       case "processing":
+        return view.patient ? langOf(personId) : "en-IN";
+      case "sampleListening":
       case "retry":
       case "problem":
       case "photo":
-        return langOf(personId);
+        return "en-IN";
       default:
         return uiLang;
     }
@@ -605,7 +612,7 @@ export default function VoiceApp() {
     case "listening":
       content = (
         <ListeningView
-          lang={langOf(personId)}
+          lang={screenLang}
           person={personFor(personId)}
           meter={meter}
           maxSec={view.maxSec}
@@ -615,19 +622,18 @@ export default function VoiceApp() {
       );
       break;
     case "sampleListening":
-      content = <SampleListeningView lang={langOf(personId)} person={personFor(personId)} onSkip={() => player.stop()} />;
+      content = <SampleListeningView lang={screenLang} person={personFor(personId)} onSkip={() => player.stop()} />;
       break;
     case "processing":
-      content = <ProcessingView lang={langOf(personId)} />;
+      content = <ProcessingView lang={screenLang} />;
       break;
     case "retry":
       content = (
         <RetryView
-          lang={langOf(personId)}
+          lang={screenLang}
           attempts={view.attempts}
           reason={view.reason}
           onRetry={onMic}
-          onHome={goHome}
           onPhotoOnly={
             live
               ? () => {
@@ -641,7 +647,7 @@ export default function VoiceApp() {
       break;
     case "problem":
       content = (
-        <ProblemView lang={langOf(personId)} message={view.message} canRetry={view.canRetry} onRetry={onMic} onHome={goHome} />
+        <ProblemView lang={screenLang} message={view.message} canRetry={view.canRetry} onRetry={onMic} onHome={goHome} />
       );
       break;
     case "confirm": {
@@ -697,7 +703,7 @@ export default function VoiceApp() {
     case "photo":
       content = (
         <PhotoView
-          lang={langOf(personId)}
+          lang={screenLang}
           sample={view.sample}
           photoOnly={view.photoOnly}
           onPhoto={(file) => void finishWithPhoto(file, personId)}
@@ -741,10 +747,7 @@ export default function VoiceApp() {
       content = (
         <HistoryView
           lang={screenLang}
-          people={people}
-          active={activePerson}
           visits={personVisits}
-          onPick={onPickPerson}
           onOpen={(id) => go({ name: "summary", visitId: id, justSaved: false })}
         />
       );
@@ -754,12 +757,9 @@ export default function VoiceApp() {
       content = (
         <DoctorCardView
           person={activePerson}
-          people={people}
           visits={personVisits}
           now={now}
-          onPick={onPickPerson}
           onPlay={playVisitRecording}
-          onEditPerson={() => activePerson && go({ name: "person", personId: activePerson.id, from: "doctor" })}
         />
       );
       break;
@@ -803,16 +803,14 @@ export default function VoiceApp() {
       content = (
         <TodayView
           lang={patientLang}
-          people={people}
-          active={activePerson}
           visits={personVisits}
           taken={taken}
           meals={settings.meals}
           now={now}
-          onPick={onPickPerson}
           onHear={(dose) => {
             player.unlock();
-            void say(reminderText(dose.medicine, patientLang), patientLang);
+            // Live: the whole instruction. The keyless demo has recordings of the short reminder only.
+            void say(live ? medicineSentence(dose.medicine, patientLang) : reminderText(dose.medicine, patientLang), patientLang);
           }}
           onTaken={(dose) => void data.markTaken(dose)}
           isJustTaken={data.isJustTaken}
@@ -833,7 +831,19 @@ export default function VoiceApp() {
       >
         {/* The title bar moves with its screen, so a screen slides in whole rather than under a bar that has already changed. */}
         <div className={styles.viewport}>
-          {(title || backTo) && <AppHeader lang={screenLang} title={title} onBack={onBack} large={!!tab} />}
+          {(title || backTo) && (
+            <AppHeader
+              lang={screenLang}
+              title={title}
+              onBack={onBack}
+              large={!!tab}
+              person={
+                view.name === "today" || view.name === "history" || view.name === "doctor" ? (
+                  <PersonChip lang={screenLang} people={people} active={activePerson} onPick={onPickPerson} label={t(screenLang, "whoseCard")} />
+                ) : null
+              }
+            />
+          )}
           {askDiscard && discardable && (
             <div className={styles.discard} role="alertdialog" aria-labelledby="discard-q" lang={htmlLang(screenLang)}>
               <p id="discard-q" className={styles.discardQ}>

@@ -19,11 +19,12 @@ test("a judge with no key can run the whole sample visit", async ({ page }) => {
   await expect(family.getByRole("radio")).toHaveCount(3);
   await expect(family.getByRole("radio", { name: /Sunita/ })).toHaveAttribute("aria-checked", "true");
 
-  // Home is in the set-up language (English) only. The doctor "speaks" (a
-  // recording plays), then the sample prescription, on Sunita's Hindi screens.
+  // Home is in the set-up language (English). The doctor holds the phone for
+  // the recording and the photo, so those screens are English even for Sunita.
   await page.getByRole("button", { name: "Speak", exact: true }).click();
-  await page.getByRole("button", { name: new RegExp(hi("done")) }).click();
-  await page.getByRole("button", { name: new RegExp(hi("useSamplePhoto")) }).click();
+  await expect(page.getByText(hi("done"), { exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await page.getByRole("button", { name: t("en-IN", "useSamplePhoto") }).click();
 
   // The read-back, in Hindi, with the unclear name flagged.
   await expect(page.getByRole("heading", { name: new RegExp(hi("isThisRight")) })).toBeVisible({ timeout: 10_000 });
@@ -63,6 +64,8 @@ test("a judge with no key can run the whole sample visit", async ({ page }) => {
   await expect(page.getByText("name unclear, check prescription")).toBeVisible();
 
   // Ramesh's card shows his own earlier visit, not Sunita's.
+  // Whose card: the chip in the title bar unfolds the family row.
+  await page.getByRole("button", { name: /Whose card/ }).click();
   await page.getByRole("radio", { name: /Ramesh/ }).click();
   await expect(page.getByText("Ramesh Sharma")).toBeVisible();
   await expect(page.getByText("Fever and cough").first()).toBeVisible();
@@ -90,7 +93,7 @@ test("the read-back asks before Back throws the visit away", async ({ page }) =>
   const noErrors = watchForErrors(page);
   await page.goto("/app?sample=1");
   await page.getByRole("button", { name: "Speak", exact: true }).click();
-  await page.getByRole("button", { name: /Done|हो गया/ }).first().click();
+  await page.getByRole("button", { name: "Done", exact: true }).click();
   await page.locator("[class*=footer] button").first().click();
   await expect(page.getByRole("heading", { name: new RegExp(hi("isThisRight")) })).toBeVisible({ timeout: 10_000 });
 

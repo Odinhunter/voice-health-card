@@ -22,6 +22,8 @@ export const en = {
   sampleShort: "Demo",
   playingSample: "Playing a sample consultation…",
   clearData: "Delete all data on this device",
+  clearConfirm: "Tap again to delete everything on this phone",
+  translationsNote: "Translations are machine-made and not yet checked by native speakers.",
   keyNotSet: "Live speech is off. The demo still works.",
   rateLimited: "Too many requests right now. Please wait a minute.",
   budgetUsed: "Today's limit for live speech is used up. You can still play the sample.",
@@ -79,6 +81,8 @@ export const en = {
   similarTo: "Looks like {name} too. Please check with the doctor.",
   notPrescribed: "Not prescribed",
   remove: "Remove",
+  more: "More",
+  change: "Change",
   undo: "Undo",
   removedMedicine: "{name} removed",
   changeByVoice: "Change by voice",
@@ -125,6 +129,7 @@ export const en = {
 
   // Family
   family: "Family",
+  whoseCard: "Whose card",
   whoIsThisFor: "Who is this visit for?",
   forPerson: "For {name}",
   addPerson: "Add someone",

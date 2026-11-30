@@ -92,8 +92,14 @@
 }
 
 /* Tab screens: a large title at the left, as phones do at the top of a section. */
+/* Tab screens: a large title, with whose card is open at its right. */
 .topLarge {
-  padding: calc(var(--s-4) + env(safe-area-inset-top, 0px)) var(--s-5) var(--s-1);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: calc(var(--s-4) + env(safe-area-inset-top, 0px)) var(--gutter) var(--s-1);
   background: var(--c-bg);
 }
 
@@ -1334,12 +1340,11 @@
 }
 
 /* ---------- Photo ---------- */
+/* A prescription photo: the image is its own frame. */
 .paper {
-  margin: var(--s-5) 0 0;
-  padding: var(--s-3);
-  border: 1px solid var(--c-line);
-  border-radius: var(--r-md);
-  background: var(--c-surface);
+  margin: 0;
+  align-self: center;
+  width: min(100%, 320px);
 }
 
 .paperImg {
@@ -1594,6 +1599,7 @@
 }
 
 .doseRow,
+.doseRowNow,
 .doseRowTaken {
   display: flex;
   align-items: center;
@@ -1605,6 +1611,45 @@
 
 .doseRowTaken {
   background: var(--c-surface);
+}
+
+/* The dose due now, emphasised where it sits in the day. */
+.doseRowNow {
+  background: var(--t-soft, var(--c-brand-soft));
+}
+
+.doseRowNext {
+  color: var(--t-ink, var(--c-brand-strong));
+  font-size: var(--t-xs);
+  font-weight: 700;
+}
+
+.takeBtnNow {
+  flex: 0 0 auto;
+  min-height: var(--touch-sm);
+  padding: 0 var(--s-5);
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--c-brand);
+  color: var(--c-on-brand);
+  font-size: var(--t-sm);
+  font-weight: 700;
+  touch-action: manipulation;
+  transition: transform var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
+}
+
+.takeBtnNow:active {
+  transform: scale(0.95);
+  background: var(--c-brand-strong);
+}
+
+.allDone {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  color: var(--c-ok);
+  font-weight: 700;
 }
 
 .doseRowTaken .doseRowName {
@@ -1628,7 +1673,7 @@
   flex: 0 0 auto;
   min-height: var(--touch-sm);
   padding: 0 var(--s-4);
-  border: 1.5px solid var(--c-brand);
+  border: var(--control-w) solid var(--c-brand);
   border-radius: var(--r-pill);
   background: var(--c-bg);
   color: var(--c-brand-strong);

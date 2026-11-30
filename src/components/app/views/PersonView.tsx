@@ -22,7 +22,6 @@ export function PersonView({
   const [confirmRemove, setConfirmRemove] = useState(false);
   return (
     <div className={styles.body}>
-      <p className={styles.lead}>{t(lang, "patientDetailsHint")}</p>
       <PersonForm
         lang={lang}
         initial={person}

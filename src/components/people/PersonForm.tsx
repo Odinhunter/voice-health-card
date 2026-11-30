@@ -6,6 +6,9 @@ import { htmlLang, LANGUAGES, type LanguageCode } from "@/lib/languages";
 import { ageFrom, PersonInputSchema, RELATIONS, SEXES, type Person, type PersonInput, type Relation, type Sex } from "@/lib/people";
 import styles from "./people.module.css";
 
+/** The relations most families need; the rest are one tap away under "More". */
+const COMMON_RELATIONS: Relation[] = ["mother", "father", "spouse", "son", "daughter"];
+
 /**
  * Name, relation, language, age and sex. Typed, not spoken: speech-to-text
  * often gets names wrong, and this way names never leave the phone.
@@ -19,6 +22,7 @@ export function PersonForm({
   submitLabel,
   onSubmit,
   extra,
+  askLanguage = true,
 }: {
   /** Language of the screens. */
   lang: LanguageCode;
@@ -30,10 +34,15 @@ export function PersonForm({
   onSubmit: (input: PersonInput) => void;
   /** Extra buttons under the submit button (skip, remove). */
   extra?: ReactNode;
+  /** False where the language was just chosen (onboarding's "you" step). */
+  askLanguage?: boolean;
 }) {
   const id = useId();
   const [name, setName] = useState(initial?.name ?? "");
-  const [relation, setRelation] = useState<Relation>(owner ? "self" : (initial?.relation ?? "mother"));
+  // Nothing is chosen for them: "other" until a relation is tapped.
+  const [relation, setRelation] = useState<Relation>(owner ? "self" : (initial?.relation ?? "other"));
+  const [allRelations, setAllRelations] = useState(() => !!initial && !COMMON_RELATIONS.includes(initial.relation));
+  const [changeLanguage, setChangeLanguage] = useState(false);
   const [language, setLanguage] = useState<LanguageCode>(initial?.language ?? defaultLanguage);
   const [age, setAge] = useState(() => {
     const years = initial ? ageFrom(initial.birthYear, Date.now()) : null;
@@ -75,7 +84,7 @@ export function PersonForm({
         <fieldset className={styles.field}>
           <legend className={styles.label}>{t(lang, "relationLabel")}</legend>
           <div className={styles.chips}>
-            {RELATIONS.filter((r) => r !== "self").map((r) => (
+            {(allRelations ? RELATIONS.filter((r) => r !== "self") : COMMON_RELATIONS).map((r) => (
               <button
                 key={r}
                 type="button"
@@ -86,26 +95,38 @@ export function PersonForm({
                 {t(lang, `relation.${r}`)}
               </button>
             ))}
+            {!allRelations && (
+              <button type="button" className={styles.chip} onClick={() => setAllRelations(true)}>
+                {t(lang, "more")}
+              </button>
+            )}
           </div>
         </fieldset>
       )}
 
-      <fieldset className={styles.field}>
-        <legend className={styles.label}>{t(lang, owner ? "languageYou" : "languageLabel")}</legend>
-        <div className={styles.chips}>
-          {LANGUAGES.map((l) => (
-            <button
-              key={l.code}
-              type="button"
-              className={language === l.code ? styles.chipOn : styles.chip}
-              aria-pressed={language === l.code}
-              onClick={() => setLanguage(l.code)}
-            >
-              <span lang={l.html}>{l.native}</span>
-            </button>
-          ))}
+      {askLanguage && (
+        <fieldset className={styles.field}>
+          <legend className={styles.label}>{t(lang, owner ? "languageYou" : "languageLabel")}</legend>
+          <div className={styles.chips}>
+            {(changeLanguage ? LANGUAGES : LANGUAGES.filter((l) => l.code === language)).map((l) => (
+              <button
+                key={l.code}
+                type="button"
+                className={language === l.code ? styles.chipOn : styles.chip}
+                aria-pressed={language === l.code}
+                onClick={() => setLanguage(l.code)}
+              >
+                <span lang={l.html}>{l.native}</span>
+              </button>
+            ))}
+            {!changeLanguage && (
+              <button type="button" className={styles.chip} onClick={() => setChangeLanguage(true)}>
+                {t(lang, "change")}
+              </button>
+      )}
         </div>
       </fieldset>
+      )}
 
       <div className={styles.row}>
         <label className={styles.field} htmlFor={`${id}-age`}>

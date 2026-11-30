@@ -89,11 +89,9 @@ export function SettingsView({
           className={styles.dangerBtn}
           onClick={() => (confirmClear ? onClearEverything() : setConfirmClear(true))}
         >
-          {confirmClear ? "Tap again to delete everything on this phone" : t(lang, "clearData")}
+          {confirmClear ? t(lang, "clearConfirm") : t(lang, "clearData")}
         </button>
-        <p className={styles.footNote}>
-          Translations are machine-made and not yet checked by native speakers.
-        </p>
+        <p className={styles.footNote}>{t(lang, "translationsNote")}</p>
       </section>
     </div>
   );

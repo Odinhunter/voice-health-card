@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { t } from "@/i18n";
 import type { LanguageCode } from "@/lib/languages";
 import styles from "./app.module.css";
@@ -20,17 +21,21 @@ export function AppHeader({
   title,
   onBack,
   large = false,
+  person = null,
 }: {
   lang: LanguageCode;
   title: string | null;
   onBack: (() => void) | null;
   /** Tab screens: a large title at the left, no back button. */
   large?: boolean;
+  /** Whose card is open (the person chip), at the right of a large title. */
+  person?: ReactNode;
 }) {
   if (large && title) {
     return (
       <header className={styles.topLarge}>
         <h1 className={styles.topLargeTitle}>{title}</h1>
+        {person}
       </header>
     );
   }

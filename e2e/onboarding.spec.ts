@@ -27,6 +27,8 @@ test("a new family sets up on the phone, and it is remembered", async ({ page })
   await expect(page.getByRole("heading", { name: ta("onb.family") })).toBeVisible();
   await page.getByLabel(ta("patientName")).fill("Kamala");
   await page.getByRole("button", { name: ta("relation.mother"), exact: true }).click();
+  // Her language starts as yours; "Change" shows them all.
+  await page.getByRole("button", { name: new RegExp(`^(${ta("change")}|Change)$`) }).click();
   await page.getByRole("button", { name: "हिन्दी" }).click();
   await page.getByLabel(ta("patientAge")).fill("70");
   await page.getByRole("button", { name: ta("addPerson"), exact: true }).click();
