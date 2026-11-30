@@ -49,7 +49,8 @@ The whole flow, in order, with what you should see:
 4. Press **Yes, correct**. A short saved moment ("Saved for Lakshmi") with **Hear it again**. The visit is saved on this browser only.
 5. **Medicines** tab: Lakshmi's doses for today, grouped by time of day (gold sun for morning, indigo moon for night); the dose due now is highlighted in place. Press Taken on one; reload the page and it stays taken. The chip at the top right ("Lakshmi") switches to another family member.
 6. **Visits** tab: her saved visits; open one to hear it again, see the photo or play the recording. **Doctor card** tab: the one-screen summary a later doctor reads, always in English, with the unclear name flagged.
-7. Settings (gear on Home): family members, screen language, remove the sample family.
+7. Settings (gear on Home): **Move to another phone** downloads every visit as a PDF that any doctor can read and that Parchi on another phone can import (also offered on the first set-up screen). Recordings and photos stay on the old phone.
+8. Settings also has family members, screen language, remove the sample family.
 
 **One phone, one language.** Everything follows the language chosen at set-up (English for the sample family), for every person on the phone, because the phone holder is the one reading. Two exceptions: the screens the doctor holds (recording, photo) and the Doctor card are always English. Medicine names stay as written everywhere. Every control also carries its English name for screen readers and test tools (never shown), so searching for the English label works on any screen.
 

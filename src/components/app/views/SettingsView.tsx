@@ -2,8 +2,10 @@ import { useState } from "react";
 import { t } from "@/i18n";
 import { Avatar } from "@/components/people/Avatar";
 import { LANGUAGES, type LanguageCode } from "@/lib/languages";
+import { downloadRecords } from "@/lib/client/records-io";
 import { personTone, type Person } from "@/lib/people";
 import styles from "../app.module.css";
+import { ImportRecordsButton } from "../ImportRecordsButton";
 import { both, Icon } from "../ui";
 
 /** Screen language, the family, and removing data. */
@@ -27,6 +29,7 @@ export function SettingsView({
   onClearEverything: () => void;
 }) {
   const [confirmClear, setConfirmClear] = useState(false);
+  const [recordsMessage, setRecordsMessage] = useState<string | null>(null);
   return (
     <div className={styles.body}>
       <section aria-labelledby="set-family">
@@ -76,6 +79,29 @@ export function SettingsView({
             </button>
           ))}
         </div>
+      </section>
+
+      <section aria-labelledby="set-records" className={styles.recordsActions}>
+        <h2 id="set-records" className={styles.sectionHead}>
+          {t(lang, "records.title")}
+        </h2>
+        <p className={styles.recordsNote}>{t(lang, "records.note")}</p>
+        <button type="button" className={styles.secondaryBtn} onClick={() => void downloadRecords()}>
+          {t(lang, "records.download")}
+        </button>
+        <ImportRecordsButton
+          lang={lang}
+          className={styles.ghostBtn}
+          label={t(lang, "records.import")}
+          onMessage={setRecordsMessage}
+          // Reload so every screen shows the added records.
+          onImported={() => window.setTimeout(() => window.location.reload(), 1500)}
+        />
+        {recordsMessage && (
+          <p className={styles.footNote} role="status">
+            {recordsMessage}
+          </p>
+        )}
       </section>
 
       <section className={styles.dangerZone}>

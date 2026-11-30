@@ -5,6 +5,7 @@ import { addTransitionType, startTransition, useEffect, useState, ViewTransition
 import { t } from "@/i18n";
 import { HandoverArt } from "@/components/art/HandoverArt";
 import { Avatar } from "@/components/people/Avatar";
+import { ImportRecordsButton } from "@/components/app/ImportRecordsButton";
 import { PersonForm } from "@/components/people/PersonForm";
 import { firstName } from "@/components/people/PersonSwitch";
 import { player } from "@/lib/audio/player";
@@ -26,6 +27,7 @@ const sampleFiles = (sampleAudio as { files: Record<string, string> }).files;
  */
 export default function Onboarding() {
   const router = useRouter();
+  const [importMessage, setImportMessage] = useState<string | null>(null);
   const [checked, setChecked] = useState(false);
   const [step, setStep] = useState<Step>("hello");
   const [language, setLanguage] = useState<LanguageCode>("en-IN");
@@ -139,6 +141,18 @@ export default function Onboarding() {
             <button type="button" className={styles.textBtn} onClick={() => void trySample()} disabled={busy}>
               {t(language, "onb.sample")}
             </button>
+            <ImportRecordsButton
+              lang={language}
+              className={styles.textBtn}
+              label={t(language, "onb.import")}
+              onMessage={setImportMessage}
+              onImported={() => router.replace("/app")}
+            />
+            {importMessage && (
+              <p className={styles.privacy} role="status">
+                {importMessage}
+              </p>
+            )}
             <p className={styles.privacy}>{t(language, "onb.privacy")}</p>
           </div>
         </div>

@@ -2231,3 +2231,25 @@
 .dcBtn svg {
   flex-shrink: 0;
 }
+
+/* A file picker that looks like a button: the input stays focusable for keyboards. */
+.fileBtn {
+  cursor: pointer;
+}
+
+.fileBtn:focus-within {
+  outline: 2px solid var(--c-brand);
+  outline-offset: 2px;
+}
+
+.recordsNote {
+  margin: 0;
+  color: var(--c-ink-2);
+  font-size: var(--t-sm);
+  line-height: 1.45;
+}
+
+.recordsActions {
+  display: grid;
+  gap: var(--s-3);
+}
