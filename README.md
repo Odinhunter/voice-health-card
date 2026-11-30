@@ -5,8 +5,8 @@ about 20 seconds. The patient hears it read back in their own language and
 confirms it by voice. Nothing is saved until they say yes. At the next visit,
 any doctor can open a one-screen summary in English.
 
-One phone holds the whole family: each person has their own card and hears
-their plan in the language they understand.
+One phone holds the whole family: each person has their own card, all in the
+language chosen for that phone (the phone holder is the one reading).
 
 Built for the Scaler x Wispr Flow "India Runs on Voice" hackathon.
 
@@ -36,15 +36,15 @@ Then open one of these:
 
 The whole flow, in order, with what you should see:
 
-1. **Home** shows "Hello, Sunita", the family row, the next dose (Metformin 500 mg, morning, marked "Please check") and a large **Speak** button.
+1. **Home** shows "Hello, Sunita", the family row, the next dose and a large **Speak** button. The sample phone is set up in English, so every screen is English. To see it all in Hindi (or any of the eight languages), open http://localhost:3000/start, tap हिन्दी, then **Try with a sample family**.
 2. Press **Speak**. The button flies into the dark recording screen. Without a key, a recorded doctor speaks Hindi mixed with English. The doctor holds the phone here, so these screens are in English: press **Done** to skip ahead.
-3. Press **Use the sample prescription**. The app "reads" it and shows **क्या यह सही है?** (Is this right?) in Sunita's language, Hindi: problem, medicines and next step, read aloud. Metformin is marked "Please check" because it is illegible on the photo; nothing is filled in that was not said. The x beside a medicine removes it (with Undo); nothing is saved until "yes".
-4. Press **हाँ, सही** (Yes, correct). A short saved moment ("Sunita के लिए सेव किया गया", Saved for Sunita) with **Hear it again**. The visit is saved on this browser only.
-5. **Medicines** tab: Sunita's doses for today in Hindi, grouped by time of day (gold sun for morning, indigo moon for night); the dose due now is highlighted in place. Press Taken on one; reload the page and it stays taken. The chip at the top right ("Sunita") switches to another family member.
+3. Press **Use the sample prescription**. The app "reads" it and shows **Is this right?**: problem, medicines and next step, read aloud. The doctor spoke Hindi mixed with English; the plan comes out in the phone's language. Metformin is marked "Please check" because it is illegible on the photo; nothing is filled in that was not said. The x beside a medicine removes it (with Undo); nothing is saved until "yes".
+4. Press **Yes, correct**. A short saved moment ("Saved for Sunita") with **Hear it again**. The visit is saved on this browser only.
+5. **Medicines** tab: Sunita's doses for today, grouped by time of day (gold sun for morning, indigo moon for night); the dose due now is highlighted in place. Press Taken on one; reload the page and it stays taken. The chip at the top right ("Sunita") switches to another family member.
 6. **Visits** tab: her saved visits; open one to hear it again, see the photo or play the recording. **Doctor card** tab: the one-screen summary a later doctor reads, always in English, with the unclear name flagged.
 7. Settings (gear on Home): family members, screen language, remove the sample family.
 
-**One language per screen.** Home, Settings and set-up use the language chosen at set-up (English for the sample family); each person's own screens use that person's language; the Doctor card is English. Only medicine names stay in English everywhere. Every control also carries its English name for screen readers and test tools (never shown), so searching for the English label works on any screen.
+**One phone, one language.** Everything follows the language chosen at set-up (English for the sample family), for every person on the phone, because the phone holder is the one reading. Two exceptions: the screens the doctor holds (recording, photo) and the Doctor card are always English. Medicine names stay as written everywhere. Every control also carries its English name for screen readers and test tools (never shown), so searching for the English label works on any screen.
 
 **Needs a Sarvam key** (see below), so not visible in sample mode: live speech recognition of your own voice, putting whatever language the doctor speaks into the person's language (for example Gujarati speech for someone set to Hindi, or Hindi speech for someone set to English), reading your own prescription photo, correcting by voice, and matching spoken medicine names to the list of common Indian medicines (for example "Montac FX" becomes Montek FX). The demo video shows these.
 
@@ -66,8 +66,7 @@ Open http://localhost:3000. No API key is needed.
 
 1. On the front page, press **Try with a sample family**. This opens the app
    with a made-up family (Sunita, her father-in-law Ramesh, her grandson
-   Aarav) and one saved visit. Screens are in English; Sunita hears her
-   read-backs in Hindi.
+   Aarav) and one saved visit, all in English (one phone, one language).
 2. Press **Speak**. Without a key, a recorded sample consultation plays (a
    doctor speaking Hindi mixed with English).
 3. Use the sample prescription photo. The app reads the plan back in Hindi.

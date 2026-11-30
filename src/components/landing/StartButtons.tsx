@@ -47,7 +47,7 @@ export function TrySample({ size = "md", secondary = false }: { size?: "md" | "l
           disabled={busy}
           onClick={async () => {
             setBusy(true);
-            await addSampleFamily("en-IN", "hi-IN");
+            await addSampleFamily("en-IN");
             router.push("/app");
           }}
         >

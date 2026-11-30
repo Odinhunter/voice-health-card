@@ -28,8 +28,9 @@ export async function createProfile(language: LanguageCode, owner: PersonInput, 
  * Adds the made-up sample family (safe to repeat) and makes Sunita the phone
  * holder. The screens use `uiLanguage`; Sunita hears read-backs in `ownerLanguage`.
  */
-export async function addSampleFamily(uiLanguage: LanguageCode, ownerLanguage: LanguageCode = "hi-IN"): Promise<void> {
-  const { people, visits } = sampleFamily(ownerLanguage, Date.now());
+/** The sample family, all in the phone's language (one phone, one language). */
+export async function addSampleFamily(uiLanguage: LanguageCode): Promise<void> {
+  const { people, visits } = sampleFamily(uiLanguage, Date.now());
   const existing = new Set((await db.loadPeople()).map((p) => p.id));
   for (const person of people) if (!existing.has(person.id)) await db.savePerson(person);
   // Visits already there (perhaps a sample the user ran again) are kept as they are.

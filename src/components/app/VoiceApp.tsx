@@ -115,10 +115,10 @@ export default function VoiceApp() {
   }, []);
 
   const uiLang: LanguageCode = settings.language ?? "en-IN";
-  // Everything the patient hears or confirms is in the patient's own language.
-  const patientLang: LanguageCode = activePerson?.language ?? uiLang;
+  // One phone, one language: everyone on this phone reads and hears the
+  // language chosen at set-up, because the phone holder is the one reading.
+  // (Someone using their own phone sets their own language there.)
   const personFor = useCallback((id: string) => people.find((p) => p.id === id) ?? null, [people]);
-  const langOf = useCallback((id: string) => personFor(id)?.language ?? uiLang, [personFor, uiLang]);
 
   // No family on this phone yet: set one up first.
   useEffect(() => {
@@ -192,10 +192,10 @@ export default function VoiceApp() {
     (draft: Draft) => {
       saving.current = false;
       go({ name: "confirm", draft }, "fade");
-      const lang = langOf(draft.personId);
+      const lang = uiLang;
       void say(readbackText(draft.plan, lang), lang);
     },
-    [go, langOf, say],
+    [go, say, uiLang],
   );
 
   // ----- Recording -----
@@ -262,7 +262,7 @@ export default function VoiceApp() {
       const spoken = pending.current;
       pending.current = null;
       go({ name: "processing" }, "fade");
-      const lang = langOf(personId);
+      const lang = uiLang;
       try {
         // Read the photo in parallel. If reading fails, carry on with speech alone.
         const photoTask = file
@@ -317,7 +317,7 @@ export default function VoiceApp() {
         showProblem(err);
       }
     },
-    [askAgain, couldNotHear, go, langOf, showConfirm, showProblem],
+    [askAgain, couldNotHear, go, showConfirm, showProblem, uiLang],
   );
 
   const startConsultation = useCallback(
@@ -330,10 +330,10 @@ export default function VoiceApp() {
   const askWhatToChange = useCallback(
     (draft: Draft) => {
       go({ name: "fix", draft });
-      const lang = langOf(draft.personId);
+      const lang = uiLang;
       void say(t(lang, "say.whatToChange"), lang);
     },
-    [go, langOf, say],
+    [go, say, uiLang],
   );
 
   // Declared below; referenced here through a ref to avoid a dependency cycle.
@@ -342,7 +342,7 @@ export default function VoiceApp() {
   /** Handles a spoken "yes", "no" or correction. Only the mentioned field changes. */
   const handleAnswer = useCallback(
     async (draft: Draft, result: RecordingResult) => {
-      const lang = langOf(draft.personId);
+      const lang = uiLang;
       const backToConfirm = () => {
         go({ name: "confirm", draft }, "fade");
         void say(t(lang, "say.couldNotHear"), lang);
@@ -363,7 +363,7 @@ export default function VoiceApp() {
         showProblem(err);
       }
     },
-    [askWhatToChange, go, langOf, say, showConfirm, showProblem],
+    [askWhatToChange, go, say, showConfirm, showProblem, uiLang],
   );
 
   const startAnswer = useCallback(
@@ -381,9 +381,9 @@ export default function VoiceApp() {
       go({ name: "sampleListening" }, "fade");
       await player.play(SAMPLE_REPLY_AUDIO);
       if (currentView() !== "sampleListening") return;
-      showConfirm({ ...draft, plan: samplePlanCorrected(langOf(draft.personId)) });
+      showConfirm({ ...draft, plan: samplePlanCorrected(uiLang) });
     },
-    [go, langOf, showConfirm],
+    [go, showConfirm, uiLang],
   );
 
   // ----- Sample consultation -----
@@ -410,7 +410,7 @@ export default function VoiceApp() {
       if (currentView() !== "processing") return;
       showConfirm({
         personId,
-        plan: samplePlan(langOf(personId)),
+        plan: samplePlan(uiLang),
         transcript: SAMPLE_DOCTOR_TEXT,
         english: "",
         audio: null,
@@ -419,7 +419,7 @@ export default function VoiceApp() {
         sample: true,
       });
     },
-    [go, langOf, showConfirm],
+    [go, showConfirm, uiLang],
   );
 
   // ----- Taps -----
@@ -460,7 +460,7 @@ export default function VoiceApp() {
       saving.current = true;
       setSavingNow(true);
       player.stop();
-      const lang = langOf(draft.personId);
+      const lang = uiLang;
       try {
         const visit: Visit = {
           id: draft.sample ? sampleVisitId(draft.personId) : crypto.randomUUID(),
@@ -489,7 +489,7 @@ export default function VoiceApp() {
         setSavingNow(false);
       }
     },
-    [data, go, langOf, say, showProblem],
+    [data, go, say, showProblem, uiLang],
   );
   useEffect(() => {
     confirmRef.current = (draft) => void onConfirmYes(draft);
@@ -552,18 +552,18 @@ export default function VoiceApp() {
         return "en-IN";
       case "today":
       case "history":
-        return patientLang;
+        return uiLang;
       case "summary":
-        return visits.find((v) => v.id === view.visitId)?.language ?? patientLang;
+        return uiLang;
       case "confirm":
       case "fix":
-        return langOf(view.draft.personId);
+        return uiLang;
       // The doctor holds the phone for these, so they are in English. The
       // patient's own spoken answer keeps the patient's language.
       case "listening":
-        return view.instruction === "listeningSteps" ? "en-IN" : langOf(personId);
+        return view.instruction === "listeningSteps" ? "en-IN" : uiLang;
       case "processing":
-        return view.patient ? langOf(personId) : "en-IN";
+        return view.patient ? uiLang : "en-IN";
       case "sampleListening":
       case "retry":
       case "problem":
@@ -667,7 +667,7 @@ export default function VoiceApp() {
       break;
     case "confirm": {
       const draft = view.draft;
-      const lang = langOf(draft.personId);
+      const lang = uiLang;
       content = (
         <ConfirmView
           lang={lang}
@@ -733,7 +733,7 @@ export default function VoiceApp() {
       const draft = view.draft;
       content = (
         <FixView
-          lang={langOf(draft.personId)}
+          lang={uiLang}
           sample={draft.sample || !live}
           onSpeak={() => startAnswer(draft, "whatToChange")}
           onSimulate={() => void simulateCorrection(draft)}
@@ -745,13 +745,13 @@ export default function VoiceApp() {
       const visit = visits.find((v) => v.id === view.visitId);
       content = visit ? (
         <SummaryView
-          lang={visit.language}
+          lang={uiLang}
           visit={visit}
           person={personFor(visit.personId)}
           justSaved={view.justSaved}
           now={now}
           speaking={speaking}
-          onHearAgain={() => void say(readbackText(visit.plan, visit.language), visit.language)}
+          onHearAgain={() => void say(readbackText(visit.plan, uiLang), uiLang)}
           onPlayRecording={visit.audio || visit.audioUrl ? () => playVisitRecording(visit) : null}
           onToday={() => go({ name: "today" }, "fade")}
           onHome={goHome}
@@ -807,7 +807,7 @@ export default function VoiceApp() {
           lang={uiLang}
           people={people}
           sampleFamily={settings.sampleFamily}
-          onLanguage={(code) => void data.updateSettings({ language: code })}
+          onLanguage={(code) => void data.setPhoneLanguage(code)}
           onEditPerson={(id) => go({ name: "person", personId: id, from: "settings" })}
           onAddPerson={() => go({ name: "person", personId: null, from: "settings" })}
           onDropSample={() => void onDropSample()}
@@ -819,7 +819,7 @@ export default function VoiceApp() {
       title = t(screenLang, "tab.medicines");
       content = (
         <TodayView
-          lang={patientLang}
+          lang={uiLang}
           visits={personVisits}
           taken={taken}
           meals={settings.meals}
@@ -827,7 +827,7 @@ export default function VoiceApp() {
           onHear={(dose) => {
             player.unlock();
             // Live: the whole instruction. The keyless demo has recordings of the short reminder only.
-            void say(live ? medicineSentence(dose.medicine, patientLang) : reminderText(dose.medicine, patientLang), patientLang);
+            void say(live ? medicineSentence(dose.medicine, uiLang) : reminderText(dose.medicine, uiLang), uiLang);
           }}
           onTaken={(dose) => void data.markTaken(dose)}
           isJustTaken={data.isJustTaken}

@@ -49,8 +49,20 @@ export function samplePlanCorrected(language: LanguageCode): Plan {
   };
 }
 
+/** "Fever and cough" in each language (not native-reviewed). */
+const FEVER_AND_COUGH: Record<LanguageCode, string | null> = {
+  "en-IN": null,
+  "hi-IN": "बुखार और खांसी",
+  "bn-IN": "জ্বর আর কাশি",
+  "mr-IN": "ताप आणि खोकला",
+  "ta-IN": "காய்ச்சல் மற்றும் இருமல்",
+  "te-IN": "జ్వరం మరియు దగ్గు",
+  "od-IN": "ଜ୍ୱର ଓ କାଶ",
+  "gu-IN": "તાવ અને ખાંસી",
+};
+
 /** An earlier, patient-reported visit so the history and doctor card are not empty. */
-export function sampleEarlierVisit(now: number, personId: string): Visit {
+export function sampleEarlierVisit(now: number, personId: string, language: LanguageCode): Visit {
   return {
     id: "sample-earlier-visit",
     personId,
@@ -59,8 +71,7 @@ export function sampleEarlierVisit(now: number, personId: string): Visit {
       forWhom: "self",
       speaker: "patient",
       problem: "Fever and cough",
-      // Ramesh's screens are Hindi. Hindi below marked for native-speaker review.
-      problemLocal: "बुखार और खांसी",
+      problemLocal: FEVER_AND_COUGH[language],
       medicines: [
         { id: "sample-azithromycin", name: "Azithromycin", strength: "500 mg", timing: ["morning"], food: null, days: 3, nameStatus: "verified" },
         { id: "sample-paracetamol", name: "Paracetamol", strength: "650 mg", timing: ["morning", "afternoon", "night"], food: "after_food", days: 3, nameStatus: "verified" },
@@ -70,7 +81,7 @@ export function sampleEarlierVisit(now: number, personId: string): Visit {
     },
     transcript: "",
     english: "",
-    language: "hi-IN",
+    language,
     audio: null,
     audioType: null,
     sample: true,

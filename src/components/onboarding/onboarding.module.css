@@ -318,10 +318,9 @@
   }
 }
 
+/* The add form sits straight on the page (its optional group is the only box). */
 .addCard {
-  padding: var(--box-pad);
-  border: var(--line-w) solid var(--c-line);
-  border-radius: var(--r-lg);
+  padding: 0;
   animation: card-in var(--dur-state) var(--ease-arrive) both;
 }
 
@@ -475,4 +474,18 @@
   .hello .art {
     display: none;
   }
+}
+
+/* About you: the form fills the screen and Next stays at the bottom, where the
+   thumb is, like every other step's main button. */
+.youStep > form {
+  flex: 1 0 auto;
+}
+
+.youStep form > :last-child {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  padding: var(--s-4) 0 calc(var(--s-5) + max(env(safe-area-inset-bottom, 0px), var(--frame-bottom, 0px)));
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0), var(--c-bg) var(--s-4));
 }

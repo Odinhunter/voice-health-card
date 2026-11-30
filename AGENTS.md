@@ -18,10 +18,10 @@ No API key, account or typing is needed (sample mode).
   "Use the sample prescription", then "Is this right?" (read-back), then
   "Yes, correct", then the Medicines, Visits and Doctor card tabs. The README's
   "For evaluators" section lists what each screen should show.
-- Each screen is in one language: Home in the set-up language (English for
-  the sample family), the screens the doctor holds (recording, photo,
-  processing) in English, each person's screens from the read-back on in
-  their language (Hindi for Sunita), the Doctor card in English. Every control's accessible name also
+- One phone, one language: every screen follows the language chosen at
+  set-up (English for the sample family), for every person on the phone. The
+  screens the doctor holds (recording, photo, processing) and the Doctor card
+  are always English. In other languages every control's accessible name also
   carries its English, e.g. "हाँ, सही (Yes, correct)", so search for the
   English word.
 - Live speech, photo reading, voice correction and medicine-name matching need

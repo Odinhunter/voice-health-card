@@ -36,8 +36,8 @@ export function HistoryView({
                     <SourceDot doctor={isDoctorSaid(v.plan.speaker)} />
                     {formatDate(v.createdAt, lang)}
                   </span>
-                  <span className={styles.listTitle} lang={htmlLang(v.language)}>
-                    {(v.language === "en-IN" ? v.plan.problem : (v.plan.problemLocal ?? v.plan.problem)) ?? `${t(lang, "problem")}: ${t(lang, "notSaid")}`}
+                  <span className={styles.listTitle} lang={htmlLang(lang)}>
+                    {(lang === "en-IN" ? v.plan.problem : (v.plan.problemLocal ?? v.plan.problem)) ?? `${t(lang, "problem")}: ${t(lang, "notSaid")}`}
                   </span>
                   <span className={styles.listSub} lang="en">
                     {v.plan.medicines.map((m) => m.name).join(", ")}

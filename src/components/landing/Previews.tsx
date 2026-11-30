@@ -5,7 +5,6 @@ import { PlanCard } from "@/components/app/views/PlanCard";
 import appStyles from "@/components/app/app.module.css";
 import { Icon, L } from "@/components/app/ui";
 import { Avatar } from "@/components/people/Avatar";
-import { languageInfo } from "@/lib/languages";
 import { personTone } from "@/lib/people";
 import { samplePlan, sampleSavedVisit } from "@/lib/sample";
 import { sampleFamily, SAMPLE_OWNER_ID } from "@/lib/sample-family";
@@ -67,8 +66,7 @@ export function FamilyPreview() {
           <span className={styles.familyText}>
             <span className={styles.familyName}>{p.name}</span>
             <span className={styles.familyMeta}>
-              {p.relation === "self" ? "Holds the phone" : p.relation === "inlaw" ? "Father-in-law" : "Grandson"} · hears{" "}
-              <span lang={languageInfo(p.language).html}>{languageInfo(p.language).native}</span>
+              {p.relation === "self" ? "Holds the phone" : p.relation === "inlaw" ? "Father-in-law" : "Grandson"}
             </span>
           </span>
         </li>

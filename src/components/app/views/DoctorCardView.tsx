@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { buildDoctorCard, CARD_VISIT_LIMIT, type CardMedicine } from "@/lib/doctor-card";
-import { languageInfo } from "@/lib/languages";
 import { ageFrom, type Person } from "@/lib/people";
 import { isDoctorSaid, type Speaker } from "@/lib/plan";
 import type { Visit } from "@/lib/types";
@@ -96,7 +95,6 @@ export function DoctorCardView({
   const facts = [
     age !== null ? `${age} years` : "age not given",
     person?.sex ? SEX_WORD[person.sex] : "sex not given",
-    person ? `speaks ${languageInfo(person.language).name}` : null,
   ]
     .filter(Boolean)
     .join(" · ");

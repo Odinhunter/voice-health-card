@@ -18,10 +18,10 @@ export function sampleFamily(language: LanguageCode, now: number): { people: Per
   const year = new Date(now).getFullYear();
   const people: Person[] = [
     { id: SAMPLE_OWNER_ID, name: "Sunita Sharma", relation: "self", language, birthYear: year - 58, sex: "F", createdAt: now, sample: true },
-    { id: SAMPLE_ELDER_ID, name: "Ramesh Sharma", relation: "inlaw", language: "hi-IN", birthYear: year - 82, sex: "M", createdAt: now + 1, sample: true },
-    { id: SAMPLE_CHILD_ID, name: "Aarav", relation: "grandchild", language: "en-IN", birthYear: year - 9, sex: "M", createdAt: now + 2, sample: true },
+    { id: SAMPLE_ELDER_ID, name: "Ramesh Sharma", relation: "inlaw", language, birthYear: year - 82, sex: "M", createdAt: now + 1, sample: true },
+    { id: SAMPLE_CHILD_ID, name: "Aarav", relation: "grandchild", language, birthYear: year - 9, sex: "M", createdAt: now + 2, sample: true },
   ];
-  return { people, visits: [sampleSavedVisit(now, SAMPLE_OWNER_ID, language), sampleEarlierVisit(now, SAMPLE_ELDER_ID)] };
+  return { people, visits: [sampleSavedVisit(now, SAMPLE_OWNER_ID, language), sampleEarlierVisit(now, SAMPLE_ELDER_ID, language)] };
 }
 
 export function isSampleId(id: string): boolean {

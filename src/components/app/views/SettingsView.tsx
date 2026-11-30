@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { t } from "@/i18n";
 import { Avatar } from "@/components/people/Avatar";
-import { LANGUAGES, htmlLang, languageInfo, type LanguageCode } from "@/lib/languages";
+import { LANGUAGES, type LanguageCode } from "@/lib/languages";
 import { personTone, type Person } from "@/lib/people";
 import styles from "../app.module.css";
 import { both, Icon } from "../ui";
@@ -41,7 +41,7 @@ export function SettingsView({
                 <span className={styles.listText}>
                   <span className={styles.listTitle}>{p.name}</span>
                   <span className={styles.listSub}>
-                    {t(lang, `relation.${p.relation}`)} · <span lang={htmlLang(p.language)}>{languageInfo(p.language).native}</span>
+                    {t(lang, `relation.${p.relation}`)}
                   </span>
                 </span>
                 <Icon name="chevron" className={styles.chev} />

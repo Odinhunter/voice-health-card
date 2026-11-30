@@ -26,7 +26,7 @@ export function PersonView({
         lang={lang}
         initial={person}
         owner={person?.relation === "self"}
-        defaultLanguage={person?.language ?? lang}
+        language={lang}
         submitLabel={t(lang, "saveDetails")}
         onSubmit={onSave}
         extra={

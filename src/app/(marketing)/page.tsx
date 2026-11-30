@@ -246,15 +246,15 @@ export default function LandingPage() {
                 One phone for the whole family
               </h2>
               <p className={styles.sub}>
-                Add parents and children once. Each person keeps their own card, and hears their plan in the language they
-                understand.
+                Add parents and children once. Each person keeps their own card, all in the language you chose for this
+                phone.
               </p>
               <ul className={styles.points}>
                 <li>
                   <Check /> Pick who the visit is for with one tap
                 </li>
                 <li>
-                  <Check /> Medicine reminders for each person
+                  <Check /> Today&apos;s medicines for each person
                 </li>
               </ul>
             </div>

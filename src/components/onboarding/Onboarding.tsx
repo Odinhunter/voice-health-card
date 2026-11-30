@@ -80,7 +80,7 @@ export default function Onboarding() {
 
   const trySample = async () => {
     setBusy(true);
-    await addSampleFamily(language, "hi-IN");
+    await addSampleFamily(language);
     router.replace("/app");
   };
 
@@ -146,14 +146,13 @@ export default function Onboarding() {
       break;
     case "you":
       content = (
-        <div className={styles.step}>
+        <div className={`${styles.step} ${styles.youStep}`}>
           <h1 className={styles.title}>{t(language, "onb.you")}</h1>
           <PersonForm
-            askLanguage={false}
             lang={language}
             owner
             initial={null}
-            defaultLanguage={owner?.language ?? language}
+            language={language}
             submitLabel={t(language, "onb.next")}
             onSubmit={(input) => {
               setOwner(input);
@@ -210,7 +209,7 @@ export default function Onboarding() {
                 key={formKey}
                 lang={language}
                 initial={null}
-                defaultLanguage={language}
+                language={language}
                 submitLabel={t(language, "addPerson")}
                 onSubmit={(input) => {
                   setFamily((f) => [...f, input]);

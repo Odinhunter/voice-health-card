@@ -40,7 +40,7 @@ const corrections: Partial<Record<LanguageCode, Partial<Strings>>> = {
     "say.notConsultation": "यह डॉक्टर की सलाह जैसा नहीं लगा। कृपया बताइए क्या परेशानी है, कौन सी दवाइयाँ लेनी हैं, और आगे क्या करना है।",
     whatToChange: "क्या बदलना है? अभी बोलिए।",
     "say.whatToChange": "क्या बदलना है? बताइए।",
-    patientAge: "उम्र (साल में)",
+    ageLabel: "उम्र",
     // The machine gave "समधी या समधन" (a child's parents-in-law); the app means the holder's own in-laws.
     "relation.inlaw": "सास या ससुर",
   },

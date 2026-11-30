@@ -49,7 +49,7 @@ Look (chosen by Ishan, 29 Nov 2026): the category standard, played straight and 
 1. Nothing is saved until the patient says yes.
 2. Show doubt, never guess: unclear names and missing details are flagged for checking.
 3. Voice first, words second: every key action works for someone who cannot read well.
-4. One phone, one family: each person has their own card and their own language.
+4. One phone, one family, one language: each person has their own card; the phone's language is chosen once, because the phone holder is the one reading. (A family member on their own phone will choose their own, with the planned Family link.)
 5. The doctor's 20 seconds are sacred: no typing, no forms for the doctor.
 
 ## Accessibility & Inclusion

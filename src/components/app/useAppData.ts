@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchLiveAvailable } from "@/lib/client/api";
 import * as db from "@/lib/client/db";
 import { addSampleFamily, hasProfile, removeSampleFamily } from "@/lib/client/profile";
+import type { LanguageCode } from "@/lib/languages";
 import { sortPeople, type Person } from "@/lib/people";
 import type { Dose } from "@/lib/schedule";
 import { DEFAULT_SETTINGS, type DoseTaken, type Settings, type Visit } from "@/lib/types";
@@ -38,7 +39,7 @@ export function useAppData() {
       // A link ending in ?sample=1 opens the sample family straight away, for
       // demos and evaluators. It never replaces a family already on this phone.
       if (new URLSearchParams(window.location.search).get("sample") === "1") {
-        if (!(await hasProfile())) await addSampleFamily("en-IN", "hi-IN");
+        if (!(await hasProfile())) await addSampleFamily("en-IN");
         window.history.replaceState(null, "", window.location.pathname);
       }
       const [s, p, d] = await Promise.all([db.loadSettings(), db.loadPeople(), db.loadDoses()]);
@@ -68,6 +69,17 @@ export function useAppData() {
     await db.savePerson(person);
     setPeople((ps) => sortPeople([...ps.filter((p) => p.id !== person.id), person]));
   }, []);
+
+  /** One phone, one language: changing it changes it for everyone on this phone. */
+  const setPhoneLanguage = useCallback(
+    async (language: LanguageCode) => {
+      await updateSettings({ language });
+      const changed = people.map((p) => ({ ...p, language }));
+      for (const p of changed) await db.savePerson(p);
+      setPeople(sortPeople(changed));
+    },
+    [people, updateSettings],
+  );
 
   const removePerson = useCallback(
     async (personId: string) => {
@@ -126,6 +138,7 @@ export function useAppData() {
     ready,
     settings,
     people,
+    setPhoneLanguage,
     visits,
     taken,
     live,

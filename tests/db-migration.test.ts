@@ -115,10 +115,12 @@ describe("the family profile", () => {
   });
 
   it("adds the sample family once, and removes it with its visits", async () => {
-    await addSampleFamily("en-IN", "hi-IN");
-    await addSampleFamily("en-IN", "hi-IN");
+    await addSampleFamily("en-IN");
+    await addSampleFamily("en-IN");
     expect(await db.loadPeople()).toHaveLength(3);
     expect((await db.loadSettings()).language).toBe("en-IN");
+    // One phone, one language: the whole sample family uses the phone's language.
+    expect((await db.loadPeople()).every((p) => p.language === "en-IN")).toBe(true);
 
     const next = await removeSampleFamily();
     expect(next.ownerId).toBeNull();
@@ -127,7 +129,7 @@ describe("the family profile", () => {
   });
 
   it("deletes a person together with their visits and taken doses", async () => {
-    await addSampleFamily("en-IN", "hi-IN");
+    await addSampleFamily("en-IN");
     const visits = await db.loadVisits(null);
     const theirs = visits[0];
     await db.saveDose({ key: `${theirs.id}:m:2026-11-29:morning`, takenAt: 1 });

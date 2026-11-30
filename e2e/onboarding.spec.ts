@@ -22,15 +22,13 @@ test("a new family sets up on the phone, and it is remembered", async ({ page })
   await page.getByLabel(ta("patientName")).fill("Ravi Kumar");
   await page.getByRole("button", { name: ta("onb.next") }).click();
 
-  // Family: add a mother who speaks Hindi.
+  // Family: add a mother. No language question: one phone, one language.
   await expect(page.getByRole("heading", { name: ta("onb.family") })).toBeVisible();
   await page.getByRole("button", { name: ta("addPerson") }).click();
   await page.getByLabel(ta("patientName")).fill("Kamala");
   await page.getByRole("button", { name: ta("relation.mother"), exact: true }).click();
-  // Her language starts as yours; "Change" shows them all.
-  await page.getByRole("button", { name: new RegExp(`^(${ta("change")}|Change)$`) }).click();
-  await page.getByRole("button", { name: "हिन्दी" }).click();
-  await page.getByLabel(ta("patientAge")).fill("70");
+  await expect(page.getByRole("button", { name: "हिन्दी" })).toHaveCount(0);
+  await page.getByLabel(ta("ageLabel")).fill("70");
   await page.getByRole("button", { name: ta("addPerson"), exact: true }).click();
   await expect(page.getByText("Kamala")).toBeVisible();
   await page.getByRole("button", { name: ta("onb.finish") }).click();
@@ -45,15 +43,15 @@ test("a new family sets up on the phone, and it is remembered", async ({ page })
   await page.goto("/start");
   await expect(page).toHaveURL(/\/app$/);
 
-  // Home stays in the set-up language (Tamil) whoever is picked, with no second language.
+  // Home is in the phone's language (Tamil) whoever is picked, with no second language.
   await page.getByRole("radio", { name: /Kamala/ }).click();
   await expect(page.getByRole("button", { name: ta("speak"), exact: true })).toBeVisible();
   await expect(page.getByText(t("hi-IN", "speak"), { exact: true })).toHaveCount(0);
 
-  // Kamala's own screens are in her language (Hindi), title and tab bar included.
+  // Kamala's screens are in the phone's language too (Tamil), title and tab bar included.
   await page.getByRole("button", { name: ta("tab.medicines") }).first().click();
-  await expect(page.getByRole("heading", { name: t("hi-IN", "tab.medicines"), level: 1 })).toBeVisible();
-  await expect(page.getByText(ta("tab.medicines"), { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: ta("tab.medicines"), level: 1 })).toBeVisible();
+  await expect(page.getByText(t("hi-IN", "tab.medicines"), { exact: true })).toHaveCount(0);
 
   noErrors();
 });
