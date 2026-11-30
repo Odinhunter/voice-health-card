@@ -1,4 +1,5 @@
 import { chimeWav, silentWav } from "./wav";
+import { withBase } from "@/lib/base-path";
 
 /**
  * Plays spoken read-backs through one shared <audio> element.
@@ -50,7 +51,7 @@ class Player {
       this.objectUrl = URL.createObjectURL(source);
       el.src = this.objectUrl;
     } else {
-      el.src = source;
+      el.src = withBase(source);
     }
     return new Promise<void>((resolve) => {
       const done = () => {

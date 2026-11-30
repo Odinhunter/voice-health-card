@@ -8,6 +8,7 @@ import { VisitCard } from "@/components/landing/VisitCard";
 import styles from "@/components/landing/landing.module.css";
 import { t } from "@/i18n";
 import { LANGUAGES } from "@/lib/languages";
+import { withBase } from "@/lib/base-path";
 
 /*
  * Front page. Every section sits on the same frame: words on one side, a
@@ -299,7 +300,7 @@ export default function LandingPage() {
               <article className={styles.card}>
                 <div className={`${styles.stage} ${styles.gTeal} ${styles.cardArt}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- next/image adds an inline style the CSP blocks */}
-                  <img src="/sample/prescription.svg" alt="A made-up prescription with one illegible line" className={styles.rx} />
+                  <img src={withBase("/sample/prescription.svg")} alt="A made-up prescription with one illegible line" className={styles.rx} />
                 </div>
                 <div className={styles.cardBody}>
                   <h3 className={styles.h3}>Checks names against the prescription</h3>

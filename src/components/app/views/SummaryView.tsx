@@ -9,6 +9,7 @@ import type { Visit } from "@/lib/types";
 import styles from "../app.module.css";
 import { both, Icon, L, SourceDot } from "../ui";
 import { PlanCard } from "./PlanCard";
+import { withBase } from "@/lib/base-path";
 
 /**
  * Right after "yes": a short saved moment with the way to hear the plan again
@@ -54,7 +55,7 @@ export function SummaryView({
   const togglePhoto = () => {
     if (photoSrc) return setPhotoSrc(null);
     if (visit.photo && visit.photoType) setPhotoSrc(URL.createObjectURL(new Blob([visit.photo], { type: visit.photoType })));
-    else if (visit.photoUrl) setPhotoSrc(visit.photoUrl);
+    else if (visit.photoUrl) setPhotoSrc(withBase(visit.photoUrl));
   };
 
   const hear = (

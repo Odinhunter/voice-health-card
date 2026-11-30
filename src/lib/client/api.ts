@@ -5,6 +5,7 @@ import { cacheSpeech, getCachedSpeech } from "./db";
 /** Calls to our own server. The browser never talks to Sarvam directly. */
 
 import { isServerErrorCode, type ApiErrorCode } from "@/lib/api-errors";
+import { withBase } from "@/lib/base-path";
 
 export type { ApiErrorCode };
 
@@ -17,7 +18,7 @@ export class ApiError extends Error {
 async function request(url: string, init: RequestInit): Promise<Response> {
   let res: Response;
   try {
-    res = await fetch(url, { ...init, cache: "no-store", credentials: "same-origin" });
+    res = await fetch(withBase(url), { ...init, cache: "no-store", credentials: "same-origin" });
   } catch {
     throw new ApiError("offline");
   }

@@ -7,6 +7,7 @@ import { isDoctorSaid, type Speaker } from "@/lib/plan";
 import type { Visit } from "@/lib/types";
 import styles from "../app.module.css";
 import { Icon, SourceDot } from "../ui";
+import { withBase } from "@/lib/base-path";
 
 /**
  * One screen for the next doctor. Always in English, whatever language the
@@ -88,7 +89,7 @@ export function DoctorCardView({
     if (photo?.id === visit.id) return setPhoto(null);
     if (visit.photo && visit.photoType) {
       setPhoto({ id: visit.id, src: URL.createObjectURL(new Blob([visit.photo], { type: visit.photoType })) });
-    } else if (visit.photoUrl) setPhoto({ id: visit.id, src: visit.photoUrl });
+    } else if (visit.photoUrl) setPhoto({ id: visit.id, src: withBase(visit.photoUrl) });
   };
 
   const age = person ? ageFrom(person.birthYear, now) : null;

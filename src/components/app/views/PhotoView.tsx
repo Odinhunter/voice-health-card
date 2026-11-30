@@ -6,6 +6,7 @@ import type { Person } from "@/lib/people";
 import { SAMPLE_PRESCRIPTION_IMAGE } from "@/lib/sample";
 import styles from "../app.module.css";
 import { Icon, L } from "../ui";
+import { withBase } from "@/lib/base-path";
 
 /**
  * One optional photo of the prescription after speaking. Opens the camera on
@@ -46,7 +47,7 @@ export function PhotoView({
         {sample ? (
           <figure className={styles.paper}>
             {/* eslint-disable-next-line @next/next/no-img-element -- static sample image; next/image adds an inline style the CSP blocks */}
-            <img className={styles.paperImg} src={SAMPLE_PRESCRIPTION_IMAGE} alt="Sample prescription" />
+            <img className={styles.paperImg} src={withBase(SAMPLE_PRESCRIPTION_IMAGE)} alt="Sample prescription" />
           </figure>
         ) : (
           <div className={styles.cameraArea}>
