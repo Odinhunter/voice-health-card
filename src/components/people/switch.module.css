@@ -15,8 +15,11 @@
   display: none;
 }
 
+/* Four faces fill the row exactly between the screen's margins (the same
+   edges as the dose row below); a fifth person scrolls, snapping to the margin. */
 .rowLarge {
-  gap: var(--s-3);
+  gap: var(--s-2);
+  scroll-padding-inline: var(--s-5);
 }
 
 .person,
@@ -65,7 +68,8 @@
 .rowLarge .personOn {
   flex-direction: column;
   gap: var(--s-1);
-  width: 84px;
+  width: calc((100% - 3 * var(--s-2)) / 4);
+  min-width: 72px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -86,7 +90,7 @@
 }
 
 .rowLarge .name {
-  max-width: 84px;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
 }
