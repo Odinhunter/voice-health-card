@@ -17,6 +17,8 @@ language chosen for that phone (the phone holder is the one reading).
 
 Built for the Scaler x Wispr Flow "India Runs on Voice" hackathon.
 
+**Try it live:** https://ishankabra.com/parchi (open it on a phone, or press "Try with a sample family").
+
 ![The front page: Parchi, a voice health card for Indian families](docs/screenshots/landing.webp)
 
 | Home | Read-back to confirm | Medicines by time of day |

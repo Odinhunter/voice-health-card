@@ -30,7 +30,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   // Produces a self-contained server in .next/standalone for a small Docker image.
-  output: "standalone",
+  // (Vercel builds its own output, so this is skipped there.)
+  output: process.env.VERCEL ? undefined : "standalone",
   // Only set for a copy hosted under a sub-path; empty for Docker and local runs.
   basePath: process.env.NEXT_PUBLIC_BASE_PATH || undefined,
   poweredByHeader: false,
