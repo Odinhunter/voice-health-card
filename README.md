@@ -32,23 +32,23 @@ Then open one of these:
 |---|---|
 | http://localhost:3000/app?sample=1 | **Straight into the app** with the sample family (Sunita, her father-in-law Ramesh, her grandson Aarav) and one saved visit. No clicks. |
 | http://localhost:3000/ | The front page. Press **Try with a sample family** (one click) for the same result. |
-| http://localhost:3000/start | Set up your own family instead (language, your name, family members). |
+| http://localhost:3000/start | Set up your own family instead: pick a language (each one greets you in its own voice), your name, then family members. |
 
 The whole flow, in order, with what you should see:
 
 1. **Home** shows "Hello, Sunita", the family row, the next dose (Metformin 500 mg, morning, marked "Please check") and a large **Speak** button.
-2. Press **Speak**. Without a key, a recorded doctor speaks Hindi mixed with English. From here the screens are about Sunita, so they are in her language, Hindi: press **हो गया** (Done) to skip ahead.
-3. Press **सैंपल प्रिस्क्रिप्शन का इस्तेमाल करें** (Use the sample prescription). The app "reads" the sample prescription and shows **क्या यह सही है?** (Is this right?): problem, medicines, next step, read aloud in Hindi. Metformin is marked "Please check" because it is illegible on the photo; nothing is filled in that was not said.
-4. Press **हाँ, सही** (Yes, correct). The visit is saved on this browser only.
-5. **Medicines** tab: Sunita's doses for today in Hindi, grouped by time of day (gold sun for morning, indigo moon for night). Press **ले ली** (Taken) on one; reload the page and it stays taken.
-6. **Visits** tab: her saved visits. **Doctor card** tab: the one-screen summary a later doctor reads, always in English, with the unclear name flagged.
+2. Press **Speak**. The button flies into the dark recording screen. Without a key, a recorded doctor speaks Hindi mixed with English. The doctor holds the phone here, so these screens are in English: press **Done** to skip ahead.
+3. Press **Use the sample prescription**. The app "reads" it and shows **क्या यह सही है?** (Is this right?) in Sunita's language, Hindi: problem, medicines and next step, read aloud. Metformin is marked "Please check" because it is illegible on the photo; nothing is filled in that was not said. The x beside a medicine removes it (with Undo); nothing is saved until "yes".
+4. Press **हाँ, सही** (Yes, correct). A short saved moment ("Sunita के लिए सेव किया गया", Saved for Sunita) with **Hear it again**. The visit is saved on this browser only.
+5. **Medicines** tab: Sunita's doses for today in Hindi, grouped by time of day (gold sun for morning, indigo moon for night); the dose due now is highlighted in place. Press Taken on one; reload the page and it stays taken. The chip at the top right ("Sunita") switches to another family member.
+6. **Visits** tab: her saved visits; open one to hear it again, see the photo or play the recording. **Doctor card** tab: the one-screen summary a later doctor reads, always in English, with the unclear name flagged.
 7. Settings (gear on Home): family members, screen language, remove the sample family.
 
 **One language per screen.** Home, Settings and set-up use the language chosen at set-up (English for the sample family); each person's own screens use that person's language; the Doctor card is English. Only medicine names stay in English everywhere. Every control also carries its English name for screen readers and test tools (never shown), so searching for the English label works on any screen.
 
 **Needs a Sarvam key** (see below), so not visible in sample mode: live speech recognition of your own voice, putting whatever language the doctor speaks into the person's language (for example Gujarati speech for someone set to Hindi, or Hindi speech for someone set to English), reading your own prescription photo, correcting by voice, and matching spoken medicine names to the list of common Indian medicines (for example "Montac FX" becomes Montek FX). The demo video shows these.
 
-Quality checks: `npm run check` (lint, types, 93 unit tests), `npm run build`, and `npm run e2e` (Playwright at phone size: the keyless sample visit, the direct link, and onboarding). CI runs them and builds the Docker image on every push.
+Quality checks: `npm run check` (lint, types, 104 unit tests), `npm run build`, and `npm run e2e` (Playwright at phone size: the keyless sample visit, the direct link, onboarding, asking before a visit is discarded, and ticks that do not replay). CI runs them and builds the Docker image on every push.
 
 ## Run it
 

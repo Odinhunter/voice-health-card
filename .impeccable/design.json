@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-29T21:50:33.603629+00:00",
+  "generatedAt": "2026-11-30T05:41:00.353182+00:00",
   "title": "Design System: Voice Health Card",
   "extensions": {
     "colorMeta": {
@@ -453,12 +453,12 @@
       {
         "name": "soft-lift",
         "value": "0 1px 2px rgb(15 23 42 / 0.06), 0 4px 12px rgb(15 23 42 / 0.06)",
-        "purpose": "Primary buttons, plan cards, icon tiles, selected segment."
+        "purpose": "Primary buttons only; cards are flat with a hairline."
       },
       {
         "name": "raised",
         "value": "0 2px 6px rgb(15 23 42 / 0.06), 0 12px 32px rgb(15 23 42 / 0.12)",
-        "purpose": "Floating layers; defined, not yet used in the phone app."
+        "purpose": "The listening stage's core circle."
       },
       {
         "name": "teal-glow",
@@ -493,19 +493,49 @@
         "purpose": "Saved rise, done-mark pop."
       },
       {
-        "name": "screen-change",
-        "value": "push in 240ms / out 160ms; back in 220ms / out 160ms",
-        "purpose": "Going deeper or back: a fade with a 12-28px horizontal shift, clipped to the phone screen; the title bar moves with its screen."
+        "name": "ease-arrive",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Things arriving: the Speak orb morph, row shifts, the saved rise, onboarding cards and people."
       },
       {
-        "name": "fade-out",
+        "name": "dur-feedback",
+        "value": "120ms",
+        "purpose": "Press feedback."
+      },
+      {
+        "name": "dur-state",
+        "value": "200ms",
+        "purpose": "State changes: row-in, row-shift, the sound wave, the add card."
+      },
+      {
+        "name": "dur-screen-in",
+        "value": "240ms",
+        "purpose": "A screen coming in (push; pop comes in at 220ms)."
+      },
+      {
+        "name": "dur-screen-out",
         "value": "160ms",
-        "purpose": "Outgoing layer of a tab or stage cross-fade."
+        "purpose": "A screen or row leaving; exits are quicker than entrances."
+      },
+      {
+        "name": "dur-focal",
+        "value": "440ms",
+        "purpose": "The one focal moment: the Speak orb on Home flies into the listening core (view-transition name speak-orb, class orb-morph)."
+      },
+      {
+        "name": "screen-change",
+        "value": "push in 240ms from 28px right / out 160ms to 12px left; pop in 220ms / out 160ms; fade out 160ms / in 220ms",
+        "purpose": "Screens (src/app/globals.css), clipped to the phone screen; switching person cross-fades the card in place."
+      },
+      {
+        "name": "row-edit",
+        "value": "row-out 160ms fade; row-shift 200ms ease-arrive; row-in 200ms fade after 80ms",
+        "purpose": "A medicine removed or put back on the read-back."
       },
       {
         "name": "reduced-motion",
-        "value": "durations 1ms; loops off; checks drawn at rest; rings brighten only",
-        "purpose": "Everything rests under prefers-reduced-motion."
+        "value": "view-transition groups off; old 160ms / new 200ms linear cross-fade; orb hidden; dur-1..3 at 1ms",
+        "purpose": "Nothing moves; screens still cross-fade."
       }
     ],
     "touchTargets": [
@@ -521,9 +551,9 @@
     "rootFontSize": "18px",
     "timeOfDay": {
       "morning": {
-        "ink": "#8a5a00",
+        "ink": "#6f5c00",
         "fill": "#f6bd16",
-        "soft": "#fffaea",
+        "soft": "#fffbe3",
         "line": "#f6e7b8"
       },
       "afternoon": {
@@ -545,7 +575,51 @@
         "line": "#cfd5fb"
       },
       "purpose": "Time-of-day palette (see The Time Of Day Rule). ink: heading text and icon outline, AA on white and on soft; fill: the sun or moon; soft: tile and card tint; line: group border."
-    }
+    },
+    "layout": [
+      {
+        "name": "gutter",
+        "value": "20px"
+      },
+      {
+        "name": "screen-top",
+        "value": "16px"
+      },
+      {
+        "name": "block-gap",
+        "value": "24px"
+      },
+      {
+        "name": "group-gap",
+        "value": "12px"
+      },
+      {
+        "name": "section-gap",
+        "value": "32px"
+      },
+      {
+        "name": "row-min",
+        "value": "72px"
+      },
+      {
+        "name": "row-py / row-px",
+        "value": "12px / 16px"
+      },
+      {
+        "name": "box-pad",
+        "value": "16px"
+      },
+      {
+        "name": "line-w",
+        "value": "1px (containers, dividers)"
+      },
+      {
+        "name": "control-w",
+        "value": "1.5px (button, chip, input outlines)"
+      }
+    ],
+    "layoutRhythm": ".body is a flex column with gap var(--block-gap); .section groups a heading and its content with gap var(--group-gap); blocks set no outer margin.",
+    "languageRule": "Setup language on Home, Settings, onboarding; English on doctor-held screens (listening, sample, photo, processing, retry, problem) and the Doctor card; the person's language from the read-back on; medicine names always English."
   },
   "components": [
     {
@@ -554,7 +628,7 @@
       "refersTo": "button-primary",
       "description": "The one main action on a screen.",
       "html": "<button class=\"ds-btn-primary\">Yes, save it</button>",
-      "css": ".ds-btn-primary{font-family:var(--font);display:flex;align-items:center;justify-content:center;width:100%;min-height:60px;padding:8px 20px;border:0;border-radius:var(--r-md);background:var(--c-brand);color:var(--c-on-brand);font-size:18px;font-weight:700;box-shadow:var(--shadow-1);transition:transform var(--dur-1) var(--ease-out),background var(--dur-1) var(--ease-out);cursor:pointer}.ds-btn-primary:hover{background:var(--c-brand-strong)}.ds-btn-primary:active{transform:scale(.98);background:var(--c-brand-strong)}.ds-btn-primary:focus-visible{outline:3px solid var(--c-focus);outline-offset:3px}"
+      "css": ".ds-btn-primary{font-family:var(--font);display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;padding:8px 20px;border:0;border-radius:var(--r-md);background:var(--c-brand);color:var(--c-on-brand);font-size:18px;font-weight:700;box-shadow:var(--shadow-1);transition:transform var(--dur-1) var(--ease-out),background var(--dur-1) var(--ease-out);cursor:pointer}.ds-btn-primary:hover{background:var(--c-brand-strong)}.ds-btn-primary:active{transform:scale(.98);background:var(--c-brand-strong)}.ds-btn-primary:focus-visible{outline:3px solid var(--c-focus);outline-offset:3px}"
     },
     {
       "name": "Secondary Button",
@@ -562,23 +636,39 @@
       "refersTo": "button-secondary",
       "description": "The alternative action, outlined.",
       "html": "<button class=\"ds-btn-secondary\">Change something</button>",
-      "css": ".ds-btn-secondary{font-family:var(--font);display:flex;align-items:center;justify-content:center;width:100%;min-height:60px;padding:8px 20px;border:1.5px solid var(--c-line-strong);border-radius:var(--r-md);background:var(--c-bg);color:var(--c-ink);font-size:18px;font-weight:700;transition:transform var(--dur-1) var(--ease-out),border-color var(--dur-1) var(--ease-out);cursor:pointer}.ds-btn-secondary:hover{border-color:var(--c-brand)}.ds-btn-secondary:active{transform:scale(.98);background:var(--c-surface)}.ds-btn-secondary:focus-visible{outline:3px solid var(--c-focus);outline-offset:3px}"
+      "css": ".ds-btn-secondary{font-family:var(--font);display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;padding:8px 20px;border:1.5px solid var(--c-line-strong);border-radius:var(--r-md);background:var(--c-bg);color:var(--c-ink);font-size:18px;font-weight:700;transition:transform var(--dur-1) var(--ease-out),border-color var(--dur-1) var(--ease-out);cursor:pointer}.ds-btn-secondary:hover{border-color:var(--c-brand)}.ds-btn-secondary:active{transform:scale(.98);background:var(--c-surface)}.ds-btn-secondary:focus-visible{outline:3px solid var(--c-focus);outline-offset:3px}"
+    },
+    {
+      "name": "Hear Button",
+      "kind": "button",
+      "refersTo": "button-hear",
+      "description": "Hear the plan again: a 48px teal-mist pill; while playing it keeps the soft fill and a teal ring grows out of it. Only the primary is solid teal.",
+      "html": "<button class=\"ds-hear\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M11 5 6 9H3v6h3l5 4z\"/><path d=\"M15.5 8.5a5 5 0 0 1 0 7\"/></svg>Hear again</button>",
+      "css": ".ds-hear{font-family:var(--font);display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border:0;border-radius:999px;background:var(--c-brand-soft);color:var(--c-brand-strong);font-size:16px;font-weight:700;transition:transform 120ms cubic-bezier(0.22,1,0.36,1)}.ds-hear:active{transform:scale(0.96)}.ds-hear:focus-visible{outline:3px solid var(--c-focus);outline-offset:3px}"
     },
     {
       "name": "Speak Button",
       "kind": "custom",
       "refersTo": "mic-button",
-      "description": "The 184px teal mic in a breathing halo; the app's primary action.",
+      "description": "The 176px teal mic in a breathing halo; the app's primary action.",
       "html": "<div class=\"ds-mic-wrap\"><span class=\"ds-mic-halo\"></span><button class=\"ds-mic\"><svg width=\"40\" height=\"40\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5 11a7 7 0 0 0 14 0M12 18v3\"/></svg><span class=\"ds-mic-label\">Speak</span></button></div>",
-      "css": ".ds-mic-wrap{position:relative;display:grid;place-items:center;isolation:isolate;padding:16px}.ds-mic-halo{position:absolute;width:212px;height:212px;border-radius:50%;background:var(--c-brand-soft);z-index:-1;animation:ds-halo 3.2s var(--ease-in-out) infinite}@keyframes ds-halo{0%,100%{transform:scale(.94);opacity:.9}50%{transform:scale(1.04);opacity:.55}}.ds-mic{font-family:var(--font);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:184px;height:184px;border:0;border-radius:50%;background:var(--c-brand);color:var(--c-on-brand);box-shadow:var(--shadow-brand);transition:transform var(--dur-2) var(--ease-out),background var(--dur-1) var(--ease-out);cursor:pointer}.ds-mic:hover{background:var(--c-brand-strong)}.ds-mic:active{transform:scale(.95);background:var(--c-brand-strong)}.ds-mic:focus-visible{outline:3px solid var(--c-focus);outline-offset:3px}.ds-mic-label{font-size:28px;font-weight:700;line-height:1.1}@media (prefers-reduced-motion:reduce){.ds-mic-halo{animation:none}}"
+      "css": ".ds-mic-wrap{position:relative;display:grid;place-items:center;isolation:isolate;padding:16px}.ds-mic-halo{position:absolute;width:212px;height:212px;border-radius:50%;background:var(--c-brand-soft);z-index:-1;animation:ds-halo 3.2s var(--ease-in-out) infinite}@keyframes ds-halo{0%,100%{transform:scale(.94);opacity:.9}50%{transform:scale(1.04);opacity:.55}}.ds-mic{font-family:var(--font);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:176px;height:176px;border:0;border-radius:50%;background:var(--c-brand);color:var(--c-on-brand);box-shadow:var(--shadow-brand);transition:transform var(--dur-2) var(--ease-out),background var(--dur-1) var(--ease-out);cursor:pointer}.ds-mic:hover{background:var(--c-brand-strong)}.ds-mic:active{transform:scale(.95);background:var(--c-brand-strong)}.ds-mic:focus-visible{outline:3px solid var(--c-focus);outline-offset:3px}.ds-mic-label{font-size:28px;font-weight:700;line-height:1.1}@media (prefers-reduced-motion:reduce){.ds-mic-halo{animation:none}}"
     },
     {
       "name": "Choice Chips",
       "kind": "chip",
       "refersTo": "chip-choice",
-      "description": "48px pill choices; selected fills teal.",
+      "description": "48px pills; selected is the one selected style: teal border, teal-mist fill, teal-deep text.",
       "html": "<div class=\"ds-chips\"><button class=\"ds-chip ds-chip-on\">Hindi</button><button class=\"ds-chip\">Tamil</button><button class=\"ds-chip\">English</button></div>",
-      "css": ".ds-chips{display:flex;flex-wrap:wrap;gap:8px}.ds-chip{font-family:var(--font);min-height:48px;padding:0 16px;border:1.5px solid var(--c-line-strong);border-radius:var(--r-pill);background:var(--c-bg);color:var(--c-ink);font-size:16px;font-weight:600;transition:transform var(--dur-1) var(--ease-out),border-color var(--dur-1) var(--ease-out);cursor:pointer}.ds-chip:hover{border-color:var(--c-brand)}.ds-chip:active{transform:scale(.96)}.ds-chip:focus-visible{outline:3px solid var(--c-focus);outline-offset:3px}.ds-chip-on{border-color:var(--c-brand);background:var(--c-brand);color:var(--c-on-brand)}"
+      "css": ".ds-chips{display:flex;flex-wrap:wrap;gap:8px}.ds-chip{font-family:var(--font);min-height:48px;padding:0 16px;border:1.5px solid var(--c-line-strong);border-radius:var(--r-pill);background:var(--c-bg);color:var(--c-ink);font-size:16px;font-weight:600;transition:transform var(--dur-1) var(--ease-out),border-color var(--dur-1) var(--ease-out);cursor:pointer}.ds-chip:hover{border-color:var(--c-brand)}.ds-chip:active{transform:scale(.96)}.ds-chip:focus-visible{outline:3px solid var(--c-focus);outline-offset:3px}.ds-chip-on{border-color:var(--c-brand);background:var(--c-brand-soft);color:var(--c-brand-strong)}"
+    },
+    {
+      "name": "Doubt Block",
+      "kind": "card",
+      "refersTo": "doubt-block",
+      "description": "One amber-wash block per medicine on the read-back, saying everything uncertain about it once.",
+      "html": "<div class=\"ds-doubt\"><p class=\"ds-doubt-ask\">Heard as \"Metfornin\". Which one?</p><div class=\"ds-picks\"><button class=\"ds-pick\">Metformin</button><button class=\"ds-pick\">Metoprolol</button></div></div>",
+      "css": ".ds-doubt{font-family:var(--font);display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:10px;background:var(--c-warn-soft);color:var(--c-warn-ink);font-size:16px;width:320px}.ds-doubt-ask{margin:0;font-weight:700}.ds-picks{display:flex;flex-wrap:wrap;gap:8px}.ds-pick{font:inherit;min-height:48px;padding:0 16px;border:1.5px solid var(--c-brand);border-radius:999px;background:#fff;color:var(--c-brand-strong);font-weight:700}.ds-pick:active{transform:scale(0.96);background:var(--c-brand-soft)}"
     },
     {
       "name": "Please-check Tag",
@@ -618,7 +708,7 @@
       "refersTo": "tab-bar-item",
       "description": "Four bottom tabs; active is teal with a lifted icon.",
       "html": "<nav class=\"ds-tabs\"><button class=\"ds-tab ds-tab-on\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 10.5L12 4l8 6.5V20h-5.5v-6h-5v6H4z\"/></svg>Home</button><button class=\"ds-tab\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10.5 3.5a5 5 0 0 1 7.07 7.07l-7 7a5 5 0 0 1-7.07-7.07z\"/><path d=\"M7 10l7 7\"/></svg>Medicines</button><button class=\"ds-tab\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"17\" rx=\"2.5\"/><path d=\"M8 2.5v3M16 2.5v3M4 9.5h16\"/></svg>Visits</button><button class=\"ds-tab\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2.5\"/><circle cx=\"9\" cy=\"11\" r=\"2.2\"/></svg>Doctor card</button></nav>",
-      "css": ".ds-tabs{font-family:var(--font);display:grid;grid-template-columns:repeat(4,1fr);padding:4px 8px;border-top:1px solid var(--c-line);background:rgb(255 255 255 / .96)}.ds-tab{font-family:var(--font);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px;border:0;background:transparent;color:var(--c-ink-3);font-size:14px;font-weight:600;transition:color var(--dur-2) var(--ease-out);cursor:pointer}.ds-tab:hover{color:var(--c-ink)}.ds-tab svg{transition:transform var(--dur-2) var(--ease-out)}.ds-tab:active svg{transform:scale(.9)}.ds-tab-on{color:var(--c-brand)}.ds-tab-on svg{transform:translateY(-1px) scale(1.06)}.ds-tab:focus-visible{outline:3px solid var(--c-focus);outline-offset:3px}"
+      "css": ".ds-tabs{font-family:var(--font);display:grid;grid-template-columns:repeat(4,1fr);padding:4px 8px;border-top:1px solid var(--c-line);background:rgb(255 255 255 / .96)}.ds-tab{font-family:var(--font);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;border:0;background:transparent;color:var(--c-ink-3);font-size:14px;font-weight:600;transition:color var(--dur-2) var(--ease-out);cursor:pointer}.ds-tab:hover{color:var(--c-ink)}.ds-tab svg{transition:transform var(--dur-2) var(--ease-out)}.ds-tab:active svg{transform:scale(.9)}.ds-tab-on{color:var(--c-brand)}.ds-tab-on svg{transform:translateY(-1px) scale(1.06)}.ds-tab:focus-visible{outline:3px solid var(--c-focus);outline-offset:3px}"
     },
     {
       "name": "Avatars",
@@ -634,7 +724,7 @@
       "refersTo": "time-tile",
       "description": "The part of the day as a coloured circle: filled sun or moon in the time's colour on its soft tint. Always beside the time's name.",
       "html": "<span class=\"ds-time ds-morning\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/></svg></span> <span class=\"ds-time ds-night\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z\"/></svg></span>",
-      "css": ".ds-time{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;margin-right:8px}.ds-time svg>:first-child{fill:var(--f)}.ds-morning{background:#fffaea;color:#8a5a00;--f:#f6bd16}.ds-night{background:#eef0fe;color:#3b3a9e;--f:#a9b2f5}"
+      "css": ".ds-time{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;margin-right:8px}.ds-time svg>:first-child{fill:var(--f)}.ds-morning{background:#fffbe3;color:#6f5c00;--f:#f6bd16}.ds-night{background:#eef0fe;color:#3b3a9e;--f:#a9b2f5}"
     },
     {
       "name": "Time-of-day Dose Group",
@@ -642,25 +732,30 @@
       "refersTo": "dose-slot",
       "description": "Today's doses for one part of the day: coloured heading with its tile, name and progress, then white rows in a list bordered with the time's line colour.",
       "html": "<section class=\"ds-slot\"><h3 class=\"ds-slot-head\"><span class=\"ds-slot-tile\">☀</span><span class=\"ds-slot-name\">Morning</span><span class=\"ds-slot-count\">0/1</span></h3><ul class=\"ds-slot-list\"><li class=\"ds-slot-row\"><span><b class=\"ds-med\">Metformin</b> <span class=\"ds-str\">500 mg</span><br><span class=\"ds-meta\">8:30 am · After food</span></span><button class=\"ds-take\">Taken</button></li></ul></section>",
-      "css": ".ds-slot{font-family:'Noto Sans',system-ui,sans-serif;width:340px}.ds-slot-head{display:flex;align-items:center;gap:12px;margin:0 0 12px;color:#8a5a00;font-size:18px;font-weight:700}.ds-slot-tile{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#fffaea;color:#d39a00}.ds-slot-name{flex:1}.ds-slot-count{color:#5a6578;font-size:16px;font-weight:600}.ds-slot-list{margin:0;padding:0;list-style:none;border:1px solid #f6e7b8;border-radius:24px;overflow:hidden;background:#fff}.ds-slot-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:76px;padding:12px 16px 12px 20px}.ds-med{font-size:22px;letter-spacing:-0.01em}.ds-str{color:#475569;font-size:16px;font-weight:600}.ds-meta{color:#475569;font-size:16px}.ds-take{min-height:48px;padding:0 16px;border:1.5px solid #0e7c86;border-radius:999px;background:#fff;color:#0a5f67;font-weight:700;font-size:16px}.ds-take:hover{background:#e3f3f4}.ds-take:focus-visible{outline:3px solid #0e7c86;outline-offset:2px}"
+      "css": ".ds-slot{font-family:'Noto Sans',system-ui,sans-serif;width:340px}.ds-slot-head{display:flex;align-items:center;gap:12px;margin:0 0 12px;color:#6f5c00;font-size:18px;font-weight:700}.ds-slot-tile{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#fffbe3;color:#d39a00}.ds-slot-name{flex:1}.ds-slot-count{color:#5a6578;font-size:16px;font-weight:600}.ds-slot-list{margin:0;padding:0;list-style:none;border:1px solid #f6e7b8;border-radius:24px;overflow:hidden;background:#fff}.ds-slot-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:76px;padding:12px 16px 12px 20px}.ds-med{font-size:22px;letter-spacing:-0.01em}.ds-str{color:#475569;font-size:16px;font-weight:600}.ds-meta{color:#475569;font-size:16px}.ds-take{min-height:48px;padding:0 16px;border:1.5px solid #0e7c86;border-radius:999px;background:#fff;color:#0a5f67;font-weight:700;font-size:16px}.ds-take:hover{background:#e3f3f4}.ds-take:focus-visible{outline:3px solid #0e7c86;outline-offset:2px}"
     }
   ],
   "narrative": {
     "northStar": "The Quiet Clinic Card",
-    "overview": "A clean phone health app, played straight, in the company of Apple Health and Medisafe. White ground, slate ink, one teal, and nothing that performs. Every screen answers three questions at a glance: whose card is open, what to take next, and where to press to speak. The system is built for older eyes and hands first: body text is 18px (the root is set to 18px so 1rem is 18px), every control is at least 48px and primary ones 56 to 60px, and one font family, Noto Sans, carries all seven scripts at the same weight and voice.\n\nDensity is low and deliberate: one large title, a few soft cards, one primary action. Colour is spent on meaning, not mood: teal means \"act here\" or \"this one is selected\", amber means \"please check\", red means \"something went wrong\". The single dramatic moment is the listening screen, where the app drops to a calm dark teal stage and concentric rings breathe with the live voice level. The user chose this category-standard world over decorative regional theming and over cold hospital blue.",
+    "overview": "A clean phone health app, played straight, in the company of Apple Health and Medisafe. White ground, slate ink, one teal, and nothing that performs. Every screen answers three questions at a glance: whose card is open, what to take next, and where to press to speak. The system is built for older eyes and hands first: body text is 18px (the root is set to 18px so 1rem is 18px), every control is at least 48px and buttons 56px, and one font family, Noto Sans, carries all seven scripts at the same weight and voice.\n\nDensity is low and deliberate: one large title, a few soft cards, one primary action. Colour is spent on meaning, not mood: teal means \"act here\" or \"this one is selected\", amber means \"please check\", red means \"something went wrong\". The single dramatic moment is the listening screen, where the app drops to a calm dark teal stage and concentric rings breathe with the live voice level. The user chose this category-standard world over decorative regional theming and over cold hospital blue.",
     "keyCharacteristics": [
       "White ground, slate ink, one teal brand colour; amber only for doubt, red only for errors.",
       "Noto Sans in every script, 18px body, bold 700 titles with slight negative tracking.",
       "Soft rounded cards (24px) and buttons (16px), pills for choices and tags.",
-      "Flat by default; one soft two-layer shadow lifts primary buttons, plan cards and icon tiles.",
+      "Flat by default; cards are hairline-bordered with no shadow, and one soft two-layer shadow lifts only the primary button.",
       "2px rounded line icons, initial-circle avatars with one fixed tone per person.",
       "A bottom tab bar of four; a dark stage only while the app listens.",
-      "Every control presses in (scale 0.94 to 0.98, 120ms ease-out); everything rests under reduced motion."
+      "Every control presses in (scale 0.94 to 0.98, 120ms ease-out); screens push, pop and fade, and reduced motion keeps cross-fades only."
     ],
     "rules": [
       {
         "name": "The One Voice Rule",
         "body": "Teal is the only brand colour. Any new action, selection or progress state uses teal or teal deep; no second accent.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Selected Style Rule",
+        "body": "Anything selected (language chips and tiles, relation and sex chips, segments) is a teal border on teal mist with teal-deep text. Solid teal is kept for the primary action, so a selection never looks like a button to press.",
         "section": "colors"
       },
       {
@@ -676,11 +771,11 @@
       {
         "name": "The Time Of Day Rule",
         "section": "colors",
-        "body": "Each part of the day has one gentle colour so a glance tells morning from night: gold sun (morning), sun on pale sky (afternoon), violet sunset (evening), indigo moon (night), from --time-* in src/styles/tokens.css. Used only on the time icon (TimeTile and the icon in a time chip), the heading of that part of the day's group in Medicines, and the tint and border of the next-dose card. Buttons stay teal. No orange or red, so it is never read as please-check (amber) or an error (red); the time's name always sits beside its colour."
+        "body": "Each part of the day has one gentle colour, so a glance tells morning from night: a gold sun for morning, a sun on pale sky for afternoon, a violet sunset for evening, an indigo moon for night (`--time-*` in `src/styles/tokens.css`; morning ink is `#6f5c00`, a yellow-gold kept clear of the amber please-check). It appears only on the time icon (`TimeTile`, and the icon inside a time chip), on the heading of that part of the day's group in Medicines, and as the tint and border of the next-dose card. Buttons stay teal. The palette has no orange or red, so it is never mistaken for \"please check\" (amber) or an error (red), and the time's name always sits beside its colour."
       },
       {
         "name": "The One Language Per Screen Rule",
-        "body": "Every screen is in exactly one language, with no caption in a second language. Home, Settings and set-up use the language chosen at set-up; screens about one person (recording, the read-back, a saved visit, their visits and medicines) use that person's language, title bar and tab bar included; the Doctor card is always English. Medicine names stay in English everywhere. Whatever language the doctor speaks, the plan is translated into the person's language (and kept in English for someone set to English). Controls also carry their English name for screen readers and test tools, never shown.",
+        "body": "Every screen is in exactly one language, with no caption in a second language. Home, Settings and onboarding use the language chosen at set-up; screens the doctor holds (listening, sample, photo, processing, retry, problem) and the Doctor card are English; from the read-back on (read-back, a saved visit, their visits and medicines) the person's language, title bar and tab bar included. Medicine names stay in English everywhere. Whatever language the doctor speaks, the plan is translated into the person's language (and kept in English for someone set to English). Controls also carry their English name for screen readers and test tools, never shown.",
         "section": "typography"
       },
       {
@@ -694,21 +789,27 @@
         "section": "typography"
       },
       {
+        "name": "The Body Owns The Rhythm Rule",
+        "body": "Each screen body (`.body` in `src/components/app/app.module.css`) is a flex column with `--block-gap` (24px) between its blocks; `.section` keeps a heading and what it heads `--group-gap` (12px) apart. No block sets its own outer margin.",
+        "section": "layout"
+      },
+      {
         "name": "The Thumb Floor Rule",
-        "body": "Primary buttons are 56 to 60px tall and full width; pill controls and secondary taps are at least 48px; list rows 72 to 76px.",
+        "body": "Buttons are 56px tall (`--touch`) and full width; pills, icon buttons and every other tap are at least 48px (`--touch-sm`); list rows at least 72px.",
         "section": "layout"
       },
       {
         "name": "The Flat-By-Default Rule",
-        "body": "Tinted cards (cool surface, teal mist, amber wash) carry no shadow. A shadow means \"this is the action\" or \"this is the record\".",
+        "body": "Tinted cards (cool surface, teal mist, amber wash) carry no shadow. Nor do cards: a shadow means \"this is the action\".",
         "section": "elevation"
       }
     ],
     "dos": [
       "**Do** use teal for the one primary action on a screen and for selection; teal deep for its pressed state and for teal text on light grounds.",
-      "**Do** keep body text at 18px and controls at 48px or more (56 to 60px for primary actions).",
+      "**Do** keep body text at 18px and controls at 48px or more (56px for buttons).",
       "Do keep each screen in one language; only medicine names stay in English.",
-      "**Do** give every control press feedback (scale 0.94 to 0.98, 120ms, `cubic-bezier(0.22, 1, 0.36, 1)`), and let every animation rest under reduced motion.",
+      "**Do** give every control press feedback (scale 0.94 to 0.98, `--dur-feedback` 120ms, `--ease-out`); use `--dur-state` 200ms for state changes, `--dur-screen-in`/`-out` 240/160ms for screens, `--dur-focal` 440ms with `--ease-arrive` for the one focal moment; under reduced motion keep cross-fades only.",
+      "**Do** let `.body` and `.section` space a screen; never add outer margins to blocks.",
       "**Do** draw icons as 24px, 2px-stroke rounded line SVGs, and mark taken or saved with a drawn teal check.",
       "**Do** build only from the tokens in `src/styles/tokens.css`.",
       "Do group today's doses by part of the day, each group headed by its coloured TimeTile, name and progress.",
@@ -720,6 +821,7 @@
       "**Don't** introduce a second font family, a second accent colour, or green for success.",
       "**Don't** put shadows on tinted cards, or use the teal glow anywhere but the Speak button.",
       "**Don't** use the dark stage outside recording.",
+      "**Don't** fill a selected choice, or a playing Hear button, with solid teal; only the primary action is solid teal.",
       "**Don't** put Ink 3 text on cool surface; it falls below AA there.",
       "Don't put time-of-day colour on buttons, rows or text other than the group heading and the next-dose card."
     ]
