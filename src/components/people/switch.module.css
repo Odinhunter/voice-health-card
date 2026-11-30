@@ -170,10 +170,27 @@
   transform: rotate(180deg);
 }
 
-/* The family row unfolds under the title bar, full width. */
-.chipPanel {
-  flex: 1 0 100%;
-  padding-top: var(--s-3);
+/* The family drops down from the chip as a short list, right-aligned under it. */
+.chipWrap {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + var(--s-2));
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  min-width: 220px;
+  max-width: min(300px, calc(100vw - 2 * var(--s-5)));
+  padding: var(--s-1);
+  border: var(--line-w) solid var(--c-line);
+  border-radius: var(--r-lg);
+  background: var(--c-bg);
+  box-shadow: var(--shadow-2);
+  transform-origin: top right;
   opacity: 1;
   transform: none;
   transition:
@@ -182,41 +199,74 @@
 }
 
 @starting-style {
-  .chipPanel {
+  .menu {
     opacity: 0;
-    transform: translateY(-4px);
+    transform: translateY(-4px) scale(0.98);
   }
 }
 
-.chipPanel[hidden] {
+.menu[hidden] {
   display: none;
 }
 
+.menuItem,
+.menuItemOn {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--touch);
+  padding: 0 var(--s-3);
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--c-ink);
+  font-size: var(--t-md);
+  font-weight: 600;
+  text-align: left;
+  touch-action: manipulation;
+  transition: background var(--dur-feedback) var(--ease-out);
+}
+
+.menuItemOn {
+  background: var(--c-brand-soft);
+  color: var(--c-brand-strong);
+}
+
+.menuItem:active {
+  background: var(--c-surface);
+}
+
+.menuName {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menuTick {
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .menuItem:hover {
+    background: var(--c-surface);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .chipPanel {
+  .menu {
     transform: none;
   }
 }
 
-/* Unfolded under the chip: the family wraps inside the screen's margins (no
-   row running off the edge), and the chosen person's face keeps a white disc
-   so it does not melt into the selected fill. */
-.chipPanel .row {
-  flex-wrap: wrap;
-  margin: 0;
-  padding: 0;
-  overflow: visible;
-}
-
-.chipPanel .ring {
-  padding: 2px;
-}
-
-.chipPanel .personOn .ring {
+/* The chosen person's face keeps a white disc, so it never melts into the teal fill. */
+.menuItemOn > :first-child,
+.chipOpen > :first-child {
   background: var(--c-bg);
-}
-
-.chipPanel .person,
-.chipPanel .personOn {
-  padding-left: 2px;
 }

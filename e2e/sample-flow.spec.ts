@@ -60,14 +60,14 @@ test("a judge with no key can run the whole sample visit", async ({ page }) => {
 
   // Doctor card (its tab is labelled in Hindi on her screen): always in English.
   await page.getByRole("button", { name: hi("tab.doctor") }).click();
-  await expect(page.getByText("Sunita Sharma")).toBeVisible();
+  await expect(page.getByText("Sunita Sharma").filter({ visible: true })).toBeVisible();
   await expect(page.getByText("name unclear, check prescription")).toBeVisible();
 
   // Ramesh's card shows his own earlier visit, not Sunita's.
   // Whose card: the chip in the title bar unfolds the family row.
   await page.getByRole("button", { name: /Whose card/ }).click();
   await page.getByRole("radio", { name: /Ramesh/ }).click();
-  await expect(page.getByText("Ramesh Sharma")).toBeVisible();
+  await expect(page.getByText("Ramesh Sharma").filter({ visible: true })).toBeVisible();
   await expect(page.getByText("Fever and cough").first()).toBeVisible();
 
   noErrors();

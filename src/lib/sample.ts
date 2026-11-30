@@ -59,7 +59,8 @@ export function sampleEarlierVisit(now: number, personId: string): Visit {
       forWhom: "self",
       speaker: "patient",
       problem: "Fever and cough",
-      problemLocal: null,
+      // Ramesh's screens are Hindi. Hindi below marked for native-speaker review.
+      problemLocal: "बुखार और खांसी",
       medicines: [
         { id: "sample-azithromycin", name: "Azithromycin", strength: "500 mg", timing: ["morning"], food: null, days: 3, nameStatus: "verified" },
         { id: "sample-paracetamol", name: "Paracetamol", strength: "650 mg", timing: ["morning", "afternoon", "night"], food: "after_food", days: 3, nameStatus: "verified" },
