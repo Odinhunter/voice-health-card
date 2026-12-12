@@ -54,6 +54,7 @@ export function InterviewFlow({
   meter,
   onSave,
   onClose,
+  onPapers,
   onSeeCard,
 }: {
   lang: LanguageCode;
@@ -66,6 +67,8 @@ export function InterviewFlow({
   meter: Meter;
   onSave: (bg: Background) => void;
   onClose: () => void;
+  /** Old papers for this person, offered when the interview is done. */
+  onPapers: () => void;
   onSeeCard: () => void;
 }) {
   const [state, dispatch] = useReducer(reduce, null, () => startInterview({ bg: initial, answerer: presetAnswerer, only }));
@@ -486,6 +489,9 @@ export function InterviewFlow({
           <div className={styles.stack}>
             <button type="button" className={appStyles.primaryBtn} onClick={onSeeCard}>
               {t(lang, "hx.seeCard")}
+            </button>
+            <button type="button" className={appStyles.secondaryBtn} onClick={onPapers}>
+              {t(lang, "hx.addPapers")}
             </button>
             <button type="button" className={appStyles.secondaryBtn} onClick={onClose}>
               {t(lang, "hx.done")}

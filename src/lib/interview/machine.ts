@@ -103,10 +103,18 @@ export function isChild(person: Person, now: number): boolean {
   return age !== null && age < 14;
 }
 
-/** Who answers is asked only when it is not obvious: a child always has a family member answering. */
-export function defaultAnswerer(person: Person, ownerName: string | null, isOwner: boolean, now: number): Answerer | null {
+/**
+ * Who answers is asked only when it is not obvious: a child always has a
+ * family member answering, and an interview carried on later keeps whoever
+ * answered before (from the latest answered topic), instead of asking again.
+ */
+export function defaultAnswerer(person: Person, ownerName: string | null, isOwner: boolean, now: number, bg: Background | null = null): Answerer | null {
   if (isOwner) return { by: "self", name: null };
   if (isChild(person, now)) return { by: "family", name: ownerName };
+  const last = Object.values(bg?.topics ?? {})
+    .filter((s) => s?.source && s.source.via !== "sample" && s.source.via !== "paper")
+    .sort((a, b) => (b?.at ?? 0) - (a?.at ?? 0))[0]?.source;
+  if (last) return last.by === "self" ? { by: "self", name: null } : { by: "family", name: last.answerer ?? ownerName };
   return null;
 }
 

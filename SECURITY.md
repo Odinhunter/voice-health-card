@@ -24,6 +24,8 @@ rather than opening a public issue.
   which can echo patient speech, are never logged or returned.
 - **Health data stays on the phone.** Patient records, audio and photos are
   stored in the browser on the patient's device. The server keeps nothing.
+  Photos of old papers are shrunk and re-encoded on the phone first, which
+  strips location and other metadata, then sent one page at a time to be read.
 - **Strict browser policy.** Every page sends a Content-Security-Policy with a
   fresh nonce per request, so injected markup cannot run scripts. The app
   cannot be framed by other sites, and only the microphone and camera are

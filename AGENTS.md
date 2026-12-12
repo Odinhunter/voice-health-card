@@ -34,6 +34,7 @@ No API key, account or typing is needed (sample mode).
 - `src/app/api/`: the only routes that call Sarvam (speech, text, photo reading); keys are read only in `src/lib/server/config.ts`
 - `src/lib/evidence.ts`: every extracted value must quote the transcript or it is dropped (no invented doses)
 - Health history: `src/lib/background/` (schema, word lists, quote checks, Doctor card lines), `src/lib/interview/` (the interview as a pure state machine, and answers read in code with no AI call), `src/components/app/interview/` (screens), `src/app/api/interview/turn` (reads one spoken answer)
+- Old papers: `src/lib/papers/` (schema, and the code checks on every reading: dates, names, printed ranges), `src/components/app/papers/` (screens and the reading queue), `src/app/api/papers/read` (reads one page)
 - `src/lib/medicine-match.ts`, `src/lib/server/medicines.json`: matching spoken names to about 2,100 common Indian medicines
 - `tests/` (Vitest) and `e2e/` (Playwright); `npm run check`, `npm run build`, `npm run e2e`
 - `PRODUCT.md` (who it is for and why), `DESIGN.md` (design system), `CLAUDE.md` (project rules)

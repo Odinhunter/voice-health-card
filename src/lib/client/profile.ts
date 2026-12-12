@@ -1,6 +1,7 @@
 import type { LanguageCode } from "@/lib/languages";
 import { makePerson, type Person, type PersonInput } from "@/lib/people";
-import { sampleBackground } from "@/lib/sample-background";
+import { samplePapers } from "@/lib/sample-papers";
+import { sampleBackgrounds } from "@/lib/sample-background";
 import { isSampleId, sampleFamily, SAMPLE_OWNER_ID } from "@/lib/sample-family";
 import type { Settings } from "@/lib/types";
 import * as db from "./db";
@@ -37,9 +38,12 @@ export async function addSampleFamily(uiLanguage: LanguageCode): Promise<void> {
   // Visits already there (perhaps a sample the user ran again) are kept as they are.
   const savedVisits = new Set((await db.loadVisits(null)).map((v) => v.id));
   for (const visit of visits) if (!savedVisits.has(visit.id)) await db.saveVisit(visit);
-  // Ramesh's health history, unless one is already there.
-  const history = sampleBackground(Date.now());
-  if (!(await db.loadBackgrounds()).some((b) => b.personId === history.personId)) await db.saveBackground(history);
+  // The sample health histories, unless one is already there for that person.
+  const savedHistories = new Set((await db.loadBackgrounds()).map((b) => b.personId));
+  for (const history of sampleBackgrounds(Date.now())) if (!savedHistories.has(history.personId)) await db.saveBackground(history);
+  // Ramesh's sample lab report, unless it is already there.
+  const savedPapers = new Set((await db.loadPapers()).map((p) => p.id));
+  for (const paper of samplePapers(Date.now())) if (!savedPapers.has(paper.id)) await db.savePaper(paper);
   const settings = await db.loadSettings();
   const next: Settings = {
     ...settings,

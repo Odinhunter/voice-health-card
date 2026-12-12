@@ -1,5 +1,6 @@
 import type { LanguageCode } from "@/lib/languages";
 import { BackgroundItemSchema, type BackgroundItem, type ItemTopic } from "@/lib/background/schema";
+import { PaperReadingSchema, type PaperReading } from "@/lib/papers/schema";
 import { PlanSchema, type Plan } from "@/lib/plan";
 import { cacheSpeech, getCachedSpeech } from "./db";
 
@@ -162,4 +163,13 @@ export async function readPrescription(jpeg: Blob): Promise<PrescriptionReading>
       .filter((m) => m.name),
     diagnosis: str(body.diagnosis),
   };
+}
+
+/** Reads one page of an old paper (a JPEG). The reading is checked again here before it is trusted. */
+export async function readPaperPage(jpeg: Blob): Promise<PaperReading> {
+  const res = await request("/api/papers/read", { method: "POST", headers: { "Content-Type": "image/jpeg" }, body: jpeg, signal: AbortSignal.timeout(58_000) });
+  const body = (await res.json()) as { reading?: unknown };
+  const parsed = PaperReadingSchema.safeParse(body.reading);
+  if (!parsed.success) throw new ApiError("upstream_error");
+  return parsed.data;
 }

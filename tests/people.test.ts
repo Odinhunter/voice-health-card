@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ageFrom, birthYearFromAge, initialOf, makePerson, PersonInputSchema, personTone, sortPeople, type Person } from "@/lib/people";
+import { ageFrom, birthYearFromAge, initialOf, makePerson, PersonInputSchema, personAge, personTone, sortPeople, type Person } from "@/lib/people";
 import { sampleFamily, SAMPLE_ELDER_ID, SAMPLE_OWNER_ID } from "@/lib/sample-family";
 
 const now = new Date(2026, 10, 29, 12, 0, 0).getTime();
@@ -71,5 +71,11 @@ describe("sample family", () => {
     expect(a.people.map((p) => p.id)).toEqual(b.people.map((p) => p.id));
     expect(a.people[0]).toMatchObject({ id: SAMPLE_OWNER_ID, relation: "self", language: "hi-IN", sample: true });
     expect(a.visits.map((v) => v.personId)).toEqual([SAMPLE_OWNER_ID, SAMPLE_OWNER_ID, SAMPLE_OWNER_ID, SAMPLE_ELDER_ID]);
+  });
+  it("has a birthday for everyone, so ages are exact", () => {
+    const { people } = sampleFamily("en-IN", now);
+    expect(people.map((p) => p.name)).toEqual(["Lakshmi Sharma", "Ramesh Sharma", "Rohan Sharma", "Aarav"]);
+    expect(people.map((p) => personAge(p, now))).toEqual([58, 82, 34, 9]);
+    for (const p of people) expect(p.birthDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 });

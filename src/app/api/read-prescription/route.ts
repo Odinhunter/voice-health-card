@@ -3,6 +3,7 @@ import { isJpeg, readPrescription } from "@/lib/server/prescription";
 import { withSarvam } from "@/lib/server/route-helpers";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 // The browser shrinks photos to about 1600 px before upload, well under this.
 const MAX_BYTES = 4 * 1024 * 1024;

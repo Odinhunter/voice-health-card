@@ -10,6 +10,9 @@ import type { Visit } from "@/lib/types";
 import styles from "../app.module.css";
 import { Icon, SourceDot } from "../ui";
 import { withBase } from "@/lib/base-path";
+import { medicineLabel, nameCheck, paperReading, sortPapers } from "@/lib/papers/check";
+import type { Paper, PaperKind } from "@/lib/papers/schema";
+import { PaperImage } from "../papers/PaperImage";
 
 /**
  * One screen for the next doctor. Always in English, whatever language the
@@ -24,6 +27,11 @@ const FOOD_WORD = {
   empty_stomach: "empty stomach",
 } as const;
 const SEX_WORD = { F: "Female", M: "Male", other: "Other" } as const;
+const PAPER_WORD: Record<PaperKind, string> = { prescription: "Prescription", lab: "Test report", discharge: "Hospital paper", other: "Paper" };
+const dayDate = (iso: string) => {
+  const [y, m, d] = iso.split("-").map(Number);
+  return shortDate.format(new Date(y, m - 1, d));
+};
 const SAID_BY: Record<Speaker, string> = {
   doctor: "Doctor said",
   patient: "Patient said",
@@ -59,6 +67,7 @@ export function DoctorCardView({
   person,
   visits,
   background = null,
+  papers = [],
   now,
   onPlay,
   heading: H = "h2",
@@ -68,12 +77,17 @@ export function DoctorCardView({
   visits: Visit[];
   /** This person's health history, if any. */
   background?: Background | null;
+  /** This person's old papers; only those the family checked are shown. */
+  papers?: Paper[];
   now: number;
   onPlay: (visit: Visit) => void;
   /** h3 when the card is shown inside another page (the front page's preview). */
   heading?: "h2" | "h3";
 }) {
   const card = buildDoctorCard(visits, now);
+  const reports = sortPapers(papers.filter((p) => p.status === "confirmed"));
+  const unchecked = papers.filter((p) => p.status !== "confirmed").length;
+  const [paperShown, setPaperShown] = useState<string | null>(null);
   const history = cardHistory(background, card.takingNow);
   const hasHistory = history.sections.length > 0;
   // When every history line has the same source, it is said once under the heading.
@@ -198,6 +212,67 @@ export function DoctorCardView({
               </li>
             ))}
           </ul>
+        </section>
+      )}
+
+      {(reports.length > 0 || unchecked > 0) && (
+        <section className={styles.dcSection} aria-labelledby="dc-reports">
+          <H id="dc-reports" className={styles.dcTitle}>
+            From reports
+          </H>
+          <p className={styles.dcSource}>Read by machine from photos the family checked. See the original.</p>
+          <ul className={styles.dcList}>
+            {reports.map((paper) => {
+              const r = paperReading(paper);
+              const date = paper.date ?? r?.date ?? null;
+              const name = r?.patientName ?? null;
+              const mismatch = name && person ? nameCheck(name, person.name) === "mismatch" : false;
+              return (
+                <li key={paper.id} className={styles.dcVisit}>
+                  <p className={styles.dcVisitHead}>
+                    <span className={styles.dcVisitDate}>{date ? dayDate(date) : "Date not clear"}</span>{" "}
+                    {PAPER_WORD[paper.kind ?? r?.kind ?? "other"]}
+                    {r?.facility ? ` · ${r.facility}` : ""}
+                  </p>
+                  {mismatch && <p className={styles.dcMedDetail}><span className={styles.dcFlag}>name on paper: {name}; family says it is theirs</span></p>}
+                  {r && r.tests.length > 0 && (
+                    <ul className={styles.dcList}>
+                      {r.tests.map((tst, i) => {
+                        const level = tst.outside ?? tst.flag;
+                        return (
+                          <li key={i} className={styles.dcNote}>
+                            <span className={styles.dcMedName}>
+                              {tst.name}: {tst.value}
+                              {tst.unit ? ` ${tst.unit}` : ""}
+                              {level && <span className={styles.dcFlag}>{level === "high" ? "high" : "low"} for printed range</span>}
+                              {tst.unclear && <span className={styles.dcFlag}>unclear, see photo</span>}
+                            </span>
+                            {tst.range && <span className={styles.dcMedDetail}>Range on report: {tst.range}</span>}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                  {r && r.diagnoses.length > 0 && <p className={styles.dcMedDetail}>Diagnosis on paper: {r.diagnoses.join("; ")}</p>}
+                  {r && r.medicines.length > 0 && (
+                    <p className={styles.dcMedDetail}>Medicines on paper: {r.medicines.map(medicineLabel).join(", ")}</p>
+                  )}
+                  {r && r.procedures.length > 0 && <p className={styles.dcMedDetail}>Procedures on paper: {r.procedures.join("; ")}</p>}
+                  <div className={styles.dcActions}>
+                    <button type="button" className={styles.dcBtn} onClick={() => setPaperShown(paperShown === paper.id ? null : paper.id)} aria-expanded={paperShown === paper.id}>
+                      <Icon name="camera" size={16} /> Original
+                    </button>
+                  </div>
+                  {paperShown === paper.id && <PaperImage paper={paper} index={0} className={styles.paperImg} alt={`${PAPER_WORD[paper.kind ?? "other"]} photo`} />}
+                </li>
+              );
+            })}
+          </ul>
+          {unchecked > 0 && (
+            <p className={styles.dcMuted}>
+              {unchecked} more {unchecked === 1 ? "paper" : "papers"} not yet checked by the family
+            </p>
+          )}
         </section>
       )}
 

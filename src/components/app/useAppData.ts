@@ -9,6 +9,7 @@ import type { Background } from "@/lib/background/schema";
 import { sortPeople, type Person } from "@/lib/people";
 import type { Dose } from "@/lib/schedule";
 import { DEFAULT_SETTINGS, type DoseTaken, type Settings, type Visit } from "@/lib/types";
+import { usePapers } from "./papers/usePapers";
 
 /**
  * Everything the app remembers on this phone, loaded once, plus whether live
@@ -24,6 +25,8 @@ export function useAppData() {
   // Null until the server has said whether live speech is on.
   const [liveState, setLive] = useState<boolean | null>(null);
   const live = liveState === true;
+  const paperQueue = usePapers(live, liveState !== null);
+  const { reloadPapers, forgetPapers } = paperQueue;
   // The latest settings, so two quick updates never overwrite each other.
   const settingsRef = useRef<Settings>(DEFAULT_SETTINGS);
   const applySettings = useCallback((next: Settings) => {
@@ -52,12 +55,13 @@ export function useAppData() {
       setVisits(v);
       setTaken(d);
       setBackgrounds(b);
+      await reloadPapers();
       setReady(true);
     })();
     return () => {
       cancelled = true;
     };
-  }, [applySettings]);
+  }, [applySettings, reloadPapers]);
 
   const updateSettings = useCallback(
     async (patch: Partial<Settings>) => {
@@ -92,8 +96,9 @@ export function useAppData() {
       setTaken((ds) => ds.filter((d) => !gone.has(d.key.split(":")[0])));
       setPeople((ps) => ps.filter((p) => p.id !== personId));
       setBackgrounds((bs) => bs.filter((b) => b.personId !== personId));
+      forgetPapers(personId);
     },
-    [taken, visits],
+    [forgetPapers, taken, visits],
   );
 
   const dropSampleFamily = useCallback(async () => {
@@ -104,8 +109,9 @@ export function useAppData() {
     setVisits(v);
     setTaken(d);
     setBackgrounds(b);
+    await reloadPapers();
     return next;
-  }, [applySettings]);
+  }, [applySettings, reloadPapers]);
 
   /** Saves a health history (the interview saves after every change, so nothing said is lost). */
   const saveBackground = useCallback(async (bg: Background) => {
@@ -164,7 +170,8 @@ export function useAppData() {
     setVisits([]);
     setTaken([]);
     setBackgrounds([]);
-  }, [applySettings]);
+    await reloadPapers();
+  }, [applySettings, reloadPapers]);
 
   const owner = useMemo(() => people.find((p) => p.id === settings.ownerId) ?? null, [people, settings.ownerId]);
   const activePerson = useMemo(
@@ -181,6 +188,7 @@ export function useAppData() {
     taken,
     backgrounds,
     saveBackground,
+    ...paperQueue,
     deleteBackground,
     live,
     liveKnown: liveState !== null,
