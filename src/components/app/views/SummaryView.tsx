@@ -27,6 +27,7 @@ export function SummaryView({
   onPlayRecording,
   onToday,
   onHome,
+  onCheck,
 }: {
   lang: LanguageCode;
   visit: Visit;
@@ -39,6 +40,8 @@ export function SummaryView({
   onPlayRecording: (() => void) | null;
   onToday: () => void;
   onHome: () => void;
+  /** Opens the check sheet for an unclear medicine name. */
+  onCheck: (medicineId: string) => void;
 }) {
   const doctor = isDoctorSaid(visit.plan.speaker);
   const hasPhoto = !!(visit.photo || visit.photoUrl);
@@ -110,7 +113,7 @@ export function SummaryView({
         </span>
         {visit.sample && <span className={styles.metaPill}>{t(lang, "sampleMode")}</span>}
       </p>
-      <PlanCard plan={visit.plan} lang={lang} course={{ startedAt: visit.createdAt, now }} />
+      <PlanCard plan={visit.plan} lang={lang} course={{ startedAt: visit.createdAt, now }} onCheck={onCheck} />
       {(hasPhoto || onPlayRecording) && (
         <div className={styles.inlineActions} lang={htmlLang(lang)}>
           {hasPhoto && (

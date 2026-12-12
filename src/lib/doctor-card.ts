@@ -22,6 +22,8 @@ export interface CardMedicine {
   /** "self", or who else this visit was for ("mother"). */
   forWhom: string;
   nameStatus: Medicine["nameStatus"];
+  /** When the family compared an unclear name with the paper, if they did. */
+  checkedAt: number | null;
 }
 
 export interface CardNote {
@@ -71,6 +73,7 @@ export function buildDoctorCard(visits: readonly Visit[], now: number): DoctorCa
       speaker: visit.plan.speaker,
       forWhom: visit.plan.forWhom,
       nameStatus: medicine.nameStatus,
+      checkedAt: medicine.checkedAt ?? null,
     };
   });
 

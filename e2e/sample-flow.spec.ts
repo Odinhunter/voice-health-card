@@ -118,3 +118,49 @@ test("a tick is drawn once, not again when Medicines is reopened", async ({ page
   const animation = await page.getByRole("img", { name: /Taken/ }).first().evaluate((el) => getComputedStyle(el).animationName);
   expect(animation).toBe("none");
 });
+
+test("an unclear name can be checked against the paper, undone, and the doctor still sees it was unclear", async ({ page }) => {
+  const noErrors = watchForErrors(page);
+  const shots = process.env.CAPTURE_DIR;
+  if (shots) await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/app?sample=1");
+  await page.getByRole("button", { name: "Medicines", exact: true }).click();
+
+  // "Please check" opens the sheet with the prescription photo.
+  await page.getByRole("button", { name: en("pleaseCheck") }).first().click();
+  const sheet = page.getByRole("dialog", { name: en("checkTitle") });
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByRole("img")).toBeVisible();
+  if (shots) await page.waitForTimeout(600);
+  if (shots) await page.screenshot({ path: `${shots}/check-sheet.png` });
+
+  // Yes: every Metformin row turns to "Checked", and it survives a reload.
+  await sheet.getByRole("button", { name: en("checkYes") }).click();
+  await expect(sheet).toHaveCount(0);
+  await expect(page.getByRole("button", { name: en("pleaseCheck") })).toHaveCount(0);
+  await page.reload();
+  await page.getByRole("button", { name: "Medicines", exact: true }).click();
+  await expect(page.getByRole("button", { name: en("checkedTag") }).first()).toBeVisible();
+  if (shots) await page.waitForTimeout(600);
+  if (shots) await page.screenshot({ path: `${shots}/check-medicines.png` });
+
+  // The doctor card keeps the doubt, with the family's check beside it.
+  await page.getByRole("button", { name: en("tab.doctor") }).click();
+  await expect(page.getByText(/name unclear on photo; family checked the paper/)).toBeVisible();
+  if (shots) await page.waitForTimeout(600);
+  if (shots) await page.screenshot({ path: `${shots}/check-doctor.png`, fullPage: true });
+  if (shots) {
+    await page.getByRole("heading", { name: "Visits" }).last().evaluate((el) => el.scrollIntoView());
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: `${shots}/check-doctor-visits.png` });
+  }
+
+  // Undo brings "Please check" back.
+  await page.getByRole("button", { name: "Medicines", exact: true }).click();
+  await page.getByRole("button", { name: en("checkedTag") }).first().click();
+  await page.getByRole("dialog").getByRole("button", { name: en("undo") }).click();
+  await expect(page.getByRole("button", { name: en("pleaseCheck") }).first()).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  noErrors();
+});

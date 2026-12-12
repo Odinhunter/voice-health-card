@@ -41,11 +41,27 @@ export function SourceDot({ doctor }: { doctor: boolean }) {
   return <span className={doctor ? styles.dotSolid : styles.dotHollow} aria-hidden="true" />;
 }
 
-export function CheckTag({ lang }: { lang: LanguageCode }) {
+/**
+ * The amber "Please check" on an unclear medicine name. With onCheck it is a
+ * button that opens the check sheet; once the family has compared the name
+ * with the paper it turns into a quiet "Checked".
+ */
+export function CheckTag({ lang, checked = false, onCheck }: { lang: LanguageCode; checked?: boolean; onCheck?: () => void }) {
+  const k = checked ? "checkedTag" : "pleaseCheck";
+  const className = checked ? styles.checkedTag : styles.checkTag;
+  if (!onCheck) {
+    return (
+      <span className={className}>
+        <span lang={htmlLang(lang)}>{t(lang, k)}</span>
+      </span>
+    );
+  }
   return (
-    <span className={styles.checkTag}>
-      <span lang={htmlLang(lang)}>{t(lang, "pleaseCheck")}</span>
-    </span>
+    <button type="button" className={`${className} ${styles.checkTagBtn}`} onClick={onCheck} aria-haspopup="dialog" aria-label={both(lang, k)}>
+      {checked && <Icon name="check" size={16} />}
+      <span lang={htmlLang(lang)}>{t(lang, k)}</span>
+      {!checked && <Icon name="chevron" size={16} />}
+    </button>
   );
 }
 

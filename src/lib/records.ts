@@ -124,7 +124,8 @@ function medicineLine(m: Medicine): string {
   if (when) parts.push(when);
   if (m.food) parts.push(m.food.replace(/_/g, " "));
   parts.push(m.days ? `${m.days} days` : "duration not said");
-  const flag = m.nameStatus === "unclear" ? "  [please check the name]" : "";
+  const flag =
+    m.nameStatus !== "unclear" ? "" : m.checkedAt ? "  [name unclear; family checked the paper]" : "  [please check the name]";
   return `- ${parts.join(", ")}${flag}`;
 }
 

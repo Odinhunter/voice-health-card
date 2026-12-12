@@ -62,6 +62,14 @@ export function dosesForDay(visits: readonly Visit[], dayMs: number, meals: Meal
   return doses.sort((a, b) => a.at - b.at || a.medicine.name.localeCompare(b.medicine.name));
 }
 
+/** A dose not taken this long after its time counts as missed. */
+export const MISSED_AFTER_MS = 3 * 60 * 60 * 1000;
+
+/** Not taken and more than three hours late: shown as missed, but it can still be marked taken. */
+export function isMissed(dose: Dose, now: number, done: ReadonlySet<string>): boolean {
+  return !done.has(dose.key) && dose.at < now - MISSED_AFTER_MS;
+}
+
 /**
  * The dose to show first: the earliest one today that is not taken yet (doses
  * missed more than 3 hours ago drop off), otherwise tomorrow's first dose.
@@ -73,7 +81,7 @@ export function nextDose(
   meals: MealTimes,
 ): { dose: Dose; tomorrow: boolean } | null {
   const done = new Set(taken.map((t) => t.key));
-  const today = dosesForDay(visits, now, meals).filter((d) => !done.has(d.key) && d.at >= now - 3 * 60 * 60 * 1000);
+  const today = dosesForDay(visits, now, meals).filter((d) => !done.has(d.key) && d.at >= now - MISSED_AFTER_MS);
   if (today.length > 0) return { dose: today[0], tomorrow: false };
   const tomorrow = dosesForDay(visits, now + DAY_MS, meals).filter((d) => !done.has(d.key));
   return tomorrow.length > 0 ? { dose: tomorrow[0], tomorrow: true } : null;

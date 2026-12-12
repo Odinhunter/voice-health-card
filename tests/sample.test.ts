@@ -5,7 +5,7 @@ import { t } from "@/i18n";
 import { LANGUAGE_CODES } from "@/lib/languages";
 import { PlanSchema } from "@/lib/plan";
 import { readbackText, reminderText } from "@/lib/readback";
-import { SAMPLE_DOCTOR_TEXT, SAMPLE_REPLY_TEXT, sampleEarlierVisit, samplePlan, samplePlanCorrected } from "@/lib/sample";
+import { SAMPLE_DOCTOR_TEXT, SAMPLE_REPLY_TEXT, sampleEarlierVisit, sampleHistory, samplePlan, samplePlanCorrected } from "@/lib/sample";
 import manifest from "@/lib/sample-audio.json";
 
 const files = (manifest as { files: Record<string, string> }).files;
@@ -14,6 +14,7 @@ describe("sample consultation", () => {
   it("is a valid plan in every language", () => {
     for (const code of LANGUAGE_CODES) expect(PlanSchema.safeParse(samplePlan(code)).success).toBe(true);
     for (const code of LANGUAGE_CODES) expect(PlanSchema.safeParse(sampleEarlierVisit(Date.now(), "p1", code).plan).success).toBe(true);
+    for (const code of LANGUAGE_CODES) for (const v of sampleHistory(Date.now(), "p1", code)) expect(PlanSchema.safeParse(v.plan).success).toBe(true);
   });
 
   it("has recorded audio for exactly the sentences the app will say", () => {

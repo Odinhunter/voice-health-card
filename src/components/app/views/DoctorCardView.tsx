@@ -59,6 +59,7 @@ export function DoctorCardView({
   now,
   onPlay,
   heading: H = "h2",
+  showDate = true,
 }: {
   person: Person | null;
   /** This person's visits only. */
@@ -67,6 +68,8 @@ export function DoctorCardView({
   onPlay: (visit: Visit) => void;
   /** h3 when the card is shown inside another page (the front page's preview). */
   heading?: "h2" | "h3";
+  /** False in the front page's picture, which is drawn at a fixed date that would soon look stale. */
+  showDate?: boolean;
 }) {
   const card = buildDoctorCard(visits, now);
   const [photo, setPhoto] = useState<{ id: string; src: string } | null>(null);
@@ -107,7 +110,7 @@ export function DoctorCardView({
         <div className={styles.dcWho}>
           <p className={styles.dcName}>{person?.name ?? "Name not given"}</p>
           <p className={styles.dcFacts}>{facts}</p>
-          <p className={styles.dcDate}>As of {formatDate(now)}</p>
+          {showDate && <p className={styles.dcDate}>As of {formatDate(now)}</p>}
         </div>
       </div>
 
@@ -124,7 +127,14 @@ export function DoctorCardView({
               <li key={m.key} className={styles.dcMed}>
                 <span className={styles.dcMedName}>
                   {m.name} {m.strength ?? <span className={styles.dcMissing}>strength not said</span>}
-                  {m.nameStatus === "unclear" && <span className={styles.dcFlag}>name unclear, check prescription</span>}
+                  {/* A family check never hides the doubt: the doctor still sees the name was unclear. */}
+                  {m.nameStatus === "unclear" && (
+                    <span className={styles.dcFlag}>
+                      {m.checkedAt
+                        ? `name unclear on photo; family checked the paper on ${formatDate(m.checkedAt)}`
+                        : "name unclear, check prescription"}
+                    </span>
+                  )}
                   {m.nameStatus === "verified" && <span className={styles.dcOk}>matches photo</span>}
                 </span>
                 <span className={styles.dcMedDetail}>
@@ -157,7 +167,7 @@ export function DoctorCardView({
 
       <section className={styles.dcSection} aria-labelledby="dc-visits">
         <H id="dc-visits" className={styles.dcTitle}>
-          Earlier visits
+          Visits
         </H>
         {card.visits.length === 0 ? (
           <p className={styles.dcEmpty}>No visits recorded</p>
@@ -183,8 +193,9 @@ export function DoctorCardView({
                         .join(", ")}
                       {cv.medicines.some((m) => m.stillTaking) && (
                         <span className={styles.dcMuted}>
-                          {cv.medicines.some((m) => !m.stillTaking) ? "; " : ""}
-                          {cv.medicines.filter((m) => m.stillTaking).length} in Taking now
+                          {cv.medicines.every((m) => m.stillTaking)
+                            ? "Medicines listed under Taking now"
+                            : `; ${cv.medicines.filter((m) => m.stillTaking).length} more under Taking now`}
                         </span>
                       )}
                     </p>

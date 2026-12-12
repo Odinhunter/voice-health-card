@@ -2,7 +2,7 @@ import { t } from "@/i18n";
 import { formatTime, medicineLabel } from "@/lib/format";
 import { htmlLang, type LanguageCode } from "@/lib/languages";
 import { TIMINGS } from "@/lib/plan";
-import { dosesForDay, nextDose, type Dose } from "@/lib/schedule";
+import { dosesForDay, isMissed, nextDose, type Dose } from "@/lib/schedule";
 import type { DoseTaken, MealTimes, Visit } from "@/lib/types";
 import styles from "../app.module.css";
 import { both, CheckTag, Icon, TimeTile } from "../ui";
@@ -17,6 +17,7 @@ export function TodayView({
   onHear,
   onTaken,
   isJustTaken,
+  onCheck,
 }: {
   /** The person's own language: they are the one taking the medicine. */
   lang: LanguageCode;
@@ -28,6 +29,8 @@ export function TodayView({
   onTaken: (dose: Dose) => void;
   /** True for a dose marked taken a moment ago; only that tick is drawn. */
   isJustTaken: (key: string) => boolean;
+  /** Opens the check sheet for an unclear medicine name. */
+  onCheck: (visitId: string, medicineId: string) => void;
 }) {
   const next = nextDose(visits, taken, now, meals);
   const doneKeys = new Set(taken.map((d) => d.key));
@@ -79,19 +82,28 @@ export function TodayView({
                     {doses.map((d) => {
                       const done = doneKeys.has(d.key);
                       const isNow = d.key === nowKey;
+                      const missed = isMissed(d, now, doneKeys);
                       return (
-                        <li key={d.key} className={done ? styles.doseRowTaken : isNow ? styles.doseRowNow : styles.doseRow}>
+                        <li
+                          key={d.key}
+                          className={done ? styles.doseRowTaken : isNow ? styles.doseRowNow : missed ? styles.doseRowMissed : styles.doseRow}
+                        >
                           <span className={styles.doseRowText}>
                             <span className={styles.doseRowName} lang="en">
                               {medicineLabel(d.medicine)}
                             </span>
                             {d.medicine.nameStatus === "unclear" && (
                               <span className={styles.rowFlag}>
-                                <CheckTag lang={lang} />
+                                <CheckTag
+                                  lang={lang}
+                                  checked={!!d.medicine.checkedAt}
+                                  onCheck={() => onCheck(d.visitId, d.medicine.id)}
+                                />
                               </span>
                             )}
                             <span className={styles.doseRowMeta}>
                               {isNow && <span className={styles.doseRowNext}>{t(lang, "nextDose")} · </span>}
+                              {missed && <span className={styles.doseRowLate}>{t(lang, "missed")} · </span>}
                               {formatTime(d.at, lang)}
                               {d.medicine.food && <> · {t(lang, `food.${d.medicine.food}`)}</>}
                             </span>
