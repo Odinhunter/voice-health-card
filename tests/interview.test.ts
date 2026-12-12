@@ -167,6 +167,15 @@ describe("interview machine", () => {
     expect(startInterview({ bg: emptyBackground("p1", NOW), answerer: null, only: null }).phase.name).toBe("who");
   });
 
+  it("carrying on later keeps whoever answered before", () => {
+    const bg = emptyBackground("p1", NOW);
+    const by = (b: "self" | "family", answerer: string | null, at: number) => ({ status: "none" as const, at, source: { by: b, answerer, via: "tap" as const, at } });
+    expect(defaultAnswerer(person(), "Lakshmi", false, NOW, { ...bg, topics: { conditions: by("family", "Lakshmi", 1) } })).toEqual({ by: "family", name: "Lakshmi" });
+    expect(defaultAnswerer(person(), "Lakshmi", false, NOW, { ...bg, topics: { conditions: by("family", "Lakshmi", 1), medicines: by("self", null, 2) } })).toEqual({ by: "self", name: null });
+    // Items added from a paper or the sample say nothing about who is answering now.
+    expect(defaultAnswerer(person(), "Lakshmi", false, NOW, { ...bg, topics: { conditions: { status: "answered", at: 1, source: { by: "self", answerer: null, via: "paper", at: 1 } } } })).toBeNull();
+  });
+
   it("closes a topic on a plain No, with Undo", () => {
     let s = start();
     expect(s.phase).toMatchObject({ name: "ask", topic: "conditions", step: { kind: "gate" } });

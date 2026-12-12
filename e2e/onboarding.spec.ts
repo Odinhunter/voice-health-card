@@ -33,8 +33,12 @@ test("a new family sets up on the phone, and it is remembered", async ({ page })
   await page.getByLabel(ta("patientName")).fill("Kamala");
   await page.getByRole("button", { name: ta("relation.mother"), exact: true }).click();
   await expect(page.getByRole("button", { name: "हिन्दी" })).toHaveCount(0);
-  await page.getByLabel(ta("ageLabel")).fill("70");
-  await page.getByRole("button", { name: ta("addPerson"), exact: true }).click();
+  // Birthday and sex are needed for family members too.
+  const add = page.getByRole("button", { name: ta("addPerson"), exact: true });
+  await expect(add).toBeDisabled();
+  await page.getByLabel(ta("birthdayLabel")).fill("1956-08-20");
+  await page.getByRole("button", { name: ta("sex.F"), exact: true }).click();
+  await add.click();
   await expect(page.getByText("Kamala")).toBeVisible();
   await page.getByRole("button", { name: ta("onb.finish") }).click();
 

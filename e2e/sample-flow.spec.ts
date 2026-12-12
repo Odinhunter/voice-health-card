@@ -17,7 +17,7 @@ test("a judge with no key can run the whole sample visit", async ({ page }) => {
   await expect(page).toHaveURL(/\/app$/);
   await expect(page.getByRole("heading", { name: "Hello, Lakshmi" })).toBeVisible();
   const family = page.getByRole("radiogroup", { name: "Who is this visit for?" });
-  await expect(family.getByRole("radio")).toHaveCount(3);
+  await expect(family.getByRole("radio")).toHaveCount(4);
   await expect(family.getByRole("radio", { name: /Lakshmi/ })).toHaveAttribute("aria-checked", "true");
 
   // The doctor "speaks" (a recording plays), then the sample prescription.
@@ -72,7 +72,7 @@ test("a direct link opens the sample family inside the app, with no clicks", asy
 
   await page.goto("/app?sample=1");
   await expect(page.getByRole("heading", { name: "Hello, Lakshmi" })).toBeVisible();
-  await expect(page.getByRole("radiogroup", { name: "Who is this visit for?" }).getByRole("radio")).toHaveCount(3);
+  await expect(page.getByRole("radiogroup", { name: "Who is this visit for?" }).getByRole("radio")).toHaveCount(4);
   // The link is tidied away, so a reload or a shared screenshot shows the plain address.
   await expect(page).toHaveURL(/\/app$/);
 

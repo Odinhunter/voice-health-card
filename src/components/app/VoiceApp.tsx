@@ -26,6 +26,11 @@ import { emptyBackground, type Topic } from "@/lib/background/schema";
 import { defaultAnswerer, progress } from "@/lib/interview/machine";
 import { BackgroundHub } from "./interview/BackgroundHub";
 import { InterviewFlow } from "./interview/InterviewFlow";
+import { PapersView } from "./papers/PapersView";
+import { PaperView } from "./papers/PaperView";
+import type { AddProblem } from "./papers/usePapers";
+import { addSuggestion } from "@/lib/papers/check";
+import type { Paper } from "@/lib/papers/schema";
 import type { Draft, Visit } from "@/lib/types";
 import styles from "./app.module.css";
 import { AppHeader, TabBar, type Tab } from "./chrome";
@@ -71,7 +76,10 @@ type View =
   | { name: "person"; personId: string | null; from: "doctor" | "settings" | "home" }
   /** One person's health history, and the interview that fills it. */
   | { name: "background"; personId: string; from: "home" | "settings" }
-  | { name: "interview"; personId: string; only: Topic | null };
+  | { name: "interview"; personId: string; only: Topic | null }
+  /** One person's old papers, and one paper. */
+  | { name: "papers"; personId: string }
+  | { name: "paper"; personId: string; paperId: string };
 
 /** edit: a row added, removed or changed in place; person: another person's card. */
 type Motion = "push" | "pop" | "fade" | "edit" | "none";
@@ -613,6 +621,10 @@ export default function VoiceApp() {
             ? view.from === "home"
               ? "home"
               : { name: "settings" }
+            : view.name === "papers"
+              ? { name: "background", personId: view.personId, from: "home" }
+              : view.name === "paper"
+                ? { name: "papers", personId: view.personId }
             : ["settings", "photo", "confirm", "retry", "problem"].includes(view.name)
             ? "home"
             : null;
@@ -806,6 +818,7 @@ export default function VoiceApp() {
           person={activePerson}
           visits={personVisits}
           background={activePerson ? (data.backgrounds.find((b) => b.personId === activePerson.id) ?? null) : null}
+          papers={activePerson ? data.papers.filter((p) => p.personId === activePerson.id) : []}
           now={now}
           onPlay={playVisitRecording}
         />
@@ -840,6 +853,8 @@ export default function VoiceApp() {
           lang={uiLang}
           person={who}
           bg={data.backgrounds.find((b) => b.personId === who.id) ?? null}
+          papers={data.papers.filter((p) => p.personId === who.id).length}
+          onPapers={() => go({ name: "papers", personId: who.id })}
           onStart={(only) => go({ name: "interview", personId: who.id, only })}
           onDelete={async () => {
             await data.deleteBackground(who.id);
@@ -858,19 +873,76 @@ export default function VoiceApp() {
           lang={uiLang}
           person={who}
           ownerName={owner && owner.id !== who.id ? owner.name : null}
-          answerer={defaultAnswerer(who, owner?.name ?? null, who.id === settings.ownerId, now)}
+          answerer={defaultAnswerer(who, owner?.name ?? null, who.id === settings.ownerId, now, data.backgrounds.find((b) => b.personId === who.id) ?? null)}
           initial={data.backgrounds.find((b) => b.personId === who.id) ?? emptyBackground(who.id, now)}
           only={view.only}
           live={live}
           meter={meter}
           onSave={(bg) => void data.saveBackground(bg)}
           onClose={() => go({ name: "background", personId: who.id, from: "home" }, "pop")}
+          onPapers={() => go({ name: "papers", personId: who.id })}
           onSeeCard={() => {
             void data.updateSettings({ activePersonId: who.id });
             go({ name: "doctor" }, "fade");
           }}
         />
       ) : null;
+      break;
+    }
+    case "papers": {
+      const who = personFor(view.personId);
+      title = t(screenLang, "pp.title");
+      content = who ? (
+        <PapersView
+          lang={uiLang}
+          person={who}
+          papers={data.papers.filter((p) => p.personId === who.id)}
+          live={live}
+          memoryOnly={data.memoryOnly}
+          onAdd={async (files) => {
+            const added: Paper[] = [];
+            const problems: AddProblem[] = [];
+            for (const file of files) {
+              const result = await data.addPaper(who.id, file);
+              if (typeof result === "string") problems.push(result);
+              else added.push(result);
+            }
+            return { added, problems };
+          }}
+          onOpen={(paperId) => go({ name: "paper", personId: who.id, paperId })}
+        />
+      ) : null;
+      break;
+    }
+    case "paper": {
+      const who = personFor(view.personId);
+      const paper = data.papers.find((p) => p.id === view.paperId);
+      title = t(screenLang, "pp.title");
+      content =
+        who && paper ? (
+          <PaperView
+            key={paper.id}
+            lang={uiLang}
+            person={who}
+            paper={paper}
+            live={live}
+            bg={data.backgrounds.find((b) => b.personId === who.id) ?? null}
+            onAddPage={async (file) => {
+              const result = await data.addPage(paper.id, file);
+              return typeof result === "string" ? result : null;
+            }}
+            onRetry={() => void data.retry(paper.id)}
+            onConfirm={(kind, date) => void data.confirm(paper.id, kind, date)}
+            onDelete={async () => {
+              await data.removePaper(paper.id);
+              go({ name: "papers", personId: who.id }, "pop");
+            }}
+            onAddToHistory={(item) => {
+              const bg = data.backgrounds.find((b) => b.personId === who.id) ?? emptyBackground(who.id, Date.now());
+              void data.saveBackground(addSuggestion(bg, item, Date.now()));
+            }}
+          />
+        ) : null;
       break;
     }
     case "settings":

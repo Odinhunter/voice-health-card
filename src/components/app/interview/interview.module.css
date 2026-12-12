@@ -629,3 +629,9 @@
   font-size: var(--t-sm);
   text-align: center;
 }
+
+/* The hub's Old papers row: its own card under the topics. */
+.papersRow {
+  border: var(--line-w) solid var(--c-line);
+  border-radius: var(--r-lg);
+}

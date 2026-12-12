@@ -1,6 +1,7 @@
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
 import { isLanguageCode, type LanguageCode } from "@/lib/languages";
 import { BackgroundSchema, type Background } from "@/lib/background/schema";
+import { PaperSchema, type Paper, type PaperPage } from "@/lib/papers/schema";
 import { PersonSchema, type Person } from "@/lib/people";
 import { PlanSchema } from "@/lib/plan";
 import { DEFAULT_SETTINGS, type DoseTaken, type Settings, type Visit } from "@/lib/types";
@@ -19,12 +20,15 @@ interface Schema extends DBSchema {
   people: { key: string; value: Person };
   /** Each person's health history, keyed by person id. */
   background: { key: string; value: Background };
+  /** Old papers' details and readings; the photos are in paperPages, so lists never load them. */
+  papers: { key: string; value: Paper; indexes: { byPerson: string } };
+  paperPages: { key: string; value: PaperPage; indexes: { byPaper: string; byPerson: string } };
 }
 
-type Store = "kv" | "visits" | "doses" | "tts" | "people" | "background";
-const STORES: readonly Store[] = ["kv", "visits", "doses", "tts", "people", "background"];
+type Store = "kv" | "visits" | "doses" | "tts" | "people" | "background" | "papers" | "paperPages";
+const STORES: readonly Store[] = ["kv", "visits", "doses", "tts", "people", "background", "papers", "paperPages"];
 const DB_NAME = "voice-health-card";
-const DB_VERSION = 3;
+const DB_VERSION = 4;
 
 let dbPromise: Promise<IDBPDatabase<Schema> | null> | null = null;
 const memory: Record<Store, Map<string, unknown>> = {
@@ -34,6 +38,8 @@ const memory: Record<Store, Map<string, unknown>> = {
   tts: new Map(),
   people: new Map(),
   background: new Map(),
+  papers: new Map(),
+  paperPages: new Map(),
 };
 
 /**
@@ -121,6 +127,13 @@ function db(): Promise<IDBPDatabase<Schema> | null> {
             }
             // Version 3 adds health histories; nothing older changes.
             if (oldVersion < 3) database.createObjectStore("background", { keyPath: "personId" });
+            // Version 4 adds old papers and their photos; nothing older changes.
+            if (oldVersion < 4) {
+              database.createObjectStore("papers", { keyPath: "id" }).createIndex("byPerson", "personId");
+              const pages = database.createObjectStore("paperPages", { keyPath: "id" });
+              pages.createIndex("byPaper", "paperId");
+              pages.createIndex("byPerson", "personId");
+            }
           },
         });
         // Ask the browser not to clear our data under storage pressure.
@@ -142,7 +155,12 @@ export async function resetForTests(): Promise<void> {
   for (const m of Object.values(memory)) m.clear();
 }
 
-async function getAll<T>(store: "visits" | "doses" | "people" | "background"): Promise<T[]> {
+/** True when storage works; false when the app is keeping things in memory only (private mode). */
+export async function storageWorks(): Promise<boolean> {
+  return (await db()) !== null;
+}
+
+async function getAll<T>(store: "visits" | "doses" | "people" | "background" | "papers"): Promise<T[]> {
   const d = await db();
   if (!d) return [...memory[store].values()] as T[];
   try {
@@ -224,16 +242,78 @@ async function remove(store: Store, key: string): Promise<void> {
   }
 }
 
-/** Removes a person with everything recorded for them: visits and doses marked taken. */
+/** Removes a person with everything recorded for them: visits, doses marked taken, health history, papers and their photos. */
 export async function deletePerson(personId: string, visits: readonly Visit[], doses: readonly DoseTaken[]): Promise<void> {
   const theirVisits = visits.filter((v) => v.personId === personId).map((v) => v.id);
   const theirDoses = doses.filter((d) => theirVisits.some((id) => d.key.startsWith(`${id}:`))).map((d) => d.key);
+  const theirPapers = (await loadPapers()).filter((p) => p.personId === personId);
   await Promise.all([
     ...theirVisits.map((id) => remove("visits", id)),
     ...theirDoses.map((key) => remove("doses", key)),
+    ...theirPapers.map((p) => deletePaper(p.id)),
     remove("people", personId),
     remove("background", personId),
   ]);
+}
+
+/**
+ * Loads every paper, skipping any record that does not match the expected
+ * shape. A paper left "reading" when the app was closed goes back to waiting,
+ * so it is read again instead of spinning for ever.
+ */
+export async function loadPapers(): Promise<Paper[]> {
+  const all = await getAll<unknown>("papers");
+  return all.flatMap((p) => {
+    const parsed = PaperSchema.safeParse(p);
+    if (!parsed.success) return [];
+    return [parsed.data.status === "reading" ? { ...parsed.data, status: "waiting" as const } : parsed.data];
+  });
+}
+
+export const savePaper = (paper: Paper) => put("papers", PaperSchema.parse(paper));
+
+export const savePaperPage = (page: PaperPage) => put("paperPages", page);
+
+/** One page's photo, or null if it is gone (or storage is blocked and the app was reloaded). */
+export async function loadPaperPage(id: string): Promise<PaperPage | null> {
+  const d = await db();
+  const fromMemory = (memory.paperPages.get(id) as PaperPage | undefined) ?? null;
+  if (!d) return fromMemory;
+  try {
+    return (await d.get("paperPages", id)) ?? fromMemory;
+  } catch {
+    return fromMemory;
+  }
+}
+
+/** The page hashes already saved for this person, to refuse the same photo twice. */
+export async function pageHashes(personId: string): Promise<Set<string>> {
+  const d = await db();
+  const fromMemory = [...memory.paperPages.values()] as PaperPage[];
+  let pages = fromMemory.filter((p) => p.personId === personId);
+  if (d) {
+    try {
+      pages = await d.getAllFromIndex("paperPages", "byPerson", personId);
+    } catch {
+      // keep memory
+    }
+  }
+  return new Set(pages.map((p) => p.hash));
+}
+
+/** Deletes a paper and all its photos. */
+export async function deletePaper(paperId: string): Promise<void> {
+  const d = await db();
+  for (const [k, v] of memory.paperPages) if ((v as PaperPage).paperId === paperId) memory.paperPages.delete(k);
+  memory.papers.delete(paperId);
+  if (!d) return;
+  try {
+    const tx = d.transaction(["papers", "paperPages"], "readwrite");
+    const keys = await tx.objectStore("paperPages").index("byPaper").getAllKeys(paperId);
+    await Promise.all([...keys.map((k) => tx.objectStore("paperPages").delete(k)), tx.objectStore("papers").delete(paperId), tx.done]);
+  } catch {
+    // The in-memory copy is already gone.
+  }
 }
 
 /** Loads every health history, skipping any record that does not match the expected shape. */

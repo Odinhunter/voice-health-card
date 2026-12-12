@@ -20,12 +20,17 @@ export function BackgroundHub({
   lang,
   person,
   bg,
+  papers,
+  onPapers,
   onStart,
   onDelete,
 }: {
   lang: LanguageCode;
   person: Person;
   bg: Background | null;
+  /** How many old papers this person has. */
+  papers: number;
+  onPapers: () => void;
   onStart: (only: Topic | null) => void;
   onDelete: () => void;
 }) {
@@ -91,6 +96,16 @@ export function BackgroundHub({
           );
         })}
       </ul>
+
+      <button type="button" className={`${styles.topicBtn} ${styles.papersRow}`} onClick={onPapers}>
+        <span className={styles.topicText}>
+          <span className={styles.topicName}>{t(lang, "hx.papersRow")}</span>
+          <span className={papers ? styles.topicStatus : `${styles.topicStatus} ${styles.topicOpen}`}>
+            {papers ? t(lang, "hx.papersCount", { n: papers }) : t(lang, "hx.papersNone")}
+          </span>
+        </span>
+        <Icon name="camera" size={22} />
+      </button>
 
       {bg && (done > 0 || bg.draft) && (
         <button

@@ -11,10 +11,13 @@ test.use({ reducedMotion: "reduce" });
 test("a tap-only health history reaches the doctor card and survives a reload", async ({ page }) => {
   const done = watchForErrors(page);
   await page.goto("/app?sample=1");
-  await page.getByRole("button", { name: /Lakshmi's health history/ }).click();
+  // Rohan, Lakshmi's son, is the sample family's one blank profile.
+  await page.getByRole("radio", { name: /Rohan/ }).click();
+  await page.getByRole("button", { name: /Rohan's health history/ }).click();
   await expect(page.getByText("0 of 6 done")).toBeVisible();
   await page.getByRole("button", { name: "Start" }).click();
-  await page.getByRole("button", { name: "Begin" }).click();
+  // Not the phone holder, so it asks who is answering: Rohan himself.
+  await page.getByRole("button", { name: "Rohan", exact: true }).click();
 
   // Illnesses: tap two, answer the follow-ups, confirm.
   await expect(page.getByRole("heading", { name: /long-term illness/ })).toBeVisible();
@@ -63,6 +66,29 @@ test("a tap-only health history reaches the doctor card and survives a reload", 
   await page.reload();
   await page.getByRole("button", { name: "Doctor card" }).click();
   await expect(page.getByText("High blood pressure", { exact: true })).toBeVisible();
+  done();
+});
+
+test("the sample family is filled in, except Rohan", async ({ page }) => {
+  const done = watchForErrors(page);
+  await page.goto("/app?sample=1");
+  // Lakshmi: her own history, a checked lab report, and her age from her birthday.
+  await page.getByRole("button", { name: "Doctor card" }).click();
+  await expect(page.getByText("58 years · Female")).toBeVisible();
+  await expect(page.getByText("No known allergies")).toBeVisible();
+  await expect(page.getByText("Caesarean delivery")).toBeVisible();
+  await expect(page.getByText("Haemoglobin: 11.4 g/dL")).toBeVisible();
+  // Aarav: told by Lakshmi.
+  await page.getByRole("button", { name: /Lakshmi/ }).first().click();
+  await page.getByRole("radio", { name: /Aarav/ }).click();
+  await expect(page.getByText("Allergies: Peanuts (rash)")).toBeVisible();
+  await expect(page.getByText("Asthalin inhaler")).toBeVisible();
+  // Rohan: blank.
+  await page.getByRole("button", { name: /Aarav/ }).first().click();
+  await page.getByRole("radio", { name: /Rohan/ }).click();
+  await expect(page.getByText("34 years · Male")).toBeVisible();
+  await expect(page.getByText("No visits recorded")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "From reports" })).toHaveCount(0);
   done();
 });
 

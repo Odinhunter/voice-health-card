@@ -78,6 +78,9 @@ describe("upgrading odd version 1 data", () => {
     expect(settings.language).toBe("hi-IN");
     expect(await db.loadPeople()).toHaveLength(0);
     expect(await db.loadVisits(null)).toHaveLength(0);
+    // Their histories and papers go with them.
+    expect(await db.loadBackgrounds()).toHaveLength(0);
+    expect(await db.loadPapers()).toHaveLength(0);
   });
 
   it("keeps the owner when there were visits but no saved settings", async () => {
@@ -117,7 +120,9 @@ describe("the family profile", () => {
   it("adds the sample family once, and removes it with its visits", async () => {
     await addSampleFamily("en-IN");
     await addSampleFamily("en-IN");
-    expect(await db.loadPeople()).toHaveLength(3);
+    expect(await db.loadPeople()).toHaveLength(4);
+    expect(await db.loadBackgrounds()).toHaveLength(3);
+    expect(await db.loadPapers()).toHaveLength(2);
     expect((await db.loadSettings()).language).toBe("en-IN");
     // One phone, one language: the whole sample family uses the phone's language.
     expect((await db.loadPeople()).every((p) => p.language === "en-IN")).toBe(true);
@@ -126,6 +131,9 @@ describe("the family profile", () => {
     expect(next.ownerId).toBeNull();
     expect(await db.loadPeople()).toHaveLength(0);
     expect(await db.loadVisits(null)).toHaveLength(0);
+    // Their histories and papers go with them.
+    expect(await db.loadBackgrounds()).toHaveLength(0);
+    expect(await db.loadPapers()).toHaveLength(0);
   });
 
   it("deletes a person together with their visits and taken doses", async () => {

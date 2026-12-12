@@ -5,7 +5,6 @@ import { t } from "@/i18n";
 import { Icon } from "@/components/app/ui";
 import { htmlLang, type LanguageCode } from "@/lib/languages";
 import {
-  ageFrom,
   MAX_AGE,
   PersonInputSchema,
   RELATIONS,
@@ -31,10 +30,9 @@ function isoDay(ms: number): string {
  * Typed, not spoken: speech-to-text often gets names wrong, and this way
  * names never leave the phone.
  *
- * The phone holder gives three things, all required: name, birthday and sex
- * (the health history and the doctor card depend on age and sex). For anyone
- * else only the name is required, and age is asked rather than a birthday,
- * because many families don't know a parent's exact birthday.
+ * Everyone gives three things, all required: name, birthday and sex (the
+ * health history and the doctor card depend on age and sex). Family members
+ * also pick a relation.
  *
  * No language question: one phone, one language. Everyone on this phone uses
  * the language chosen at set-up, because the phone holder is the one reading.
@@ -68,10 +66,6 @@ export function PersonForm({
   // Nothing is chosen for them: "other" until a relation is tapped.
   const [relation, setRelation] = useState<Relation>(owner ? "self" : (initial?.relation ?? "other"));
   const [allRelations, setAllRelations] = useState(() => !!initial && !COMMON_RELATIONS.includes(initial.relation));
-  const [age, setAge] = useState(() => {
-    const years = initial ? ageFrom(initial.birthYear, Date.now()) : null;
-    return years === null ? "" : String(years);
-  });
   const [sex, setSex] = useState<Sex | null>(initial?.sex ?? null);
   const [birthDate, setBirthDate] = useState(initial?.birthDate ?? "");
   // Read once: the picker's limits only need to be right to the day.
@@ -81,12 +75,12 @@ export function PersonForm({
     name,
     relation: owner ? "self" : relation,
     language,
-    age: owner ? null : age.trim() === "" ? null : Number(age),
-    birthDate: owner && birthDate ? birthDate : null,
+    age: null,
+    birthDate: birthDate || null,
     sex,
   });
-  // The phone holder must give all three; for others the name is enough.
-  const ready = parsed.success && (!owner || (validBirthDate(birthDate, today) && sex !== null));
+  // Everyone gives all three: name, birthday and sex.
+  const ready = parsed.success && validBirthDate(birthDate, today) && sex !== null;
   const input = ready && parsed.success ? parsed.data : null;
 
   const submit = (e: FormEvent) => {
@@ -104,7 +98,7 @@ export function PersonForm({
             type="button"
             className={sex === s ? styles.tileOn : styles.tile}
             aria-pressed={sex === s}
-            onClick={() => setSex(owner ? s : sex === s ? null : s)}
+            onClick={() => setSex(s)}
           >
             {t(lang, `sex.${s}`)}
           </button>
@@ -158,50 +152,21 @@ export function PersonForm({
           </fieldset>
         )}
 
-        {owner ? (
-          <>
-            <label className={styles.field} htmlFor={`${id}-birth`}>
-              <span className={styles.label}>{t(lang, "birthdayLabel")}</span>
-              <input
-                id={`${id}-birth`}
-                className={`${styles.input} ${styles.dateInput}`}
-                type="date"
-                value={birthDate}
-                onChange={(e) => setBirthDate(e.target.value)}
-                min={`${new Date(today).getFullYear() - MAX_AGE}-01-01`}
-                max={isoDay(today)}
-                autoComplete="bday"
-                required
-              />
-            </label>
-            {sexTiles}
-          </>
-        ) : (
-          /* Age and sex help the doctor; both can be left empty. */
-          <section className={styles.optional} aria-labelledby={`${id}-opt`}>
-            <h2 id={`${id}-opt`} className={styles.optionalTitle}>
-              {t(lang, "optionalForDoctor")}
-            </h2>
-            <label className={styles.field} htmlFor={`${id}-age`}>
-              <span className={styles.label}>{t(lang, "ageLabel")}</span>
-              <span className={styles.unitBox}>
-                <input
-                  id={`${id}-age`}
-                  className={styles.unitInput}
-                  value={age}
-                  onChange={(e) => setAge(e.target.value.replace(/\D/g, "").slice(0, 3))}
-                  inputMode="numeric"
-                  autoComplete="off"
-                  enterKeyHint="done"
-                />
-                <span className={styles.unit} aria-hidden="true">
-                  {t(lang, "yearsUnit")}
-                </span>
-              </span>
-            </label>
-            {sexTiles}
-          </section>
-        )}
+        <label className={styles.field} htmlFor={`${id}-birth`}>
+          <span className={styles.label}>{t(lang, "birthdayLabel")}</span>
+          <input
+            id={`${id}-birth`}
+            className={`${styles.input} ${styles.dateInput}`}
+            type="date"
+            value={birthDate}
+            onChange={(e) => setBirthDate(e.target.value)}
+            min={`${new Date(today).getFullYear() - MAX_AGE}-01-01`}
+            max={isoDay(today)}
+            autoComplete={owner ? "bday" : "off"}
+            required
+          />
+        </label>
+        {sexTiles}
 
         {onInterview && (
           <button

@@ -50,6 +50,7 @@ export default function PhoneLayout({ children }: { children: React.ReactNode })
           <li>Listen to the read-back in that person’s language, and say yes.</li>
           <li>Open Medicines for reminders, or Doctor card for the next doctor.</li>
           <li>Add a health history once (Home, bottom row): illnesses, medicines, allergies, by voice or by tapping.</li>
+          <li>Add photos of old papers there too; after the family checks them, the Doctor card shows them under From reports.</li>
         </ol>
         <p className={live ? styles.live : styles.sample} role="status">
           {live

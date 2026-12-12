@@ -161,7 +161,7 @@ async function chatOnce(
  * answer. Uses gemma4, which read real prescriptions most reliably in our tests
  * (28 Nov 2026) and never invented a medicine.
  */
-export async function askAboutImage(key: string, jpeg: Uint8Array, prompt: string): Promise<string> {
+export async function askAboutImage(key: string, jpeg: Uint8Array, prompt: string, timeoutMs = 60_000): Promise<string> {
   const res = await post(
     key,
     "/v2/chat/completions",
@@ -180,7 +180,7 @@ export async function askAboutImage(key: string, jpeg: Uint8Array, prompt: strin
       ],
     }),
     "application/json",
-    60_000,
+    timeoutMs,
   );
   const json = (await res.json()) as { choices?: Array<{ message?: { content?: unknown } }> };
   const content = json.choices?.[0]?.message?.content;
