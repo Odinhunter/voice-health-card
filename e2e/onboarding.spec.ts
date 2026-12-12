@@ -17,10 +17,15 @@ test("a new family sets up on the phone, and it is remembered", async ({ page })
   await expect(page.getByRole("heading", { name: ta("onb.welcome") })).toBeVisible();
   await page.getByRole("button", { name: ta("onb.start") }).click();
 
-  // About you: only the name is needed.
+  // About you: name, birthday and sex are all needed before Next works.
   await expect(page.getByRole("heading", { name: ta("onb.you") })).toBeVisible();
+  const next = page.getByRole("button", { name: ta("onb.next") });
   await page.getByLabel(ta("patientName")).fill("Ravi Kumar");
-  await page.getByRole("button", { name: ta("onb.next") }).click();
+  await expect(next).toBeDisabled();
+  await page.getByLabel(ta("birthdayLabel")).fill("1985-03-14");
+  await expect(next).toBeDisabled();
+  await page.getByRole("button", { name: ta("sex.M"), exact: true }).click();
+  await next.click();
 
   // Family: add a mother. No language question: one phone, one language.
   await expect(page.getByRole("heading", { name: ta("onb.family") })).toBeVisible();
@@ -53,6 +58,34 @@ test("a new family sets up on the phone, and it is remembered", async ({ page })
   await expect(page.getByRole("heading", { name: ta("tab.medicines"), level: 1 })).toBeVisible();
   await expect(page.getByText(t("hi-IN", "tab.medicines"), { exact: true })).toHaveCount(0);
 
+  noErrors();
+});
+
+test("the health-history card on About you sets up the phone holder and starts the interview", async ({ page }) => {
+  const noErrors = watchForErrors(page);
+  await page.goto("/start");
+  await page.getByRole("button", { name: t("en-IN", "onb.start") }).click();
+
+  const card = page.getByRole("button", { name: /Health History/ });
+  await expect(card).toBeDisabled();
+  await page.getByLabel("Name").fill("Asha Rao");
+  await page.getByLabel("Birthday").fill("1990-07-01");
+  await page.getByRole("button", { name: "Female", exact: true }).click();
+  await expect(card).toHaveAccessibleName(/Asha's Health History/);
+  await expect(card).toContainText("Take a 3 minute call");
+  await card.click();
+
+  // Straight into her interview (it opens on its short privacy note); the address bar is clean again.
+  await expect(page).toHaveURL(/\/app$/);
+  await expect(page.getByRole("heading", { name: t("en-IN", "hx.title"), exact: true })).toBeVisible();
+
+  // The doctor card shows her exact age, with no "As of" date and no "Allergies: not asked".
+  await page.goto("/app");
+  await page.getByRole("button", { name: t("en-IN", "tab.doctor") }).first().click();
+  const age = new Date().getFullYear() - 1990 - (new Date() < new Date(new Date().getFullYear(), 6, 1) ? 1 : 0);
+  await expect(page.getByText(`${age} years · Female`)).toBeVisible();
+  await expect(page.getByText(/^As of/)).toHaveCount(0);
+  await expect(page.getByText("Allergies: not asked")).toHaveCount(0);
   noErrors();
 });
 

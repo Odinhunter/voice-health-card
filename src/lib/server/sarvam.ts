@@ -48,11 +48,19 @@ async function post(key: string, path: string, body: BodyInit, contentType: stri
 
 export type Transcript = { transcript: string; languageCode: string | null; languageProbability: number | null };
 
-export async function transcribe(key: string, wav: Uint8Array, mode: "codemix" | "translate"): Promise<Transcript> {
+export async function transcribe(
+  key: string,
+  wav: Uint8Array,
+  mode: "codemix" | "translate",
+  language: LanguageCode | null = null,
+): Promise<Transcript> {
   const form = new FormData();
   form.append("file", new Blob([wav as Uint8Array<ArrayBuffer>], { type: "audio/wav" }), "speech.wav");
   form.append("model", "saaras:v4");
   form.append("mode", mode);
+  // A language hint makes short answers much faster (about 0.5 s instead of 1 to 3 s, measured 12 Dec 2026);
+  // codemix still keeps English words in English letters.
+  if (language) form.append("language_code", language);
   const res = await post(key, "/speech-to-text", form, null, 30_000);
   const json = (await res.json()) as Record<string, unknown>;
   return {

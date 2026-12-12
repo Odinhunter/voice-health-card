@@ -1,5 +1,6 @@
 import type { LanguageCode } from "@/lib/languages";
 import { makePerson, type Person, type PersonInput } from "@/lib/people";
+import { sampleBackground } from "@/lib/sample-background";
 import { isSampleId, sampleFamily, SAMPLE_OWNER_ID } from "@/lib/sample-family";
 import type { Settings } from "@/lib/types";
 import * as db from "./db";
@@ -36,6 +37,9 @@ export async function addSampleFamily(uiLanguage: LanguageCode): Promise<void> {
   // Visits already there (perhaps a sample the user ran again) are kept as they are.
   const savedVisits = new Set((await db.loadVisits(null)).map((v) => v.id));
   for (const visit of visits) if (!savedVisits.has(visit.id)) await db.saveVisit(visit);
+  // Ramesh's health history, unless one is already there.
+  const history = sampleBackground(Date.now());
+  if (!(await db.loadBackgrounds()).some((b) => b.personId === history.personId)) await db.saveBackground(history);
   const settings = await db.loadSettings();
   const next: Settings = {
     ...settings,

@@ -1,5 +1,6 @@
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
 import { isLanguageCode, type LanguageCode } from "@/lib/languages";
+import { BackgroundSchema, type Background } from "@/lib/background/schema";
 import { PersonSchema, type Person } from "@/lib/people";
 import { PlanSchema } from "@/lib/plan";
 import { DEFAULT_SETTINGS, type DoseTaken, type Settings, type Visit } from "@/lib/types";
@@ -16,12 +17,14 @@ interface Schema extends DBSchema {
   doses: { key: string; value: DoseTaken };
   tts: { key: string; value: { audio: ArrayBuffer; type: string; savedAt: number } };
   people: { key: string; value: Person };
+  /** Each person's health history, keyed by person id. */
+  background: { key: string; value: Background };
 }
 
-type Store = "kv" | "visits" | "doses" | "tts" | "people";
-const STORES: readonly Store[] = ["kv", "visits", "doses", "tts", "people"];
+type Store = "kv" | "visits" | "doses" | "tts" | "people" | "background";
+const STORES: readonly Store[] = ["kv", "visits", "doses", "tts", "people", "background"];
 const DB_NAME = "voice-health-card";
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 
 let dbPromise: Promise<IDBPDatabase<Schema> | null> | null = null;
 const memory: Record<Store, Map<string, unknown>> = {
@@ -30,6 +33,7 @@ const memory: Record<Store, Map<string, unknown>> = {
   doses: new Map(),
   tts: new Map(),
   people: new Map(),
+  background: new Map(),
 };
 
 /**
@@ -115,6 +119,8 @@ function db(): Promise<IDBPDatabase<Schema> | null> {
                 if (raw || owner) await kv.put(stripLegacy(raw ?? { ...DEFAULT_SETTINGS }, owner?.id ?? null), "settings");
               }
             }
+            // Version 3 adds health histories; nothing older changes.
+            if (oldVersion < 3) database.createObjectStore("background", { keyPath: "personId" });
           },
         });
         // Ask the browser not to clear our data under storage pressure.
@@ -136,7 +142,7 @@ export async function resetForTests(): Promise<void> {
   for (const m of Object.values(memory)) m.clear();
 }
 
-async function getAll<T>(store: "visits" | "doses" | "people"): Promise<T[]> {
+async function getAll<T>(store: "visits" | "doses" | "people" | "background"): Promise<T[]> {
   const d = await db();
   if (!d) return [...memory[store].values()] as T[];
   try {
@@ -148,7 +154,8 @@ async function getAll<T>(store: "visits" | "doses" | "people"): Promise<T[]> {
 
 async function put(store: Store, value: unknown, key?: string): Promise<void> {
   const d = await db();
-  const memKey = key ?? (value as { id?: string; key?: string }).id ?? (value as { key: string }).key;
+  const v = value as { id?: string; key?: string; personId?: string };
+  const memKey = key ?? (store === "background" ? v.personId : (v.id ?? v.key)) ?? "";
   memory[store].set(memKey, value);
   if (!d) return;
   try {
@@ -225,8 +232,21 @@ export async function deletePerson(personId: string, visits: readonly Visit[], d
     ...theirVisits.map((id) => remove("visits", id)),
     ...theirDoses.map((key) => remove("doses", key)),
     remove("people", personId),
+    remove("background", personId),
   ]);
 }
+
+/** Loads every health history, skipping any record that does not match the expected shape. */
+export async function loadBackgrounds(): Promise<Background[]> {
+  const all = await getAll<unknown>("background");
+  return all.flatMap((b) => {
+    const parsed = BackgroundSchema.safeParse(b);
+    return parsed.success ? [parsed.data] : [];
+  });
+}
+
+export const saveBackground = (bg: Background) => put("background", BackgroundSchema.parse(bg));
+export const deleteBackground = (personId: string) => remove("background", personId);
 
 export const loadDoses = () => getAll<DoseTaken>("doses");
 export const saveDose = (dose: DoseTaken) => put("doses", dose);

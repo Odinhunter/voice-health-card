@@ -32,6 +32,8 @@ export function HomeView({
   onToday,
   onTaken,
   onSettings,
+  history,
+  onHistory,
 }: {
   lang: LanguageCode;
   people: Person[];
@@ -53,6 +55,9 @@ export function HomeView({
   onToday: () => void;
   onTaken: (dose: Dose) => void;
   onSettings: () => void;
+  /** The active person's health history: how many topics are answered. */
+  history: { done: number; total: number } | null;
+  onHistory: () => void;
 }) {
   const owner = people.find((p) => p.relation === "self") ?? people[0];
   const theirs = active ? visits.filter((v) => v.personId === active.id) : [];
@@ -148,6 +153,19 @@ export function HomeView({
           </button>
         )}
       </div>
+
+      {/* One slim row, never in the way of Speak: the health history, until it is complete. */}
+      {active && history && history.done < history.total && (
+        <button type="button" className={styles.historyRow} onClick={onHistory}>
+          <span className={styles.nextText}>
+            <span className={styles.historyName}>{t(lang, "hx.homeRow", { name: firstName(active.name) })}</span>
+            <span className={styles.nextLabel}>
+              {history.done > 0 ? t(lang, "hx.progress", { done: history.done, total: history.total }) : t(lang, "hx.homeHint")}
+            </span>
+          </span>
+          <Icon name="chevron" size={20} />
+        </button>
+      )}
     </div>
   );
 }

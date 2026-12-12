@@ -1,4 +1,5 @@
 import type { LanguageCode } from "@/lib/languages";
+import { BackgroundItemSchema, type BackgroundItem, type ItemTopic } from "@/lib/background/schema";
 import { PlanSchema, type Plan } from "@/lib/plan";
 import { cacheSpeech, getCachedSpeech } from "./db";
 
@@ -57,6 +58,48 @@ export async function transcribe(wav: Blob): Promise<TranscribeResult> {
     transcript: typeof body.transcript === "string" ? body.transcript : "",
     english: typeof body.english === "string" ? body.english : "",
   };
+}
+
+/**
+ * The health-history interview's quick transcription: the words as spoken
+ * only (one Sarvam call, with the phone's language as a hint), and a time
+ * limit so a slow network never leaves the person waiting.
+ */
+export async function transcribeAnswer(wav: Blob, language: LanguageCode, timeoutMs = 12_000): Promise<string> {
+  const res = await request(`/api/transcribe?lang=${encodeURIComponent(language)}`, {
+    method: "POST",
+    headers: { "Content-Type": "audio/wav" },
+    body: wav,
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  const body = (await res.json()) as Record<string, unknown>;
+  return typeof body.transcript === "string" ? body.transcript.trim() : "";
+}
+
+export interface TurnResult {
+  intent: "answer" | "none" | "unknown" | "declined" | "question" | "urgent" | "unclear" | "stop";
+  items: BackgroundItem[];
+}
+
+/** Reads one spoken health-history answer; every item comes back checked against the words. */
+export async function interviewTurn(
+  input: { transcript: string; topic: ItemTopic; language: LanguageCode; by: "self" | "family"; answerer: string | null },
+  timeoutMs = 12_000,
+): Promise<TurnResult> {
+  const res = await request("/api/interview/turn", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  const body = (await res.json()) as { intent?: unknown; items?: unknown };
+  const intents: TurnResult["intent"][] = ["answer", "none", "unknown", "declined", "question", "urgent", "unclear", "stop"];
+  if (!intents.includes(body.intent as TurnResult["intent"])) throw new ApiError("upstream_error");
+  const items = (Array.isArray(body.items) ? body.items : []).flatMap((i) => {
+    const parsed = BackgroundItemSchema.safeParse(i);
+    return parsed.success ? [parsed.data] : [];
+  });
+  return { intent: body.intent as TurnResult["intent"], items };
 }
 
 export async function extract(input: { transcript: string; english: string; language: LanguageCode }) {

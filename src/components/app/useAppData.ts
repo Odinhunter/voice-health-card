@@ -5,6 +5,7 @@ import { fetchLiveAvailable } from "@/lib/client/api";
 import * as db from "@/lib/client/db";
 import { addSampleFamily, hasProfile, removeSampleFamily } from "@/lib/client/profile";
 import type { LanguageCode } from "@/lib/languages";
+import type { Background } from "@/lib/background/schema";
 import { sortPeople, type Person } from "@/lib/people";
 import type { Dose } from "@/lib/schedule";
 import { DEFAULT_SETTINGS, type DoseTaken, type Settings, type Visit } from "@/lib/types";
@@ -19,6 +20,7 @@ export function useAppData() {
   const [people, setPeople] = useState<Person[]>([]);
   const [visits, setVisits] = useState<Visit[]>([]);
   const [taken, setTaken] = useState<DoseTaken[]>([]);
+  const [backgrounds, setBackgrounds] = useState<Background[]>([]);
   // Null until the server has said whether live speech is on.
   const [liveState, setLive] = useState<boolean | null>(null);
   const live = liveState === true;
@@ -42,13 +44,14 @@ export function useAppData() {
         if (!(await hasProfile())) await addSampleFamily("en-IN");
         window.history.replaceState(null, "", window.location.pathname);
       }
-      const [s, p, d] = await Promise.all([db.loadSettings(), db.loadPeople(), db.loadDoses()]);
+      const [s, p, d, b] = await Promise.all([db.loadSettings(), db.loadPeople(), db.loadDoses(), db.loadBackgrounds()]);
       const v = await db.loadVisits(s.ownerId);
       if (cancelled) return;
       applySettings(s);
       setPeople(sortPeople(p));
       setVisits(v);
       setTaken(d);
+      setBackgrounds(b);
       setReady(true);
     })();
     return () => {
@@ -88,19 +91,32 @@ export function useAppData() {
       setVisits((vs) => vs.filter((v) => v.personId !== personId));
       setTaken((ds) => ds.filter((d) => !gone.has(d.key.split(":")[0])));
       setPeople((ps) => ps.filter((p) => p.id !== personId));
+      setBackgrounds((bs) => bs.filter((b) => b.personId !== personId));
     },
     [taken, visits],
   );
 
   const dropSampleFamily = useCallback(async () => {
     const next = await removeSampleFamily();
-    const [p, v, d] = await Promise.all([db.loadPeople(), db.loadVisits(next.ownerId), db.loadDoses()]);
+    const [p, v, d, b] = await Promise.all([db.loadPeople(), db.loadVisits(next.ownerId), db.loadDoses(), db.loadBackgrounds()]);
     applySettings(next);
     setPeople(sortPeople(p));
     setVisits(v);
     setTaken(d);
+    setBackgrounds(b);
     return next;
   }, [applySettings]);
+
+  /** Saves a health history (the interview saves after every change, so nothing said is lost). */
+  const saveBackground = useCallback(async (bg: Background) => {
+    setBackgrounds((bs) => [...bs.filter((b) => b.personId !== bg.personId), bg]);
+    await db.saveBackground(bg);
+  }, []);
+
+  const deleteBackground = useCallback(async (personId: string) => {
+    setBackgrounds((bs) => bs.filter((b) => b.personId !== personId));
+    await db.deleteBackground(personId);
+  }, []);
 
   const saveVisit = useCallback(async (visit: Visit) => {
     await db.saveVisit(visit);
@@ -147,6 +163,7 @@ export function useAppData() {
     setPeople([]);
     setVisits([]);
     setTaken([]);
+    setBackgrounds([]);
   }, [applySettings]);
 
   const owner = useMemo(() => people.find((p) => p.id === settings.ownerId) ?? null, [people, settings.ownerId]);
@@ -162,6 +179,9 @@ export function useAppData() {
     setPhoneLanguage,
     visits,
     taken,
+    backgrounds,
+    saveBackground,
+    deleteBackground,
     live,
     liveKnown: liveState !== null,
     setLive,

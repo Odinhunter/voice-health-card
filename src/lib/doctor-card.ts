@@ -22,6 +22,8 @@ export interface CardMedicine {
   /** "self", or who else this visit was for ("mother"). */
   forWhom: string;
   nameStatus: Medicine["nameStatus"];
+  /** What it contains, if matched against the list of common medicines. */
+  salt: string | null;
   /** When the family compared an unclear name with the paper, if they did. */
   checkedAt: number | null;
 }
@@ -73,6 +75,7 @@ export function buildDoctorCard(visits: readonly Visit[], now: number): DoctorCa
       speaker: visit.plan.speaker,
       forWhom: visit.plan.forWhom,
       nameStatus: medicine.nameStatus,
+      salt: medicine.salt ?? null,
       checkedAt: medicine.checkedAt ?? null,
     };
   });

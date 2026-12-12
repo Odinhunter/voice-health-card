@@ -22,6 +22,10 @@ import {
   sampleVisitId,
 } from "@/lib/sample";
 import type { Medicine } from "@/lib/plan";
+import { emptyBackground, type Topic } from "@/lib/background/schema";
+import { defaultAnswerer, progress } from "@/lib/interview/machine";
+import { BackgroundHub } from "./interview/BackgroundHub";
+import { InterviewFlow } from "./interview/InterviewFlow";
 import type { Draft, Visit } from "@/lib/types";
 import styles from "./app.module.css";
 import { AppHeader, TabBar, type Tab } from "./chrome";
@@ -64,7 +68,10 @@ type View =
   | { name: "today" }
   | { name: "doctor" }
   | { name: "settings" }
-  | { name: "person"; personId: string | null; from: "doctor" | "settings" | "home" };
+  | { name: "person"; personId: string | null; from: "doctor" | "settings" | "home" }
+  /** One person's health history, and the interview that fills it. */
+  | { name: "background"; personId: string; from: "home" | "settings" }
+  | { name: "interview"; personId: string; only: Topic | null };
 
 /** edit: a row added, removed or changed in place; person: another person's card. */
 type Motion = "push" | "pop" | "fade" | "edit" | "none";
@@ -75,6 +82,19 @@ const CONSULT = { maxSec: 30, silenceSec: 5 };
 // A spoken answer to "Is this right?": shorter.
 const ANSWER = { maxSec: 15, silenceSec: 3 };
 const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * The first screen once the app is ready: Home, or the phone holder's
+ * interview when onboarding's health-history card sent them here with ?interview=1.
+ */
+function firstView(ownerId: string): View {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("interview") !== "1") return { name: "home" };
+  params.delete("interview");
+  const rest = params.toString();
+  window.history.replaceState(null, "", window.location.pathname + (rest ? `?${rest}` : ""));
+  return { name: "interview", personId: ownerId, only: null };
+}
 
 export default function VoiceApp() {
   const router = useRouter();
@@ -127,7 +147,7 @@ export default function VoiceApp() {
   useEffect(() => {
     if (!ready) return;
     if (!settings.ownerId) router.replace("/start");
-    else if (viewRef.current.name === "loading") go({ name: "home" }, "fade");
+    else if (viewRef.current.name === "loading") go(firstView(settings.ownerId), "fade");
   }, [go, ready, router, settings.ownerId]);
 
   // Keep "now" fresh so the next dose updates while the app is open.
@@ -589,7 +609,11 @@ export default function VoiceApp() {
           ? view.justSaved
             ? null
             : { name: "history" }
-          : ["settings", "photo", "confirm", "retry", "problem"].includes(view.name)
+          : view.name === "background"
+            ? view.from === "home"
+              ? "home"
+              : { name: "settings" }
+            : ["settings", "photo", "confirm", "retry", "problem"].includes(view.name)
             ? "home"
             : null;
   // Leaving the photo or read-back screen would lose the doctor's recording, so Back asks first.
@@ -624,6 +648,8 @@ export default function VoiceApp() {
           onToday={() => go({ name: "today" }, "fade")}
           onTaken={(dose) => void data.markTaken(dose)}
           onSettings={() => go({ name: "settings" })}
+          history={activePerson ? progress(data.backgrounds.find((b) => b.personId === activePerson.id) ?? null) : null}
+          onHistory={() => activePerson && go({ name: "background", personId: activePerson.id, from: "home" })}
         />
       );
       break;
@@ -779,6 +805,7 @@ export default function VoiceApp() {
         <DoctorCardView
           person={activePerson}
           visits={personVisits}
+          background={activePerson ? (data.backgrounds.find((b) => b.personId === activePerson.id) ?? null) : null}
           now={now}
           onPlay={playVisitRecording}
         />
@@ -793,6 +820,7 @@ export default function VoiceApp() {
           lang={uiLang}
           person={existing}
           canRemove={!!existing && existing.id !== settings.ownerId}
+          onHistory={existing ? () => go({ name: "background", personId: existing.id, from: from === "settings" ? "settings" : "home" }) : null}
           onSave={(input) => void onSavePerson(input, existing, from)}
           onRemove={async () => {
             if (!existing) return;
@@ -802,6 +830,47 @@ export default function VoiceApp() {
           }}
         />
       );
+      break;
+    }
+    case "background": {
+      const who = personFor(view.personId);
+      title = t(screenLang, "hx.title");
+      content = who ? (
+        <BackgroundHub
+          lang={uiLang}
+          person={who}
+          bg={data.backgrounds.find((b) => b.personId === who.id) ?? null}
+          onStart={(only) => go({ name: "interview", personId: who.id, only })}
+          onDelete={async () => {
+            await data.deleteBackground(who.id);
+            go({ name: "background", personId: who.id, from: view.from }, "none");
+          }}
+        />
+      ) : null;
+      break;
+    }
+    case "interview": {
+      const who = personFor(view.personId);
+      const owner = settings.ownerId ? personFor(settings.ownerId) : null;
+      content = who ? (
+        <InterviewFlow
+          key={`${who.id}:${view.only ?? "all"}`}
+          lang={uiLang}
+          person={who}
+          ownerName={owner && owner.id !== who.id ? owner.name : null}
+          answerer={defaultAnswerer(who, owner?.name ?? null, who.id === settings.ownerId, now)}
+          initial={data.backgrounds.find((b) => b.personId === who.id) ?? emptyBackground(who.id, now)}
+          only={view.only}
+          live={live}
+          meter={meter}
+          onSave={(bg) => void data.saveBackground(bg)}
+          onClose={() => go({ name: "background", personId: who.id, from: "home" }, "pop")}
+          onSeeCard={() => {
+            void data.updateSettings({ activePersonId: who.id });
+            go({ name: "doctor" }, "fade");
+          }}
+        />
+      ) : null;
       break;
     }
     case "settings":

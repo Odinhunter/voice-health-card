@@ -51,7 +51,6 @@ export function DoctorPreview() {
         now={NOW}
         onPlay={noop}
         heading="h3"
-        showDate={false}
       />
     </div>
   );

@@ -1,0 +1,78 @@
+import { expect, test } from "@playwright/test";
+import { watchForErrors } from "./helpers";
+
+/**
+ * The health-history interview with no API key: every question can be
+ * answered by tapping or typing, it saves as it goes, and the Doctor card
+ * shows the result.
+ */
+test.use({ reducedMotion: "reduce" });
+
+test("a tap-only health history reaches the doctor card and survives a reload", async ({ page }) => {
+  const done = watchForErrors(page);
+  await page.goto("/app?sample=1");
+  await page.getByRole("button", { name: /Lakshmi's health history/ }).click();
+  await expect(page.getByText("0 of 6 done")).toBeVisible();
+  await page.getByRole("button", { name: "Start" }).click();
+  await page.getByRole("button", { name: "Begin" }).click();
+
+  // Illnesses: tap two, answer the follow-ups, confirm.
+  await expect(page.getByRole("heading", { name: /long-term illness/ })).toBeVisible();
+  await page.getByRole("button", { name: "Sugar (diabetes)" }).click();
+  await page.getByRole("button", { name: "BP", exact: true }).click();
+  await page.getByRole("button", { name: "That's all" }).click();
+  await expect(page.getByRole("heading", { name: "Since when?" })).toBeVisible();
+  await page.getByRole("button", { name: "Over 10 years" }).click();
+  await page.getByRole("button", { name: "Tablets" }).click();
+  await page.getByRole("button", { name: "1 to 5 years" }).click();
+  await page.getByRole("button", { name: "Don't know" }).click();
+  await expect(page.getByRole("heading", { name: "Is this right?" })).toBeVisible();
+  await page.getByRole("button", { name: "Remove BP" }).click();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await page.getByRole("button", { name: "Yes, correct" }).click();
+
+  // Medicines by typing (no key: kept as typed).
+  await expect(page.getByRole("heading", { name: /medicine every day/ })).toBeVisible();
+  await page.getByRole("button", { name: "Type instead" }).click();
+  await page.getByLabel("Type the answer").fill("Glycomet 500, Telma 40");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByText("Telma 40")).toBeVisible();
+  await page.getByRole("button", { name: "Yes, correct" }).click();
+
+  // Reactions: a plain No, with Undo offered.
+  await page.getByRole("button", { name: "No", exact: true }).click();
+  await expect(page.getByText(/Saved as no/)).toBeVisible();
+
+  // Close part-way: the hub says where to continue.
+  await page.getByRole("button", { name: "Save and close" }).click();
+  await expect(page.getByText("3 of 6 done")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Continue: Operations/ })).toBeVisible();
+  await page.getByRole("button", { name: /Continue: Operations/ }).click();
+  await page.getByRole("button", { name: "No", exact: true }).click();
+  await page.getByRole("button", { name: "No", exact: true }).click();
+  await page.getByRole("button", { name: "B+", exact: true }).click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Health history saved" })).toBeVisible();
+  await page.getByRole("button", { name: "See doctor card" }).click();
+
+  await expect(page.getByText("No known allergies")).toBeVisible();
+  await expect(page.getByText("Diabetes", { exact: true })).toBeVisible();
+  await expect(page.getByText("Telma 40")).toBeVisible();
+
+  // Everything is on the phone: a reload keeps it.
+  await page.reload();
+  await page.getByRole("button", { name: "Doctor card" }).click();
+  await expect(page.getByText("High blood pressure", { exact: true })).toBeVisible();
+  done();
+});
+
+test("Ramesh's card shows the family-reported history", async ({ page }) => {
+  const done = watchForErrors(page);
+  await page.goto("/app?sample=1");
+  await page.getByRole("radio", { name: /Ramesh/ }).click();
+  await page.getByRole("button", { name: "Doctor card" }).click();
+  await expect(page.getByText("Allergies: Sulfa drugs (rash)")).toBeVisible();
+  await expect(page.getByText(/Health history: family said \(Lakshmi Sharma\)/)).toBeVisible();
+  await expect(page.getByText("Cataract operation")).toBeVisible();
+  done();
+});
