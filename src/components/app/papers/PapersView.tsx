@@ -14,8 +14,9 @@ import type { AddProblem } from "./usePapers";
 import styles from "./papers.module.css";
 
 /**
- * One person's old papers: take a photo or choose from the gallery (each
- * photo is its own paper; more pages are added on the paper's screen), and
+ * One person's old papers: take a photo, or choose photos or PDFs (each
+ * photo is its own paper, more pages are added on the paper's screen; a PDF
+ * is one paper with a page per PDF page), and
  * the list with each paper's state. Photos are saved before anything is sent.
  */
 export function PapersView({
@@ -76,7 +77,7 @@ export function PapersView({
         <label className={busy ? `${styles.addBtnQuiet} ${styles.addBusy}` : styles.addBtnQuiet}>
           <input
             type="file"
-            accept="image/*"
+            accept="image/*,application/pdf,.pdf"
             multiple
             className={appStyles.hiddenInput}
             disabled={busy}

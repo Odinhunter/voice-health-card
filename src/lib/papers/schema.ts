@@ -36,6 +36,8 @@ export const PaperTestSchema = z.object({
   outside: z.enum(["high", "low"]).nullable(),
   /** The value does not look like a result (no number, not "positive"/"negative" and so on). */
   unclear: z.boolean(),
+  /** From a PDF: the value was found printed next to the test's name in the PDF's own text (checked in code). */
+  inPdf: z.boolean().optional(),
 });
 export type PaperTest = z.infer<typeof PaperTestSchema>;
 
@@ -80,6 +82,8 @@ export const PaperSchema = z.object({
   /** Sample papers show a bundled image instead of stored pages. */
   sample: z.boolean(),
   imageUrl: z.string().startsWith("/").max(200).nullable(),
+  /** Added as a PDF: how many pages the file had (only the first MAX_PAGES are kept). */
+  pdfPages: z.number().int().positive().max(10_000).nullable().optional(),
 });
 export type Paper = z.infer<typeof PaperSchema>;
 
@@ -91,6 +95,8 @@ export interface PaperPage {
   index: number;
   image: Blob;
   hash: string;
+  /** From a PDF with printed text: that text, line by line, to check what is read from the image. */
+  lines?: string[];
 }
 
 export const pageId = (paperId: string, index: number) => `${paperId}:${index}`;

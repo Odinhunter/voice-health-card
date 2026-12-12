@@ -26,10 +26,14 @@ rather than opening a public issue.
   stored in the browser on the patient's device. The server keeps nothing.
   Photos of old papers are shrunk and re-encoded on the phone first, which
   strips location and other metadata, then sent one page at a time to be read.
+  A PDF is opened on the phone (pdf.js, which never runs the PDF's own
+  scripts); only pictures of its pages are sent, never the file.
 - **Strict browser policy.** Every page sends a Content-Security-Policy with a
   fresh nonce per request, so injected markup cannot run scripts. The app
   cannot be framed by other sites, and only the microphone and camera are
-  allowed, on this origin only.
+  allowed, on this origin only. The one exception is `/vendor/pdfjs/`, the PDF
+  reader's worker and decoders: our own copied static files, served without
+  the page policy because a worker cannot carry the page's nonce.
 - **Locked-down container.** The Docker image runs as a non-root user on a
   read-only filesystem, with all Linux capabilities dropped, and the port is
   bound to localhost only.

@@ -38,7 +38,7 @@ test("a photo is saved on the phone at once, kept after a reload, refused twice,
 
   // The same photo again is refused.
   await page.locator('input[type="file"][multiple]').setInputFiles({ name: "again.jpg", mimeType: "image/jpeg", buffer: photo });
-  await expect(page.getByRole("alert").filter({ hasText: "This photo is already saved." })).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: "This is already saved." })).toBeVisible();
 
   // The doctor card says a paper is waiting for the family to check.
   await page.reload();
@@ -54,5 +54,34 @@ test("a photo is saved on the phone at once, kept after a reload, refused twice,
   await page.getByRole("button", { name: "Delete this paper" }).click();
   await page.getByRole("button", { name: "Tap again to delete it" }).click();
   await expect(page.getByText("No papers yet.")).toBeVisible();
+  done();
+});
+
+test("a PDF becomes one paper with a page per PDF page, and only the first 6 are kept", async ({ page }) => {
+  const done = watchForErrors(page);
+  await page.goto("/app?sample=1");
+  await page.getByRole("radio", { name: /Rohan/ }).click();
+  await page.getByRole("button", { name: /Rohan's health history/i }).click();
+  await page.getByRole("button", { name: /Old papers/ }).click();
+  await expect(page.getByText("Choose photo or PDF")).toBeVisible();
+
+  // A made-up 7-page lab report (scripts/make-test-pdf.py), drawn on the phone by pdf.js.
+  await page.locator('input[type="file"][multiple]').setInputFiles("e2e/fixtures/lab-report.pdf");
+  await expect(page.getByText("This PDF has 7 pages. Only the first 6 were kept.")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("button", { name: /View photo · Page \d of 6/ })).toHaveCount(6);
+  // The pages are the PDF; no extra photo pages are added to it.
+  await expect(page.getByText("Add another page")).toHaveCount(0);
+  // Page 1 was drawn, not left blank: its image has real size.
+  const first = page.getByRole("button", { name: "View photo · Page 1 of 6" }).locator("img");
+  await expect.poll(() => first.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(1000);
+
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(page.getByText("Saved on this phone · 6 pages")).toBeVisible();
+
+  // The same PDF again is refused; a file that is not really a PDF is refused too.
+  await page.locator('input[type="file"][multiple]').setInputFiles("e2e/fixtures/lab-report.pdf");
+  await expect(page.getByRole("alert").filter({ hasText: "This is already saved." })).toBeVisible();
+  await page.locator('input[type="file"][multiple]').setInputFiles({ name: "broken.pdf", mimeType: "application/pdf", buffer: Buffer.from("not a pdf") });
+  await expect(page.getByRole("alert").filter({ hasText: "That file couldn't be opened." })).toBeVisible();
   done();
 });

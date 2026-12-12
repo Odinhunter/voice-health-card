@@ -28,6 +28,7 @@ export function TestRow({ test, lang }: { test: PaperTest; lang: LanguageCode })
         </span>
         {test.unclear && <span className={styles.unclearTag}> ({t(lang, "pp.unclearValue")})</span>}
         {level && <span className={styles.level}>{t(lang, level === "high" ? "pp.high" : "pp.low")}</span>}
+        {test.inPdf && <span className={styles.inPdf}>{t(lang, "pp.inPdf")}</span>}
       </span>
       {test.range && <span className={styles.testRange}>{test.range}</span>}
     </li>
@@ -127,7 +128,7 @@ export function PaperView({
             <PaperImage paper={paper} index={i} className={styles.pageImg} alt="" />
           </button>
         ))}
-        {!paper.sample && paper.pages < MAX_PAGES && (
+        {!paper.sample && !paper.pdfPages && paper.pages < MAX_PAGES && (
           <label className={styles.pageAdd}>
             <input
               type="file"
@@ -151,6 +152,9 @@ export function PaperView({
           {t(lang, `pp.problem.${problem}` as StringKey)}
         </p>
       )}
+
+      {/* Lab PDFs often end in pages of terms: the first pages are kept, and the family is told. */}
+      {paper.pdfPages && paper.pdfPages > paper.pages ? <p className={styles.note}>{t(lang, "pp.pdfFirst", { n: paper.pages, total: paper.pdfPages })}</p> : null}
 
       {(paper.status === "waiting" || paper.status === "reading") && (
         <div className={styles.waitBox} role="status">

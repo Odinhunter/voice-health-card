@@ -835,6 +835,13 @@ export default function VoiceApp() {
           canRemove={!!existing && existing.id !== settings.ownerId}
           onHistory={existing ? () => go({ name: "background", personId: existing.id, from: from === "settings" ? "settings" : "home" }) : null}
           onSave={(input) => void onSavePerson(input, existing, from)}
+          onInterview={async (input) => {
+            // Saved first, exactly as "Save details" would; then straight into their interview.
+            const person = makePerson(input, Date.now());
+            await data.savePerson(person);
+            await data.updateSettings({ activePersonId: person.id });
+            go({ name: "interview", personId: person.id, only: null });
+          }}
           onRemove={async () => {
             if (!existing) return;
             await data.removePerson(existing.id);

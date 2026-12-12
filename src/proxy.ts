@@ -19,7 +19,10 @@ export const config = {
   matcher: [
     {
       // Pages only. API routes return JSON or audio and never render HTML.
-      source: "/((?!api|_next/static|_next/image|favicon.ico).*)",
+      // /vendor holds the PDF reader's worker: a worker runs under its own
+      // response's policy, and the page policy (a nonce it cannot carry)
+      // would stop it. It is our own static code, served from this origin.
+      source: "/((?!api|_next/static|_next/image|favicon.ico|vendor).*)",
       missing: [
         { type: "header", key: "next-router-prefetch" },
         { type: "header", key: "purpose", value: "prefetch" },
