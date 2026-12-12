@@ -29,6 +29,7 @@ import { both, Icon } from "../ui";
 import { useSpeech } from "../useSpeech";
 import { allergyChip, chipSince, conditionChip, itemDetail, itemLabel, localItems, procedureChip } from "./items";
 import styles from "./interview.module.css";
+import { newKin, type KinLine } from "@/lib/background/kin";
 
 /**
  * The health-history interview, one question at a time, by voice first and
@@ -52,6 +53,8 @@ export function InterviewFlow({
   only,
   live,
   meter,
+  kin = [],
+  holderRole = null,
   onSave,
   onClose,
   onPapers,
@@ -65,6 +68,10 @@ export function InterviewFlow({
   only: Topic | null;
   live: boolean;
   meter: Meter;
+  /** Family history already on this phone, from blood relatives' own records. */
+  kin?: KinLine[];
+  /** Who the phone holder is to this person ("mother"), for "Me, Lakshmi (mother)". */
+  holderRole?: string | null;
   onSave: (bg: Background) => void;
   onClose: () => void;
   /** Old papers for this person, offered when the interview is done. */
@@ -432,7 +439,9 @@ export function InterviewFlow({
                 </button>
                 {ownerName && (
                   <button type="button" className={appStyles.secondaryBtn} onClick={() => choose({ by: "family", name: ownerName })}>
-                    {t(lang, "hx.whoMe", { name: firstName(ownerName) })}
+                    {holderRole
+                      ? t(lang, "hx.whoMeRole", { name: firstName(ownerName), role: t(lang, `role.${holderRole}` as StringKey) })
+                      : t(lang, "hx.whoMe", { name: firstName(ownerName) })}
                   </button>
                 )}
               </div>
@@ -677,6 +686,7 @@ export function InterviewFlow({
         )}
         {!live && <p className={styles.note}>{t(lang, "hx.liveOff")}</p>}
         {micBlocked && <p className={styles.notice}>{t(lang, "hx.micBlocked")}</p>}
+        {phase.name === "ask" && phase.topic === "family" && <KinKnown lang={lang} lines={newKin(kin, state.bg)} />}
         {notedList}
         {state.removed && phase.name === "readback" && (
           <div className={styles.undoBar} role="status">
@@ -866,6 +876,32 @@ function AnswerChips({
     list = step.kind === "gate" && !pending.length ? [no, unsure, ...topicChips] : [no, ...topicChips];
   }
   return list.length ? <div className={styles.chips}>{list}</div> : null;
+}
+
+/**
+ * Family history the phone already knows from relatives' own records, shown
+ * above the family question so nobody is asked what they already said. The
+ * question is still asked, for everyone else in the family.
+ */
+function KinKnown({ lang, lines }: { lang: LanguageCode; lines: KinLine[] }) {
+  if (!lines.length) return null;
+  const byRelative = new Map<string, KinLine[]>();
+  for (const l of lines) byRelative.set(l.relativeId, [...(byRelative.get(l.relativeId) ?? []), l]);
+  return (
+    <div className={styles.kin} role="note">
+      <p className={styles.kinTitle}>{t(lang, "hx.kinKnown")}</p>
+      <ul className={styles.kinList}>
+        {[...byRelative.values()].map((group) => (
+          <li key={group[0].relativeId}>
+            <span className={styles.kinWho}>
+              {t(lang, `hx.rel.${group[0].relation}` as StringKey)} ({group[0].relativeName}):
+            </span>{" "}
+            {group.map((l) => t(lang, `hx.c.${l.code}` as StringKey)).join(", ")}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }
 
 /** Whether a topic holds items (habits do not). */

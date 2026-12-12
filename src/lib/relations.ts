@@ -1,4 +1,5 @@
 import type { StringKey } from "@/i18n";
+import type { FamilyRelation } from "./background/schema";
 import { personAge, type Person, type Relation, type Sex } from "./people";
 
 /**
@@ -87,4 +88,42 @@ export function birthdayDoubt(
   if (age === null || holderAge === null) return null;
   const diff = gap.older ? age - holderAge : holderAge - age;
   return diff < gap.years ? { age, holderAge } : null;
+}
+
+/**
+ * How a relative is related by blood to the patient, worked out only through
+ * the phone holder (everyone's relation is to them), and only when it is
+ * certain: the holder's mother is their son's grandparent, two of the
+ * holder's children are siblings. Spouses, in-laws and "other" are never
+ * blood; anything that could be either side of the family (the holder's
+ * grandparent to their son), or that runs through the holder's brother or
+ * sister (who may be a half-sibling), is left out. `holderSex` names the holder as
+ * "mother" or "father" to their own children.
+ */
+export function bloodRelation(
+  patient: Pick<Person, "relation">,
+  relative: Pick<Person, "relation">,
+  holderSex: Sex | null,
+): FamilyRelation | null {
+  const p = patient.relation;
+  const r = relative.relation;
+  if (p === "self") {
+    if (r === "mother" || r === "father") return r;
+    if (r === "sibling") return "sibling";
+    if (r === "grandparent") return "grandparent";
+    if (r === "son" || r === "daughter") return "child";
+    return null;
+  }
+  if (r === "self") {
+    if (p === "mother" || p === "father") return "child";
+    if (p === "son" || p === "daughter") return holderSex === "F" ? "mother" : holderSex === "M" ? "father" : null;
+    if (p === "sibling") return "sibling";
+    if (p === "grandchild") return "grandparent";
+    return null;
+  }
+  const child = (x: Relation) => x === "son" || x === "daughter";
+  const parent = (x: Relation) => x === "mother" || x === "father";
+  if (child(p) && child(r)) return "sibling";
+  if (child(p) && parent(r)) return "grandparent";
+  return null;
 }
