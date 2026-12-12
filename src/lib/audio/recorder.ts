@@ -20,7 +20,18 @@ export interface RecorderOptions {
   silenceSec: number;
   onLevel?: (level: number, elapsedSec: number) => void;
   onAutoStop?: (reason: "silence" | "max") => void;
+  /**
+   * Short answers (the health-history interview): wait up to this long for
+   * speech to start, then stop only after speech followed by `silenceSec` of
+   * quiet. The "speaking" level adapts to the room (2.5 times the noise in
+   * the first ~0.3 s), so a noisy hall does not keep it listening forever.
+   */
+  leadSec?: number;
+  /** Fail instead of recording silently if the browser has not allowed audio (no tap): the caller shows "Tap to answer". */
+  mustRun?: boolean;
 }
+
+export class NeedsTapError extends Error {}
 
 /** Loudness above this counts as someone speaking (with auto gain on). */
 const SPEECH_LEVEL = 0.02;
@@ -61,6 +72,14 @@ export class Recorder {
       throw err;
     }
     if (ctx.state === "suspended") await ctx.resume().catch(() => undefined);
+    if (options.mustRun && ctx.state !== "running") {
+      this.release();
+      throw new NeedsTapError();
+    }
+    const lead = options.leadSec;
+    let threshold = SPEECH_LEVEL;
+    let noise = 0;
+    let noiseBlocks = 0;
 
     const source = ctx.createMediaStreamSource(this.stream);
     const processor = ctx.createScriptProcessor(4096, 1, 1);
@@ -77,7 +96,12 @@ export class Recorder {
       this.chunks.push(new Float32Array(block));
       this.elapsed += block.length / ctx.sampleRate;
       const level = rms(block);
-      if (level > SPEECH_LEVEL) {
+      if (lead !== undefined && this.elapsed <= 0.3) {
+        // The room's own level before anyone speaks; capped, so a loud start still counts as speech.
+        noise += level;
+        noiseBlocks += 1;
+        threshold = Math.min(0.08, Math.max(SPEECH_LEVEL, (2.5 * noise) / noiseBlocks));
+      } else if (level > threshold) {
         this.heard = true;
         this.lastLoud = this.elapsed;
       }
@@ -85,6 +109,11 @@ export class Recorder {
       if (this.elapsed >= options.maxSec) {
         this.stopped = true;
         options.onAutoStop?.("max");
+      } else if (lead !== undefined) {
+        if ((this.heard && this.elapsed - this.lastLoud >= options.silenceSec) || (!this.heard && this.elapsed >= lead)) {
+          this.stopped = true;
+          options.onAutoStop?.("silence");
+        }
       } else if (this.elapsed - this.lastLoud >= options.silenceSec && this.elapsed > 1.5) {
         this.stopped = true;
         options.onAutoStop?.("silence");

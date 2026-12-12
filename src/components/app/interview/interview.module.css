@@ -1,0 +1,631 @@
+/*
+ * The health-history interview. A light screen (the dark stage is only for
+ * the doctor recording), one question at a time: the question large, what
+ * was noted under it, the answers as chips, and the mic at the bottom.
+ */
+
+.shell {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  background: var(--c-bg);
+  color: var(--c-ink);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: max(var(--s-3), env(safe-area-inset-top)) var(--gutter) var(--s-2);
+}
+
+.close {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: var(--touch-sm);
+  height: var(--touch-sm);
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  touch-action: manipulation;
+}
+
+.close:active {
+  background: var(--c-surface-2);
+}
+
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.dots {
+  display: flex;
+  gap: 6px;
+}
+
+.dot,
+.dotNow,
+.dotDone {
+  width: 22px;
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: var(--c-line);
+  transition: background-color var(--dur-focal) var(--ease-arrive);
+}
+
+.dotNow {
+  background: var(--c-brand-soft);
+  box-shadow: inset 0 0 0 1.5px var(--c-brand);
+}
+
+.dotDone {
+  background: var(--c-brand);
+}
+
+.progressText {
+  overflow: hidden;
+  color: var(--c-ink-2);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.scroll {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--s-4);
+  min-height: 0;
+  padding: var(--s-4) var(--gutter) var(--s-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Each new question fades in and rises a little; with reduced motion it only fades. */
+.ask {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-2);
+  animation: hx-arrive var(--dur-screen-in) var(--ease-arrive) both;
+}
+
+@keyframes hx-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ask {
+    animation-name: hx-fade;
+  }
+}
+
+@keyframes hx-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--c-brand-strong);
+  font-size: var(--t-sm);
+  font-weight: 700;
+}
+
+.question {
+  margin: 0;
+  font-size: var(--t-xl);
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.hear {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--touch-sm);
+  padding: 0 var(--s-3);
+  margin-left: calc(-1 * var(--s-3));
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--c-brand-strong);
+  font-size: var(--t-sm);
+  font-weight: 700;
+  touch-action: manipulation;
+}
+
+.hear:active {
+  background: var(--c-brand-soft);
+}
+
+.notice {
+  margin: 0;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font-size: var(--t-md);
+}
+
+.note,
+.lead {
+  margin: 0;
+  color: var(--c-ink-2);
+  font-size: var(--t-md);
+  line-height: 1.45;
+}
+
+.lead {
+  color: var(--c-ink);
+}
+
+/* What has been noted for this topic. */
+.noted {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border: var(--line-w) solid var(--c-line);
+  border-radius: var(--r-lg);
+  list-style: none;
+}
+
+.notedRow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--touch);
+  padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4);
+  animation: hx-arrive var(--dur-state) var(--ease-arrive) both;
+}
+
+.notedRow + .notedRow {
+  border-top: var(--line-w) solid var(--c-line);
+}
+
+.notedText {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.notedName {
+  font-size: var(--t-md);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.notedDetail {
+  color: var(--c-ink-2);
+  font-size: var(--t-sm);
+}
+
+.removeBtn {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: var(--touch-sm);
+  height: var(--touch-sm);
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--c-ink-2);
+  touch-action: manipulation;
+}
+
+.removeBtn:active {
+  background: var(--c-surface);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.chip,
+.chipOn,
+.chipStrong {
+  min-height: var(--touch-sm);
+  padding: 0 var(--s-4);
+  border: var(--control-w) solid var(--c-line-strong);
+  border-radius: var(--r-pill);
+  background: var(--c-bg);
+  color: var(--c-ink);
+  font-size: var(--t-md);
+  font-weight: 600;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    background-color var(--dur-feedback) var(--ease-out),
+    border-color var(--dur-feedback) var(--ease-out),
+    transform var(--dur-feedback) var(--ease-out);
+}
+
+.chip:active,
+.chipOn:active,
+.chipStrong:active {
+  transform: scale(0.97);
+}
+
+.chipOn {
+  border-color: var(--c-brand);
+  background: var(--c-brand-soft);
+  color: var(--c-brand-strong);
+}
+
+/* After a missed answer, the plain answers are drawn stronger: tapping is the way on. */
+.chipStrong {
+  border-color: var(--c-brand);
+  color: var(--c-brand-strong);
+}
+
+.typeRow {
+  display: flex;
+  gap: var(--s-2);
+}
+
+.input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: var(--touch);
+  padding: 0 var(--s-4);
+  border: var(--control-w) solid var(--c-line-strong);
+  border-radius: var(--r-md);
+  background: var(--c-bg);
+  color: var(--c-ink);
+  font-size: max(16px, var(--t-md));
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 1px;
+}
+
+.sendBtn {
+  min-height: var(--touch);
+  padding: 0 var(--s-4);
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--c-brand);
+  color: var(--c-on-brand);
+  font-size: var(--t-md);
+  font-weight: 700;
+  touch-action: manipulation;
+}
+
+.sendBtn:disabled {
+  opacity: 0.45;
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--gutter) max(var(--s-3), env(safe-area-inset-bottom));
+  border-top: var(--line-w) solid var(--c-line);
+  background: var(--c-bg);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  width: 100%;
+}
+
+.row {
+  display: flex;
+  gap: var(--s-2);
+}
+
+.row > * {
+  flex: 1 1 0;
+}
+
+.listeningBtn {
+  border-color: var(--c-brand);
+  color: var(--c-brand-strong);
+}
+
+/* The mic: a teal orb whose rings follow the voice level (--level, 0 to 1, set from the meter). */
+.orb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--c-brand);
+  color: var(--c-on-brand);
+  box-shadow: var(--shadow-1);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform var(--dur-feedback) var(--ease-out);
+}
+
+.orb:active {
+  transform: scale(0.96);
+}
+
+.rings {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 calc(var(--level, 0) * 18px) rgb(14 124 134 / 0.18);
+  opacity: 0;
+  transition: box-shadow 90ms linear;
+  pointer-events: none;
+}
+
+.orbListening .rings {
+  opacity: 1;
+}
+
+.orbListening {
+  background: var(--c-brand-strong);
+}
+
+.orbThinking {
+  opacity: 0.75;
+}
+
+.orbThinking .rings {
+  opacity: 1;
+  animation: hx-pulse 1.2s var(--ease-in-out) infinite;
+}
+
+@keyframes hx-pulse {
+  50% {
+    box-shadow: 0 0 0 10px rgb(14 124 134 / 0.14);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbThinking .rings {
+    animation: none;
+  }
+}
+
+.state {
+  margin: 0;
+  color: var(--c-ink-2);
+  font-size: var(--t-sm);
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--s-2);
+  width: 100%;
+}
+
+.action {
+  min-height: var(--touch-sm);
+  padding: 0 var(--s-4);
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--c-brand-strong);
+  font-size: var(--t-sm);
+  font-weight: 700;
+  touch-action: manipulation;
+}
+
+.action:active {
+  background: var(--c-brand-soft);
+}
+
+.undoBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  width: 100%;
+  padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--c-ink);
+  color: #ffffff;
+  font-size: var(--t-sm);
+  animation: hx-arrive var(--dur-state) var(--ease-arrive) both;
+}
+
+.undoBtn {
+  min-height: 44px;
+  padding: 0 var(--s-3);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: #9fe3e8;
+  font-size: var(--t-sm);
+  font-weight: 700;
+  touch-action: manipulation;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.groupLabel {
+  margin-bottom: var(--s-2);
+  padding: 0;
+  font-size: var(--t-md);
+  font-weight: 700;
+}
+
+/* Intro, emergency and done: one centred column. */
+.center {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--s-4);
+  padding: var(--s-5) var(--gutter) max(var(--s-5), env(safe-area-inset-bottom));
+}
+
+.title {
+  margin: 0;
+  font-size: var(--t-2xl);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.callBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+/* The done tick draws once. */
+.tick {
+  width: 72px;
+  height: 72px;
+  fill: none;
+  stroke: var(--c-brand);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tick circle {
+  stroke-dasharray: 151;
+  stroke-dashoffset: 151;
+  animation: hx-draw var(--dur-focal) var(--ease-arrive) forwards;
+}
+
+.tick path {
+  stroke-dasharray: 36;
+  stroke-dashoffset: 36;
+  animation: hx-draw var(--dur-state) var(--ease-out) 350ms forwards;
+}
+
+@keyframes hx-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tick circle,
+  .tick path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ---------- Hub ---------- */
+.hubHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.bar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: var(--c-line);
+}
+
+.barFill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--c-brand);
+  transform-origin: left;
+  transform: scaleX(var(--fill, 0));
+  transition: transform var(--dur-focal) var(--ease-arrive);
+}
+
+.topics {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border: var(--line-w) solid var(--c-line);
+  border-radius: var(--r-lg);
+  list-style: none;
+}
+
+.topicBtn {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  min-height: 64px;
+  padding: var(--s-3) var(--s-4);
+  border: 0;
+  background: transparent;
+  color: var(--c-ink);
+  text-align: left;
+  touch-action: manipulation;
+}
+
+.topics li + li .topicBtn {
+  border-top: var(--line-w) solid var(--c-line);
+}
+
+.topicBtn:active {
+  background: var(--c-surface);
+}
+
+.topicText {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.topicName {
+  font-size: var(--t-md);
+  font-weight: 700;
+}
+
+.topicStatus {
+  overflow: hidden;
+  color: var(--c-ink-2);
+  font-size: var(--t-sm);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.topicOpen {
+  color: var(--c-ink-3);
+}
+
+.topicCheck {
+  flex: 0 0 auto;
+  color: var(--c-brand);
+}
+
+.foot {
+  margin: 0;
+  color: var(--c-ink-3);
+  font-size: var(--t-sm);
+  text-align: center;
+}

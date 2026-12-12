@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { cardHistory, GAP_WORD } from "@/lib/background/card";
+import type { Background } from "@/lib/background/schema";
 import { buildDoctorCard, CARD_VISIT_LIMIT, type CardMedicine } from "@/lib/doctor-card";
-import { ageFrom, type Person } from "@/lib/people";
+import { personAge, type Person } from "@/lib/people";
 import { isDoctorSaid, type Speaker } from "@/lib/plan";
 import type { Visit } from "@/lib/types";
 import styles from "../app.module.css";
@@ -56,22 +58,27 @@ function Source({ speaker, forWhom }: { speaker: Speaker; forWhom: string }) {
 export function DoctorCardView({
   person,
   visits,
+  background = null,
   now,
   onPlay,
   heading: H = "h2",
-  showDate = true,
 }: {
   person: Person | null;
   /** This person's visits only. */
   visits: Visit[];
+  /** This person's health history, if any. */
+  background?: Background | null;
   now: number;
   onPlay: (visit: Visit) => void;
   /** h3 when the card is shown inside another page (the front page's preview). */
   heading?: "h2" | "h3";
-  /** False in the front page's picture, which is drawn at a fixed date that would soon look stale. */
-  showDate?: boolean;
 }) {
   const card = buildDoctorCard(visits, now);
+  const history = cardHistory(background, card.takingNow);
+  const hasHistory = history.sections.length > 0;
+  // When every history line has the same source, it is said once under the heading.
+  const sources = new Set(history.sections.flatMap((sec) => sec.lines.map((l) => l.source)).filter(Boolean));
+  const oneHistorySource = sources.size === 1 ? [...sources][0] : null;
   const [photo, setPhoto] = useState<{ id: string; src: string } | null>(null);
   const [showAll, setShowAll] = useState(false);
   const shownVisits = showAll ? card.visits : card.visits.slice(0, CARD_VISIT_LIMIT);
@@ -95,7 +102,7 @@ export function DoctorCardView({
     } else if (visit.photoUrl) setPhoto({ id: visit.id, src: withBase(visit.photoUrl) });
   };
 
-  const age = person ? ageFrom(person.birthYear, now) : null;
+  const age = person ? personAge(person, now) : null;
   const facts = [
     age !== null ? `${age} years` : "age not given",
     person?.sex ? SEX_WORD[person.sex] : "sex not given",
@@ -110,7 +117,10 @@ export function DoctorCardView({
         <div className={styles.dcWho}>
           <p className={styles.dcName}>{person?.name ?? "Name not given"}</p>
           <p className={styles.dcFacts}>{facts}</p>
-          {showDate && <p className={styles.dcDate}>As of {formatDate(now)}</p>}
+          {/* Allergies first: the one thing a doctor must not miss. Left out when never asked. */}
+          {history.allergies.state !== "notAsked" && (
+            <p className={history.allergies.state === "listed" ? styles.dcAllergy : styles.dcAllergyQuiet}>{history.allergies.text}</p>
+          )}
         </div>
       </div>
 
@@ -149,11 +159,37 @@ export function DoctorCardView({
         )}
       </section>
 
-      {card.patientSays.length > 0 && (
+      {(card.patientSays.length > 0 || hasHistory) && (
         <section className={styles.dcPatient} aria-labelledby="dc-patient">
           <H id="dc-patient" className={styles.dcTitle}>
             Patient says
           </H>
+          {oneHistorySource && <p className={styles.dcSource}>Health history: {oneHistorySource}</p>}
+          {history.sections.map((sec) => (
+            <div key={sec.topic} className={styles.dcHistory}>
+              <p className={styles.dcHistoryTitle}>{sec.title}</p>
+              {sec.empty ? (
+                <p className={styles.dcMuted}>{sec.empty}</p>
+              ) : (
+                <ul className={styles.dcList}>
+                  {sec.lines.map((l) => (
+                    <li key={l.key} className={styles.dcNote}>
+                      <span className={styles.dcMedName}>
+                        {l.text}
+                        {l.unsure && <span className={styles.dcFlag}>unsure, please ask</span>}
+                      </span>
+                      {l.detail && <span className={styles.dcMedDetail}>{l.detail}</span>}
+                      {l.source && !oneHistorySource && <span className={styles.dcSource}>{l.source}</span>}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ))}
+          {background && history.gaps.length > 0 && (
+            <p className={styles.dcMuted}>Not asked yet: {history.gaps.map((g) => GAP_WORD[g]).join(", ")}</p>
+          )}
+          {card.patientSays.length > 0 && hasHistory && <p className={styles.dcHistoryTitle}>Said at visits</p>}
           <ul className={styles.dcList}>
             {card.patientSays.map((n) => (
               <li key={n.key} className={styles.dcNote}>

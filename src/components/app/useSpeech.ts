@@ -4,9 +4,14 @@ import { useCallback, useRef, useState } from "react";
 import { player } from "@/lib/audio/player";
 import { speech } from "@/lib/client/api";
 import type { LanguageCode } from "@/lib/languages";
+import interviewAudio from "@/lib/interview-audio.json";
 import sampleAudio from "@/lib/sample-audio.json";
 
-const sampleFiles = (sampleAudio as { files: Record<string, string> }).files;
+// Bundled recordings, looked up by "language|exact sentence": the sample's lines and the health-history questions.
+const sampleFiles: Record<string, string> = {
+  ...(sampleAudio as { files: Record<string, string> }).files,
+  ...(interviewAudio as { files: Record<string, string> }).files,
+};
 
 /**
  * Splits a read-back into the first sentence, the second, and the rest, so the

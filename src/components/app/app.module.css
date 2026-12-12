@@ -499,6 +499,32 @@
 
 /* The next dose on Home: one compact row, tinted by its time of day like the Medicines screen. */
 /* Home's next dose: one slim white row; only the time icon carries the time-of-day colour. */
+/* The slim health-history row on Home and on a person's page. */
+.historyRow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  min-height: 64px;
+  padding: var(--s-2) var(--s-4);
+  border: var(--line-w) solid var(--c-line);
+  border-radius: var(--r-lg);
+  background: var(--c-bg);
+  color: var(--c-ink);
+  text-align: left;
+  touch-action: manipulation;
+}
+
+.historyRow:active {
+  background: var(--c-surface);
+}
+
+.historyName {
+  flex: 1 1 auto;
+  font-size: var(--t-md);
+  font-weight: 700;
+}
+
 .nextCard {
   display: flex;
   align-items: center;
@@ -1985,10 +2011,51 @@
 }
 
 /* Inside the dark banner, under the facts. */
-.dcDate {
-  margin: var(--s-1) 0 0;
+
+/* Allergies, in the banner: amber when there are any, so it cannot be missed. */
+.dcAllergy,
+.dcAllergyQuiet {
+  margin: var(--s-3) 0 0;
+  font-size: var(--t-sm);
+  font-weight: 700;
+}
+
+.dcAllergy {
+  display: inline-block;
+  padding: var(--s-1) var(--s-3);
+  border-radius: var(--r-sm);
+  background: var(--c-warn-soft);
+  color: var(--c-warn-ink);
+}
+
+.dcAllergyQuiet {
   color: #cbd5e1;
+}
+
+/* A group inside "Patient says": Long-term illnesses, Regular medicines... */
+.dcHistory + .dcHistory,
+.dcHistory + .dcMuted,
+.dcHistory + .dcHistoryTitle {
+  margin-top: var(--s-4);
+}
+
+.dcHistoryTitle {
+  margin: 0 0 var(--s-2);
+  color: var(--c-warn-ink);
   font-size: var(--t-xs);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.dcPatient > .dcSource {
+  margin: calc(-1 * var(--s-2)) 0 var(--s-3);
+}
+
+.dcHistory .dcNote {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .dcSection,

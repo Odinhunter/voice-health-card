@@ -200,6 +200,85 @@
   background: var(--c-bg);
 }
 
+/* The date picker keeps the field's height and left-aligned text on iPhone, where it otherwise centres and shrinks. */
+.dateInput {
+  appearance: none;
+  -webkit-appearance: none;
+  display: flex;
+  align-items: center;
+  text-align: left;
+}
+.dateInput::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+/* Onboarding: the health-history call, one tappable card under the fields. */
+.invite {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  width: 100%;
+  padding: var(--box-pad);
+  border: var(--control-w) solid var(--c-line-strong);
+  border-radius: var(--r-lg);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  text-align: left;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    transform var(--dur-feedback) var(--ease-out),
+    border-color var(--dur-feedback) var(--ease-out),
+    opacity var(--dur-feedback) var(--ease-out);
+}
+
+.invite:active:not(:disabled) {
+  transform: scale(0.98);
+  border-color: var(--c-brand);
+}
+
+.invite:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.inviteIcon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--c-brand-soft);
+  color: var(--c-brand-strong);
+}
+
+.inviteText {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--s-1);
+  min-width: 0;
+}
+
+.inviteTitle {
+  font-size: var(--t-md);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.inviteNote {
+  color: var(--c-ink-2);
+  font-size: var(--t-sm);
+  line-height: 1.4;
+}
+
+.inviteChevron {
+  flex: 0 0 auto;
+  color: var(--c-ink-3);
+}
+
 .actions {
   display: flex;
   flex-direction: column;
@@ -238,13 +317,17 @@
   .submit:hover:not(:disabled) {
     background: var(--c-brand-strong);
   }
+  .invite:hover:not(:disabled) {
+    border-color: var(--c-brand);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .tile:active,
   .tileOn:active,
   .tileMore:active,
-  .submit:active:not(:disabled) {
+  .submit:active:not(:disabled),
+  .invite:active:not(:disabled) {
     transform: none;
   }
 }

@@ -86,6 +86,13 @@ export default function Onboarding() {
     router.replace("/app");
   };
 
+  /** The health-history card: set up with just the phone holder and open the interview straight away. */
+  const startInterview = async (you: PersonInput) => {
+    setBusy(true);
+    await createProfile(language, you, []);
+    router.replace("/app?interview=1");
+  };
+
   const finish = async (people: PersonInput[]) => {
     if (!owner) return;
     setBusy(true);
@@ -172,6 +179,7 @@ export default function Onboarding() {
               setOwner(input);
               go("family");
             }}
+            onInterview={busy ? undefined : (input) => void startInterview(input)}
           />
         </div>
       );

@@ -4,6 +4,7 @@ import { PersonForm } from "@/components/people/PersonForm";
 import type { LanguageCode } from "@/lib/languages";
 import type { Person, PersonInput } from "@/lib/people";
 import styles from "../app.module.css";
+import { Icon } from "../ui";
 
 /** Add a family member, or edit one. Shown on their doctor card; kept only on this phone. */
 export function PersonView({
@@ -12,16 +13,25 @@ export function PersonView({
   canRemove,
   onSave,
   onRemove,
+  onHistory,
 }: {
   lang: LanguageCode;
   person: Person | null;
   canRemove: boolean;
   onSave: (input: PersonInput) => void;
   onRemove: () => void;
+  /** Opens this person's health history (only for someone already saved). */
+  onHistory: (() => void) | null;
 }) {
   const [confirmRemove, setConfirmRemove] = useState(false);
   return (
     <div className={styles.body}>
+      {onHistory && (
+        <button type="button" className={styles.historyRow} onClick={onHistory}>
+          <span className={styles.historyName}>{t(lang, "hx.title")}</span>
+          <Icon name="chevron" size={20} />
+        </button>
+      )}
       <PersonForm
         lang={lang}
         initial={person}
