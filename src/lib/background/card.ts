@@ -53,10 +53,17 @@ const TREATMENT_WORD = { tablets: "tablets", insulin: "insulin", inhaler: "inhal
 const HABIT_WORD = { yes: "yes", past: "in the past", no: "no", declined: "preferred not to say" } as const;
 const PREGNANCY_WORD = { pregnant: "pregnant", breastfeeding: "breastfeeding", no: "not pregnant", declined: "preferred not to say" } as const;
 
-export function sourceText(source: Source | undefined): string {
+/** Who an answerer is to the patient ("mother"), when known; see holderRole in src/lib/relations.ts. */
+export type RoleOf = (answerer: string) => string | null;
+
+export function sourceText(source: Source | undefined, roleOf?: RoleOf): string {
   if (!source) return "";
   if (source.via === "paper") return "from a paper";
-  return source.by === "family" ? `family said${source.answerer ? ` (${source.answerer})` : ""}` : "patient says";
+  if (source.by !== "family") return "patient says";
+  if (!source.answerer) return "family said";
+  const role = roleOf?.(source.answerer);
+  // "family said (Lakshmi, mother)": how close the person answering is matters to the doctor.
+  return `family said (${source.answerer}${role ? `, ${role}` : ""})`;
 }
 
 /** "since 2012", "since about 2016", "since childhood", or the words when no year could be worked out. */
@@ -69,8 +76,8 @@ export function sinceText(since: Since | null, word: "since" | "in" = "since"): 
 
 const join = (parts: Array<string | null | false | undefined>) => parts.filter(Boolean).join(" · ") || null;
 
-function line(item: BackgroundItem): CardLine {
-  const base = { key: item.id, source: sourceText(item.source), unsure: item.unsure };
+function line(item: BackgroundItem, roleOf?: RoleOf): CardLine {
+  const base = { key: item.id, source: sourceText(item.source, roleOf), unsure: item.unsure };
   switch (item.topic) {
     case "conditions":
       return { ...base, text: item.labelEn, detail: join([sinceText(item.since), item.treatment.map((t) => TREATMENT_WORD[t]).join(" and ")]) };
@@ -92,7 +99,7 @@ const normName = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
  * being taken now (names and salts): a history medicine that matches one of
  * them by name or salt is left out, so nothing is listed twice.
  */
-export function cardHistory(bg: Background | null, takingNow: ReadonlyArray<{ name: string; salt?: string | null }>): CardHistory {
+export function cardHistory(bg: Background | null, takingNow: ReadonlyArray<{ name: string; salt?: string | null }>, roleOf?: RoleOf): CardHistory {
   const topics = bg?.topics ?? {};
   const allergyItems = itemsFor(bg, "allergies");
   const allergyStatus = topics.allergies?.status;
@@ -139,7 +146,7 @@ export function cardHistory(bg: Background | null, takingNow: ReadonlyArray<{ na
           : state && state.status !== "answered"
             ? STATUS_WORD[state.status]
             : "None";
-    sections.push({ topic, title: TITLES[topic], lines: items.map(line), empty });
+    sections.push({ topic, title: TITLES[topic], lines: items.map((i) => line(i, roleOf)), empty });
   }
 
   const quick = bg?.quick ?? {};
@@ -154,7 +161,7 @@ export function cardHistory(bg: Background | null, takingNow: ReadonlyArray<{ na
     sections.push({
       topic: "habits",
       title: TITLES.habits,
-      lines: habitBits ? [{ key: "habits", text: habitBits, detail: null, source: sourceText(s?.source), unsure: false }] : [],
+      lines: habitBits ? [{ key: "habits", text: habitBits, detail: null, source: sourceText(s?.source, roleOf), unsure: false }] : [],
       empty: habitBits ? null : s && s.status !== "answered" ? STATUS_WORD[s.status] : "None",
     });
   }

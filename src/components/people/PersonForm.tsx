@@ -15,6 +15,7 @@ import {
   type Sex,
   validBirthDate,
 } from "@/lib/people";
+import { birthdayDoubt, impliedSex, relationForSex, relationKey } from "@/lib/relations";
 import styles from "./people.module.css";
 
 /** The relations most families need; the rest are one tap away under "More". */
@@ -46,6 +47,7 @@ export function PersonForm({
   onSubmit,
   extra,
   onInterview,
+  holder = null,
 }: {
   /** Language of the screens. */
   lang: LanguageCode;
@@ -60,6 +62,8 @@ export function PersonForm({
   extra?: ReactNode;
   /** Set-up and adding someone new: a card under the fields that saves them and starts the health-history interview. */
   onInterview?: (input: PersonInput) => void;
+  /** The phone holder, to check a birthday against the relation (a mother younger than them). */
+  holder?: (Pick<Person, "birthDate" | "birthYear"> & { name: string }) | null;
 }) {
   const id = useId();
   const [name, setName] = useState(initial?.name ?? "");
@@ -98,7 +102,11 @@ export function PersonForm({
             type="button"
             className={sex === s ? styles.tileOn : styles.tile}
             aria-pressed={sex === s}
-            onClick={() => setSex(s)}
+            onClick={() => {
+              setSex(s);
+              // "Mother" and then Male: they meant Father.
+              setRelation((r) => relationForSex(r, s));
+            }}
           >
             {t(lang, `sex.${s}`)}
           </button>
@@ -107,6 +115,8 @@ export function PersonForm({
     </fieldset>
   );
   const first = name.trim().split(/\s+/)[0] ?? "";
+  // A birthday that does not fit the relation gets a second look (never a block: usually a typo in the year).
+  const doubt = !owner && validBirthDate(birthDate, today) ? birthdayDoubt(relation, birthDate, holder, today) : null;
 
   const relations = allRelations ? RELATIONS.filter((r) => r !== "self") : COMMON_RELATIONS;
 
@@ -138,9 +148,15 @@ export function PersonForm({
                   type="button"
                   className={relation === r ? styles.tileOn : styles.tile}
                   aria-pressed={relation === r}
-                  onClick={() => setRelation(r)}
+                  onClick={() => {
+                    setRelation(r);
+                    // Mother, father, son, daughter already say the sex: one tap fewer.
+                    const implied = impliedSex(r);
+                    if (implied) setSex(implied);
+                  }}
                 >
-                  {t(lang, `relation.${r}`)}
+                  {/* "Brother or sister" reads "Brother" once Male is chosen. */}
+                  {t(lang, relationKey(r, sex))}
                 </button>
               ))}
               {!allRelations && (
@@ -163,9 +179,15 @@ export function PersonForm({
             min={`${new Date(today).getFullYear() - MAX_AGE}-01-01`}
             max={isoDay(today)}
             autoComplete={owner ? "bday" : "off"}
+            aria-describedby={doubt ? `${id}-doubt` : undefined}
             required
           />
         </label>
+        {doubt && (
+          <p id={`${id}-doubt`} className={styles.doubt} role="status">
+            {t(lang, "birthdayDoubt", { name: first || "?", age: doubt.age, you: doubt.holderAge })}
+          </p>
+        )}
         {sexTiles}
 
         {onInterview && (

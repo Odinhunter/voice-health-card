@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { relationKey } from "@/lib/relations";
 import { t } from "@/i18n";
 import { Avatar } from "@/components/people/Avatar";
 import { LANGUAGES, type LanguageCode } from "@/lib/languages";
@@ -44,7 +45,7 @@ export function SettingsView({
                 <span className={styles.listText}>
                   <span className={styles.listTitle}>{p.name}</span>
                   <span className={styles.listSub}>
-                    {t(lang, `relation.${p.relation}`)}
+                    {t(lang, relationKey(p.relation, p.sex))}
                   </span>
                 </span>
                 <Icon name="chevron" className={styles.chev} />
