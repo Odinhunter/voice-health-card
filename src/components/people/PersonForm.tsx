@@ -58,7 +58,7 @@ export function PersonForm({
   onSubmit: (input: PersonInput) => void;
   /** Extra buttons under the submit button (skip, remove). */
   extra?: ReactNode;
-  /** Onboarding only: a card under the fields that saves and starts the health-history interview. */
+  /** Set-up and adding someone new: a card under the fields that saves them and starts the health-history interview. */
   onInterview?: (input: PersonInput) => void;
 }) {
   const id = useId();

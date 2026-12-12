@@ -13,7 +13,7 @@ test("a tap-only health history reaches the doctor card and survives a reload", 
   await page.goto("/app?sample=1");
   // Rohan, Lakshmi's son, is the sample family's one blank profile.
   await page.getByRole("radio", { name: /Rohan/ }).click();
-  await page.getByRole("button", { name: /Rohan's health history/ }).click();
+  await page.getByRole("button", { name: /Rohan's health history/i }).click();
   await expect(page.getByText("0 of 6 done")).toBeVisible();
   await page.getByRole("button", { name: "Start" }).click();
   // Not the phone holder, so it asks who is answering: Rohan himself.
@@ -100,5 +100,30 @@ test("Ramesh's card shows the family-reported history", async ({ page }) => {
   await expect(page.getByText("Allergies: Sulfa drugs (rash)")).toBeVisible();
   await expect(page.getByText(/Health history: family said \(Lakshmi Sharma\)/)).toBeVisible();
   await expect(page.getByText("Cataract operation")).toBeVisible();
+  done();
+});
+
+test("adding someone new can go straight into their health history", async ({ page }) => {
+  const done = watchForErrors(page);
+  await page.goto("/app?sample=1");
+  // Home's row uses the same words as the card (Lakshmi's history is complete, so Rohan's row is shown).
+  await page.getByRole("radio", { name: /Rohan/ }).click();
+  await expect(page.getByRole("button", { name: /Rohan's Health History/ })).toContainText("Take a 3 minute call");
+
+  await page.getByRole("button", { name: "Add someone" }).first().click();
+  const card = page.getByRole("button", { name: /Health History/ });
+  await expect(card).toBeDisabled();
+  await page.getByLabel("Name").fill("Soham Sharma");
+  await page.getByRole("button", { name: "Son", exact: true }).click();
+  await page.getByLabel("Birthday").fill("1995-02-11");
+  await page.getByRole("button", { name: "Male", exact: true }).click();
+  await expect(card).toHaveAccessibleName(/Soham's Health History/);
+  await card.click();
+
+  // Saved and straight into the interview: an adult who is not the phone holder, so it asks who is answering.
+  await expect(page.getByText("Who is answering?")).toBeVisible();
+  await page.getByRole("button", { name: "Close" }).first().click().catch(() => {});
+  await page.goto("/app");
+  await expect(page.getByRole("radio", { name: /Soham/ })).toBeVisible();
   done();
 });

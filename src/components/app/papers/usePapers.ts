@@ -4,10 +4,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, readPaperPage } from "@/lib/client/api";
 import * as db from "@/lib/client/db";
 import { prepareImage } from "@/lib/client/image";
+import { isPdf, PdfError, pdfToPages, type PdfPage } from "@/lib/client/pdf";
+import { checkAgainstPdf } from "@/lib/papers/check";
 import { MAX_PAGES, newPaper, pageId, type Paper, type PaperKind } from "@/lib/papers/schema";
 
-/** Why a photo was not added. */
-export type AddProblem = "duplicate" | "full" | "unreadable" | "tooMany";
+/** Why a photo or PDF was not added. */
+export type AddProblem = "duplicate" | "full" | "unreadable" | "tooMany" | "locked" | "tooBig";
 
 /** Errors worth one quiet automatic retry; the rest go straight to "Couldn't read" with Retry. */
 const RETRYABLE = new Set(["timeout", "upstream_error", "offline"]);
@@ -107,7 +109,8 @@ export function usePapers(live: boolean, liveKnown: boolean) {
           if (paper.pageReadings[i]) continue;
           const page = await db.loadPaperPage(pageId(paper.id, i));
           if (!page) throw new ApiError("bad_request");
-          const reading = await readPaperPage(page.image);
+          // A PDF page's numbers are also checked against the PDF's own text.
+          const reading = checkAgainstPdf(await readPaperPage(page.image), page.lines);
           const pageReadings = [...paper.pageReadings];
           pageReadings[i] = reading;
           paper = { ...paper, pageReadings };
@@ -134,9 +137,34 @@ export function usePapers(live: boolean, liveKnown: boolean) {
     })();
   }, [later, live, liveKnown, loaded, store, wake]);
 
-  /** Saves a new paper from one photo. Returns the paper, or why it was not added. */
+  /** Saves a PDF as one paper, one page per PDF page (the first MAX_PAGES). */
+  const addPdf = useCallback(
+    async (personId: string, file: Blob): Promise<Paper | AddProblem> => {
+      let pages: PdfPage[];
+      let total: number;
+      try {
+        ({ pages, total } = await pdfToPages(file));
+      } catch (err) {
+        return err instanceof PdfError ? (err.problem === "locked" || err.problem === "tooBig" ? err.problem : "unreadable") : "unreadable";
+      }
+      const hashes = await Promise.all(pages.map((p) => sha256(p.image)));
+      if ((await db.pageHashes(personId)).has(hashes[0])) return "duplicate";
+      if (!(await hasRoom())) return "full";
+      const paper: Paper = { ...newPaper(crypto.randomUUID(), personId, Date.now()), pages: pages.length, pageReadings: pages.map(() => null), pdfPages: total };
+      for (const [index, page] of pages.entries()) {
+        await db.savePaperPage({ id: pageId(paper.id, index), paperId: paper.id, personId, index, image: page.image, hash: hashes[index], lines: page.lines });
+      }
+      await store(paper);
+      setWake((w) => w + 1);
+      return paper;
+    },
+    [store],
+  );
+
+  /** Saves a new paper from one photo or PDF. Returns the paper, or why it was not added. */
   const addPaper = useCallback(
     async (personId: string, file: Blob): Promise<Paper | AddProblem> => {
+      if (isPdf(file)) return addPdf(personId, file);
       let image: Blob;
       try {
         image = await prepareImage(file);
@@ -152,7 +180,7 @@ export function usePapers(live: boolean, liveKnown: boolean) {
       setWake((w) => w + 1);
       return paper;
     },
-    [store],
+    [addPdf, store],
   );
 
   /** Adds another page to a paper; it is read, and the paper goes back to the family to check. */

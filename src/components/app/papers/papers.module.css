@@ -411,6 +411,18 @@
   color: var(--c-ink-3);
 }
 
+/* Confirmation only (the value is printed next to the name in the PDF's text); a miss shows nothing. */
+.inPdf {
+  margin-left: var(--s-2);
+  padding: 1px var(--s-2);
+  border-radius: var(--r-pill);
+  background: var(--c-ok-soft);
+  color: var(--c-ok);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .unclearTag {
   color: var(--c-warn-ink);
   font-weight: 600;

@@ -158,9 +158,9 @@ export function HomeView({
       {active && history && history.done < history.total && (
         <button type="button" className={styles.historyRow} onClick={onHistory}>
           <span className={styles.nextText}>
-            <span className={styles.historyName}>{t(lang, "hx.homeRow", { name: firstName(active.name) })}</span>
+            <span className={styles.historyName}>{t(lang, "onb.hxTitle", { name: firstName(active.name) })}</span>
             <span className={styles.nextLabel}>
-              {history.done > 0 ? t(lang, "hx.progress", { done: history.done, total: history.total }) : t(lang, "hx.homeHint")}
+              {history.done > 0 ? t(lang, "hx.progress", { done: history.done, total: history.total }) : t(lang, "onb.hxNote")}
             </span>
           </span>
           <Icon name="chevron" size={20} />

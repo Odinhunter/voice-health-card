@@ -308,3 +308,41 @@ export function addSuggestion(bg: Background, item: BackgroundItem, now: number)
   const topics = state?.status === "answered" ? bg.topics : { ...bg.topics, [item.topic]: { status: "answered" as const, at: now, source: item.source } };
   return { ...bg, topics, items: [...bg.items, item].slice(0, 200), updatedAt: now };
 }
+
+// ---- Checking a PDF reading against the PDF's own text ----
+
+const NAME_STOP = new Set(["total", "serum", "blood", "level", "test", "value", "count", "and", "the", "of"]);
+const lettersOf = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, " ").trim();
+
+/** Numbers in a piece of text, with Indian and Western digit grouping removed ("1,20,000" is 120000). Digits inside words (HbA1c) are not numbers. */
+export function numbersOf(text: string): number[] {
+  return (text.match(/(?<![A-Za-z\d.])\d[\d,]*(?:\.\d+)?(?![A-Za-z])/g) ?? [])
+    .map((n) => Number(n.replace(/,/g, "")))
+    .filter((n) => Number.isFinite(n));
+}
+
+/**
+ * The test's value appears printed on the same line as its name in the PDF's
+ * text. Only ever confirms: a miss shows nothing (tables are not always laid
+ * out in lines), so it never casts doubt on a correct reading.
+ */
+export function foundInPdf(test: PaperTest, lines: string[]): boolean {
+  const names = lettersOf(test.name).split(" ").filter((w) => w.length >= 3 && !NAME_STOP.has(w));
+  if (!names.length) return false;
+  const nums = numbersOf(test.value);
+  const word = nums.length ? null : lettersOf(test.value);
+  if (!nums.length && !word) return false;
+  return lines.some((line) => {
+    const words = new Set(lettersOf(line).split(" "));
+    if (!names.some((n) => words.has(n))) return false;
+    if (word) return ` ${lettersOf(line)} `.includes(` ${word} `);
+    const onLine = numbersOf(line);
+    return onLine.some((n) => Math.abs(n - nums[0]) < 1e-9);
+  });
+}
+
+/** Marks each test found in the PDF's text; a page with no text (scanned) is left as it is. */
+export function checkAgainstPdf(reading: PaperReading, lines: string[] | undefined): PaperReading {
+  if (!lines?.length) return reading;
+  return { ...reading, tests: reading.tests.map((t) => (foundInPdf(t, lines) ? { ...t, inPdf: true } : t)) };
+}

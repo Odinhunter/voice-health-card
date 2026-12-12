@@ -246,6 +246,7 @@ export function DoctorCardView({
                               {tst.unit ? ` ${tst.unit}` : ""}
                               {level && <span className={styles.dcFlag}>{level === "high" ? "high" : "low"} for printed range</span>}
                               {tst.unclear && <span className={styles.dcFlag}>unclear, see photo</span>}
+                              {tst.inPdf && <span className={styles.dcOk}>matches PDF text</span>}
                             </span>
                             {tst.range && <span className={styles.dcMedDetail}>Range on report: {tst.range}</span>}
                           </li>

@@ -14,6 +14,7 @@ export function PersonView({
   onSave,
   onRemove,
   onHistory,
+  onInterview,
 }: {
   lang: LanguageCode;
   person: Person | null;
@@ -22,6 +23,8 @@ export function PersonView({
   onRemove: () => void;
   /** Opens this person's health history (only for someone already saved). */
   onHistory: (() => void) | null;
+  /** Adding someone new: saves them and starts their health-history interview. */
+  onInterview?: (input: PersonInput) => void;
 }) {
   const [confirmRemove, setConfirmRemove] = useState(false);
   return (
@@ -39,6 +42,7 @@ export function PersonView({
         language={lang}
         submitLabel={t(lang, "saveDetails")}
         onSubmit={onSave}
+        onInterview={person ? undefined : onInterview}
         extra={
           canRemove && person ? (
             <button
