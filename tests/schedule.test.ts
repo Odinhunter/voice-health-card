@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DAY_MS } from "@/lib/plan";
-import { dosesForDay, nextDose, slotMinutes } from "@/lib/schedule";
+import { dosesForDay, isMissed, nextDose, slotMinutes } from "@/lib/schedule";
 import { DEFAULT_SETTINGS, type Visit } from "@/lib/types";
 
 const meals = DEFAULT_SETTINGS.meals; // breakfast 8:00, lunch 13:30, dinner 20:30
@@ -90,5 +90,19 @@ describe("nextDose", () => {
     const late = nextDose(visits, all, at(today, 22), meals);
     expect(late?.tomorrow).toBe(true);
     expect(new Date(late!.dose.at).getHours()).toBe(8);
+  });
+});
+
+describe("missed doses", () => {
+  const v = visit(at(today, 9));
+  const morning = dosesForDay([v], today, meals).find((d) => d.timing === "morning")!; // Metformin, 8:30 after breakfast
+
+  it("is not missed until three hours after its time", () => {
+    expect(isMissed(morning, morning.at + 2 * 60 * 60 * 1000, new Set())).toBe(false);
+    expect(isMissed(morning, morning.at + 3 * 60 * 60 * 1000 + 1, new Set())).toBe(true);
+  });
+
+  it("is never missed once taken", () => {
+    expect(isMissed(morning, at(today, 22), new Set([morning.key]))).toBe(false);
   });
 });

@@ -34,6 +34,7 @@ import { ConfirmView } from "./views/ConfirmView";
 import { DoctorCardView } from "./views/DoctorCardView";
 import { FixView } from "./views/FixView";
 import { HistoryView } from "./views/HistoryView";
+import { NameCheckSheet } from "./views/NameCheckSheet";
 import { HomeView } from "./views/HomeView";
 import { ListeningView, SampleListeningView } from "./views/ListeningView";
 import { PersonView } from "./views/PersonView";
@@ -92,6 +93,8 @@ export default function VoiceApp() {
   // Back on the photo or read-back screen asks before the visit is thrown away.
   const [askDiscard, setAskDiscard] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  /** The unclear medicine name being compared with the paper, if the check sheet is open. */
+  const [checking, setChecking] = useState<{ visitId: string; medicineId: string } | null>(null);
   const [now, setNow] = useState(() => Date.now());
 
   const recorder = useRef<Recorder | null>(null);
@@ -755,6 +758,7 @@ export default function VoiceApp() {
           onPlayRecording={visit.audio || visit.audioUrl ? () => playVisitRecording(visit) : null}
           onToday={() => go({ name: "today" }, "fade")}
           onHome={goHome}
+          onCheck={(medicineId) => setChecking({ visitId: visit.id, medicineId })}
         />
       ) : null;
       break;
@@ -831,10 +835,25 @@ export default function VoiceApp() {
           }}
           onTaken={(dose) => void data.markTaken(dose)}
           isJustTaken={data.isJustTaken}
+          onCheck={(visitId, medicineId) => setChecking({ visitId, medicineId })}
         />
       );
       break;
   }
+
+  const checkVisit = checking ? visits.find((v) => v.id === checking.visitId) : undefined;
+  const checkMedicine = checkVisit?.plan.medicines.find((m) => m.id === checking?.medicineId);
+  const checkSheet =
+    checking && checkVisit && checkMedicine ? (
+      <NameCheckSheet
+        key={`${checking.visitId}:${checking.medicineId}`}
+        lang={uiLang}
+        visit={checkVisit}
+        medicine={checkMedicine}
+        onChecked={(checked) => void data.setNameChecked(checking.visitId, checking.medicineId, checked)}
+        onClose={() => setChecking(null)}
+      />
+    ) : null;
 
   const dark = view.name === "listening" || view.name === "sampleListening";
   const tone = activePerson ? personTone(people, activePerson.id) : 0;
@@ -889,6 +908,7 @@ export default function VoiceApp() {
           }}
         />
       )}
+      {checkSheet}
     </div>
   );
 }

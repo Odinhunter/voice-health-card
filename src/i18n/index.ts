@@ -20,6 +20,8 @@ const corrections: Partial<Record<LanguageCode, Partial<Strings>>> = {
     notPrescribed: "લખી આપી નથી",
     greeting: "નમસ્તે, {name}",
     taken: "લઈ લીધી",
+    // A missed dose: feminine, like "taken" (the medicine).
+    missed: "છૂટી ગઈ",
   },
   "hi-IN": {
     listening: "सुन रहे हैं…",
@@ -43,7 +45,17 @@ const corrections: Partial<Record<LanguageCode, Partial<Strings>>> = {
     ageLabel: "उम्र",
     // The machine gave "समधी या समधन" (a child's parents-in-law); the app means the holder's own in-laws.
     "relation.inlaw": "सास या ससुर",
+    // A missed dose: feminine, like "ले ली" (the medicine).
+    missed: "छूट गई",
   },
+  // A missed dose. The machine gave the English word in Bengali letters (bn),
+  // a word that can read as "stopped" (mr), "forgot" (od) and slang (ta);
+  // "not taken" is plainer and cannot be read as "stop taking it".
+  "bn-IN": { missed: "নেওয়া হয়নি" },
+  "mr-IN": { missed: "घेतली नाही" },
+  "ta-IN": { missed: "எடுக்கவில்லை" },
+  "te-IN": { missed: "వేసుకోలేదు" },
+  "od-IN": { missed: "ନିଆଯାଇନି" },
 };
 
 type LocaleFile = { strings: Partial<Record<string, string>> };

@@ -1,12 +1,13 @@
 import type { LanguageCode } from "./languages";
 import type { Person } from "./people";
-import { sampleEarlierVisit, sampleSavedVisit } from "./sample";
+import { sampleEarlierVisit, sampleHistory, sampleSavedVisit } from "./sample";
 import type { Visit } from "./types";
 
 /**
  * A made-up family for trying the app without typing anything. Fixed ids make
  * seeding safe to repeat. Lakshmi holds the phone; the sample consultation is
- * hers, already saved once, so her first screen shows a next dose. Her
+ * hers, already saved once, so her first screen shows a next dose, and two
+ * older visits give her doctor card a history. Her
  * father-in-law Ramesh has one earlier visit of his own.
  */
 
@@ -21,7 +22,14 @@ export function sampleFamily(language: LanguageCode, now: number): { people: Per
     { id: SAMPLE_ELDER_ID, name: "Ramesh Sharma", relation: "inlaw", language, birthYear: year - 82, sex: "M", createdAt: now + 1, sample: true },
     { id: SAMPLE_CHILD_ID, name: "Aarav", relation: "grandchild", language, birthYear: year - 9, sex: "M", createdAt: now + 2, sample: true },
   ];
-  return { people, visits: [sampleSavedVisit(now, SAMPLE_OWNER_ID, language), sampleEarlierVisit(now, SAMPLE_ELDER_ID, language)] };
+  return {
+    people,
+    visits: [
+      sampleSavedVisit(now, SAMPLE_OWNER_ID, language),
+      ...sampleHistory(now, SAMPLE_OWNER_ID, language),
+      sampleEarlierVisit(now, SAMPLE_ELDER_ID, language),
+    ],
+  };
 }
 
 export function isSampleId(id: string): boolean {

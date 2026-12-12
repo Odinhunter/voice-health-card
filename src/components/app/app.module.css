@@ -915,15 +915,21 @@
 }
 
 /* ---------- Read-back ---------- */
+/* Title and Hear it again share a line when they fit; otherwise the button
+   moves under the title, so a long date never breaks into a narrow column. */
 .headRow {
   display: flex;
-  align-items: flex-start;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--s-3);
+  gap: var(--s-2) var(--s-3);
+  margin-bottom: var(--s-3);
 }
 
 .headRow > :first-child {
+  flex: 1 1 auto;
   min-width: 0;
+  margin-bottom: 0;
 }
 
 .speakBtn,
@@ -1269,8 +1275,22 @@
 }
 
 /* A time chip ("Morning", "Night") keeps its grey pill; only its icon takes the time colour. */
-.chip.timed svg {
+.chip.timed svg,
+.timePart svg {
   color: var(--t-ink);
+}
+
+/* "☀ Morning  ☾ Night" in one pill; the times wrap inside it only on a very narrow screen. */
+.timesChip {
+  flex-wrap: wrap;
+  column-gap: var(--s-3);
+}
+
+.timePart {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
 }
 
 .chipMissing,
@@ -1636,6 +1656,7 @@
 
 .doseRow,
 .doseRowNow,
+.doseRowMissed,
 .doseRowTaken {
   display: flex;
   align-items: center;
@@ -1647,6 +1668,12 @@
 
 .doseRowTaken {
   background: var(--c-surface);
+}
+
+/* More than three hours late and not taken: said plainly, not in alarm colours. Taken still works. */
+.doseRowLate {
+  color: var(--c-ink-2);
+  font-weight: 700;
 }
 
 /* The dose due now, emphasised where it sits in the day. */
@@ -2252,4 +2279,134 @@
 .recordsActions {
   display: grid;
   gap: var(--s-3);
+}
+
+/* ---------- Checking an unclear medicine name ---------- */
+
+/* "Please check" on a saved visit is a button: same amber pill, with a chevron. */
+.checkTagBtn {
+  min-height: var(--touch-sm);
+  cursor: pointer;
+  transition: transform var(--dur-1) var(--ease-out);
+}
+
+.checkTagBtn:active {
+  transform: scale(0.97);
+}
+
+/* After the family compared it with the paper: quiet, not amber. */
+.checkedTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 2px var(--s-3);
+  border: 1.5px solid transparent;
+  border-radius: var(--r-pill);
+  background: var(--c-ok-soft);
+  color: var(--c-ok);
+  font-size: var(--t-sm);
+  font-weight: 600;
+}
+
+/* Fixed, but kept inside the app (and the drawn phone frame on a laptop). */
+.sheetScrim {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  background: rgb(15 23 42 / 0.45);
+  animation: sheet-scrim-in var(--dur-2) var(--ease-out);
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: 92%;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  background: var(--c-bg);
+  box-shadow: var(--shadow-2);
+  animation: sheet-up var(--dur-3) var(--ease-out);
+}
+
+.sheetBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--s-6) var(--gutter) var(--s-2);
+}
+
+.sheetTitle {
+  margin: 0;
+  font-size: var(--t-xl);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.sheetName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-2);
+  margin: 0;
+  font-size: var(--t-med);
+  font-weight: 700;
+}
+
+.sheetText,
+.sheetHint,
+.sheetChecked {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.sheetHint {
+  color: var(--c-ink-2);
+  font-size: var(--t-sm);
+}
+
+.sheetChecked {
+  color: var(--c-ok);
+  font-weight: 600;
+}
+
+.sheetPhoto {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 46vh;
+  object-fit: contain;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-sm);
+  background: var(--c-surface);
+}
+
+.sheetActions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--gutter) calc(var(--s-4) + max(env(safe-area-inset-bottom, 0px), var(--frame-bottom, 0px)));
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes sheet-scrim-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheetScrim,
+  .sheet {
+    animation: none;
+  }
 }

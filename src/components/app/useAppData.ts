@@ -107,6 +107,27 @@ export function useAppData() {
     setVisits((vs) => [visit, ...vs.filter((v) => v.id !== visit.id)]);
   }, []);
 
+  /**
+   * Marks an unclear medicine name as checked against the paper (or undoes it).
+   * Only that one field changes; the visit keeps its place in the list.
+   */
+  const setNameChecked = useCallback(
+    async (visitId: string, medicineId: string, checked: boolean) => {
+      const visit = visits.find((v) => v.id === visitId);
+      if (!visit) return;
+      const medicines = visit.plan.medicines.map((m) => {
+        if (m.id !== medicineId) return m;
+        const { checkedAt: _old, ...rest } = m;
+        void _old;
+        return checked ? { ...rest, checkedAt: Date.now() } : rest;
+      });
+      const next = { ...visit, plan: { ...visit.plan, medicines } };
+      await db.saveVisit(next);
+      setVisits((vs) => vs.map((v) => (v.id === visitId ? next : v)));
+    },
+    [visits],
+  );
+
   // Doses marked taken in the last moment: only these get the drawn tick, so
   // reopening Medicines does not replay it on every dose taken earlier.
   const justTaken = useRef(new Set<string>());
@@ -151,6 +172,7 @@ export function useAppData() {
     removePerson,
     dropSampleFamily,
     saveVisit,
+    setNameChecked,
     markTaken,
     isJustTaken,
     clearEverything,

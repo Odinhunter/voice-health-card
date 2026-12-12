@@ -33,8 +33,10 @@ function CourseBar({ total, left, lang }: { total: number; left: number; lang: L
 
 /** On the confirm screen the family can remove a medicine or pick the right product. */
 type Edit = { onRemove?: (id: string) => void; onPick?: (id: string, c: Candidate) => void };
+/** On a saved visit, tapping "Please check" opens the check sheet for that medicine. */
+type Check = { onCheck?: (id: string) => void };
 
-function MedicineRow({ m, lang, course, onRemove, onPick }: { m: Medicine; lang: LanguageCode; course?: Course } & Edit) {
+function MedicineRow({ m, lang, course, onRemove, onPick, onCheck }: { m: Medicine; lang: LanguageCode; course?: Course } & Edit & Check) {
   const timings = sortTimings(m.timing);
   const left = course ? daysLeft(m, course.startedAt, course.now) : null;
   const candidates = m.candidates ?? [];
@@ -57,7 +59,9 @@ function MedicineRow({ m, lang, course, onRemove, onPick }: { m: Medicine; lang:
               {strength}
             </span>
           )}
-          {m.nameStatus === "unclear" && <CheckTag lang={lang} />}
+          {m.nameStatus === "unclear" && (
+            <CheckTag lang={lang} checked={!!m.checkedAt} onCheck={onCheck ? () => onCheck(m.id) : undefined} />
+          )}
         </p>
         {doubt && (
           <div className={styles.doubt} lang={htmlLang(lang)}>
@@ -87,13 +91,16 @@ function MedicineRow({ m, lang, course, onRemove, onPick }: { m: Medicine; lang:
         )}
         <div className={styles.chips} lang={htmlLang(lang)}>
           {!m.strength && <span className={styles.chipMissing}>{t(lang, "strengthNotSaid")}</span>}
+          {/* All the times in one chip, so a twice-a-day medicine takes one line, not two. */}
           {timings.length > 0 ? (
-            timings.map((x) => (
-              <span key={x} className={`${styles.chip} ${styles.timed}`} data-time={x}>
-                <Icon name={TIMING_ICON[x]} size={16} />
-                {t(lang, `timing.${x}`)}
-              </span>
-            ))
+            <span className={`${styles.chip} ${styles.timesChip}`}>
+              {timings.map((x) => (
+                <span key={x} className={`${styles.timePart} ${styles.timed}`} data-time={x}>
+                  <Icon name={TIMING_ICON[x]} size={16} />
+                  {t(lang, `timing.${x}`)}
+                </span>
+              ))}
+            </span>
           ) : (
             <span className={styles.chipMissing}>
               <Icon name="clock" size={16} />
@@ -140,7 +147,8 @@ export function PlanCard({
   heading: H = "h2",
   onRemove,
   onPick,
-}: Edit & {
+  onCheck,
+}: Edit & Check & {
   plan: Plan;
   lang: LanguageCode;
   course?: Course;
@@ -176,7 +184,7 @@ export function PlanCard({
                 update={{ edit: "row-shift", default: "none" }}
                 default="none"
               >
-                <MedicineRow m={m} lang={lang} course={course} onRemove={onRemove} onPick={onPick} />
+                <MedicineRow m={m} lang={lang} course={course} onRemove={onRemove} onPick={onPick} onCheck={onCheck} />
               </ViewTransition>
             ))}
           </ul>

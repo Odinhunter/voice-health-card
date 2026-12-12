@@ -36,6 +36,12 @@ export const MedicineSchema = z.object({
   days: z.number().int().min(1).max(3650).nullable(),
   nameStatus: z.enum(NAME_STATUSES),
   /**
+   * When the family compared an unclear name with the paper prescription and
+   * said it matches. nameStatus keeps the app's own verdict, so a later doctor
+   * still sees that the name was unclear. Never set by the server.
+   */
+  checkedAt: z.number().int().positive().optional(),
+  /**
    * Matching against the list of common medicines (all optional, so visits
    * saved before the list existed still load):
    * - heardAs: what speech recognition wrote, when the list suggested another spelling

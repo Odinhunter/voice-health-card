@@ -88,6 +88,92 @@ export function sampleEarlierVisit(now: number, personId: string, language: Lang
   };
 }
 
+/** Localized text for the sample family's older visits (not native-reviewed). */
+type Lines = Record<LanguageCode, string | null>;
+const THROAT_AND_BP: Lines = {
+  "en-IN": null,
+  "hi-IN": "गले में संक्रमण, ब्लड प्रेशर थोड़ा ज़्यादा",
+  "bn-IN": "গলায় সংক্রমণ, রক্তচাপ একটু বেশি",
+  "mr-IN": "घशाचा संसर्ग, रक्तदाब थोडा जास्त",
+  "ta-IN": "தொண்டை தொற்று, இரத்த அழுத்தம் சற்று அதிகம்",
+  "te-IN": "గొంతు ఇన్ఫెక్షన్, రక్తపోటు కొంచెం ఎక్కువ",
+  "od-IN": "ଗଳା ସଂକ୍ରମଣ, ରକ୍ତଚାପ ଟିକେ ବେଶି",
+  "gu-IN": "ગળામાં ચેપ, બ્લડ પ્રેશર થોડું વધારે",
+};
+const RECHECK_BP: Lines = {
+  "en-IN": null,
+  "hi-IN": "तीन महीने बाद फिर से ब्लड प्रेशर जाँच करवाएँ",
+  "bn-IN": "তিন মাস পরে আবার রক্তচাপ মাপান",
+  "mr-IN": "तीन महिन्यांनी पुन्हा रक्तदाब तपासा",
+  "ta-IN": "மூன்று மாதங்களில் மீண்டும் இரத்த அழுத்தம் பரிசோதிக்கவும்",
+  "te-IN": "మూడు నెలల తర్వాత మళ్ళీ రక్తపోటు చూపించుకోండి",
+  "od-IN": "ତିନି ମାସ ପରେ ପୁଣି ରକ୍ତଚାପ ଯାଞ୍ଚ କରାନ୍ତୁ",
+  "gu-IN": "ત્રણ મહિના પછી ફરી બ્લડ પ્રેશર તપાસાવો",
+};
+const ACIDITY: Lines = {
+  "en-IN": null,
+  "hi-IN": "एसिडिटी",
+  "bn-IN": "অম্বল",
+  "mr-IN": "ॲसिडिटी",
+  "ta-IN": "அசிடிட்டி",
+  "te-IN": "ఎసిడిటీ",
+  "od-IN": "ଏସିଡିଟି",
+  "gu-IN": "એસિડિટી",
+};
+const COME_BACK: Lines = {
+  "en-IN": null,
+  "hi-IN": "दो हफ़्ते में ठीक न हो तो फिर आएँ",
+  "bn-IN": "দু সপ্তাহে না সারলে আবার আসুন",
+  "mr-IN": "दोन आठवड्यांत बरे न वाटल्यास पुन्हा या",
+  "ta-IN": "இரண்டு வாரங்களில் சரியாகவில்லை என்றால் மீண்டும் வாருங்கள்",
+  "te-IN": "రెండు వారాల్లో తగ్గకపోతే మళ్ళీ రండి",
+  "od-IN": "ଦୁଇ ସପ୍ତାହରେ ଭଲ ନ ହେଲେ ପୁଣି ଆସନ୍ତୁ",
+  "gu-IN": "બે અઠવાડિયામાં સારું ન થાય તો ફરી આવો",
+};
+
+function historyVisit(id: string, personId: string, createdAt: number, language: LanguageCode, plan: Omit<Plan, "forWhom" | "speaker">): Visit {
+  return {
+    id,
+    personId,
+    createdAt,
+    plan: { forWhom: "self", speaker: "doctor", ...plan },
+    transcript: "",
+    english: "",
+    language,
+    audio: null,
+    audioType: null,
+    sample: true,
+  };
+}
+
+/**
+ * Two older doctor visits for the phone holder, so the doctor card shows a real
+ * history: a finished antibiotic course with a borderline blood pressure that
+ * leads to today's visit, and a finished acidity course. All made up.
+ */
+export function sampleHistory(now: number, personId: string, language: LanguageCode): Visit[] {
+  return [
+    historyVisit("sample-history-acidity", personId, now - 41 * DAY_MS, language, {
+      problem: "Acidity",
+      problemLocal: ACIDITY[language],
+      medicines: [
+        { id: "sample-pantoprazole", name: "Pantoprazole", strength: "40 mg", timing: ["morning"], food: "empty_stomach", days: 14, nameStatus: "verified" },
+      ],
+      nextStep: "Come back if it does not get better in two weeks",
+      nextStepLocal: COME_BACK[language],
+    }),
+    historyVisit("sample-history-throat", personId, now - 128 * DAY_MS, language, {
+      problem: "Throat infection, blood pressure a little high",
+      problemLocal: THROAT_AND_BP[language],
+      medicines: [
+        { id: "sample-amoxicillin", name: "Amoxicillin", strength: "500 mg", timing: ["morning", "afternoon", "night"], food: "after_food", days: 5, nameStatus: "verified" },
+      ],
+      nextStep: "Check blood pressure again in three months",
+      nextStepLocal: RECHECK_BP[language],
+    }),
+  ];
+}
+
 /**
  * The sample consultation as already saved five days ago, so the sample family
  * opens on a real first screen (a next dose, a "please check"). Running the

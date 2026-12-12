@@ -12,7 +12,7 @@ Start: `docker compose up --build`, then open http://localhost:3000.
 No API key, account or typing is needed (sample mode).
 
 - Fastest way in: http://localhost:3000/app?sample=1 opens the app with a
-  made-up family and one saved visit, no clicks. Or press "Try with a sample
+  made-up family and Lakshmi's saved visits, no clicks. Or press "Try with a sample
   family" on the front page.
 - Flow: Home, then Speak (a recorded doctor plays; press Done to skip), then
   "Use the sample prescription", then "Is this right?" (read-back), then
