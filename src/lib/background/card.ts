@@ -1,4 +1,5 @@
 import { TOPICS, itemsFor, type Background, type BackgroundItem, type Since, type Source, type Topic, type TopicState } from "./schema";
+import { newKin, type KinLine } from "./kin";
 
 /**
  * The health history as the Doctor card shows it: English, in the order of the
@@ -99,7 +100,13 @@ const normName = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
  * being taken now (names and salts): a history medicine that matches one of
  * them by name or salt is left out, so nothing is listed twice.
  */
-export function cardHistory(bg: Background | null, takingNow: ReadonlyArray<{ name: string; salt?: string | null }>, roleOf?: RoleOf): CardHistory {
+export function cardHistory(
+  bg: Background | null,
+  takingNow: ReadonlyArray<{ name: string; salt?: string | null }>,
+  roleOf?: RoleOf,
+  /** Family history already on this phone, from blood relatives' own records (kinHistory). */
+  kin: readonly KinLine[] = [],
+): CardHistory {
   const topics = bg?.topics ?? {};
   const allergyItems = itemsFor(bg, "allergies");
   const allergyStatus = topics.allergies?.status;
@@ -137,16 +144,30 @@ export function cardHistory(bg: Background | null, takingNow: ReadonlyArray<{ na
       });
       dedupedMedicines = before - items.length;
     }
-    if (!state && items.length === 0) continue;
+    // What a relative recorded themselves: says only what the phone was told, so a step or half relative cannot mislead.
+    const kinLines: CardLine[] =
+      topic === "family"
+        ? newKin(kin, bg).map((k) => ({
+            key: k.key,
+            text: k.labelEn,
+            detail: RELATION_WORD[k.relation],
+            source: `${k.relativeName}'s own record on this phone, not asked of patient`,
+            unsure: false,
+          }))
+        : [];
+    if (!state && items.length === 0 && kinLines.length === 0) continue;
     const empty =
-      items.length > 0
+      items.length > 0 || kinLines.length > 0
         ? null
         : topic === "medicines" && dedupedMedicines > 0
           ? "Same as Taking now"
           : state && state.status !== "answered"
             ? STATUS_WORD[state.status]
             : "None";
-    sections.push({ topic, title: TITLES[topic], lines: items.map((i) => line(i, roleOf)), empty });
+    const lines = [...items.map((i) => line(i, roleOf)), ...kinLines];
+    // A "No" to the family question next to lines from relatives' records means nothing else was said.
+    const familyNote = topic === "family" && items.length === 0 && kinLines.length > 0 && state && state.status !== "answered" ? "No other family history said" : null;
+    sections.push({ topic, title: TITLES[topic], lines, empty: familyNote ?? empty });
   }
 
   const quick = bg?.quick ?? {};

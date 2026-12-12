@@ -635,3 +635,30 @@
   border: var(--line-w) solid var(--c-line);
   border-radius: var(--r-lg);
 }
+
+/* What the phone already knows from relatives' own records: quiet, above the family question. */
+.kin {
+  margin-top: var(--s-4);
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  color: var(--c-ink-2);
+  font-size: var(--t-sm);
+  line-height: 1.5;
+}
+
+.kinTitle {
+  margin: 0 0 var(--s-1);
+  font-weight: 700;
+  color: var(--c-ink);
+}
+
+.kinList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kinWho {
+  font-weight: 600;
+}

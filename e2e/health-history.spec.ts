@@ -16,7 +16,8 @@ test("a tap-only health history reaches the doctor card and survives a reload", 
   await page.getByRole("button", { name: /Rohan's health history/i }).click();
   await expect(page.getByText("0 of 6 done")).toBeVisible();
   await page.getByRole("button", { name: "Start" }).click();
-  // Not the phone holder, so it asks who is answering: Rohan himself.
+  // Not the phone holder, so it asks who is answering: Rohan himself, or Lakshmi, named as his mother.
+  await expect(page.getByRole("button", { name: "Me, Lakshmi (mother)" })).toBeVisible();
   await page.getByRole("button", { name: "Rohan", exact: true }).click();
 
   // Illnesses: tap two, answer the follow-ups, confirm.
@@ -52,6 +53,9 @@ test("a tap-only health history reaches the doctor card and survives a reload", 
   await expect(page.getByRole("button", { name: /Continue: Operations/ })).toBeVisible();
   await page.getByRole("button", { name: /Continue: Operations/ }).click();
   await page.getByRole("button", { name: "No", exact: true }).click();
+  // Family: his mother's own record is already on the phone, so it is shown; the question is still asked.
+  await expect(page.getByText("Already known from the family on this phone")).toBeVisible();
+  await expect(page.getByText("Mother (Lakshmi):")).toBeVisible();
   await page.getByRole("button", { name: "No", exact: true }).click();
   await page.getByRole("button", { name: "B+", exact: true }).click();
   await page.getByRole("button", { name: "Save", exact: true }).click();
@@ -59,13 +63,16 @@ test("a tap-only health history reaches the doctor card and survives a reload", 
   await page.getByRole("button", { name: "See doctor card" }).click();
 
   await expect(page.getByText("No known allergies")).toBeVisible();
-  await expect(page.getByText("Diabetes", { exact: true })).toBeVisible();
+  await expect(page.getByText("Diabetes", { exact: true })).toHaveCount(2);
   await expect(page.getByText("Telma 40")).toBeVisible();
+  // His mother's diabetes comes from her own record, and his "No" means nothing else was said.
+  await expect(page.getByText("Lakshmi's own record on this phone, not asked of patient").first()).toBeVisible();
+  await expect(page.getByText("No other family history said")).toBeVisible();
 
   // Everything is on the phone: a reload keeps it.
   await page.reload();
   await page.getByRole("button", { name: "Doctor card" }).click();
-  await expect(page.getByText("High blood pressure", { exact: true })).toBeVisible();
+  await expect(page.getByText("High blood pressure", { exact: true })).toHaveCount(2);
   done();
 });
 

@@ -41,6 +41,8 @@ import { PersonChip } from "@/components/people/PersonChip";
 import { createMeter } from "./meter";
 import { ConfirmView } from "./views/ConfirmView";
 import { DoctorCardView } from "./views/DoctorCardView";
+import { kinHistory } from "@/lib/background/kin";
+import { holderRole } from "@/lib/relations";
 import { FixView } from "./views/FixView";
 import { HistoryView } from "./views/HistoryView";
 import { NameCheckSheet } from "./views/NameCheckSheet";
@@ -150,6 +152,9 @@ export default function VoiceApp() {
   // language chosen at set-up, because the phone holder is the one reading.
   // (Someone using their own phone sets their own language there.)
   const personFor = useCallback((id: string) => people.find((p) => p.id === id) ?? null, [people]);
+  // Family history already on this phone: blood relatives' own illnesses (worked out each time, never stored).
+  const kinFor = (person: Person | null) =>
+    person ? kinHistory(person, people, data.backgrounds, (settings.ownerId ? personFor(settings.ownerId) : null)?.sex ?? null) : [];
 
   // No family on this phone yet: set one up first.
   useEffect(() => {
@@ -822,6 +827,7 @@ export default function VoiceApp() {
           now={now}
           onPlay={playVisitRecording}
           holder={settings.ownerId ? personFor(settings.ownerId) : null}
+          kin={kinFor(activePerson)}
         />
       );
       break;
@@ -887,6 +893,8 @@ export default function VoiceApp() {
           only={view.only}
           live={live}
           meter={meter}
+          kin={kinFor(who)}
+          holderRole={owner && owner.id !== who.id ? holderRole(who, owner.sex) : null}
           onSave={(bg) => void data.saveBackground(bg)}
           onClose={() => go({ name: "background", personId: who.id, from: "home" }, "pop")}
           onPapers={() => go({ name: "papers", personId: who.id })}
