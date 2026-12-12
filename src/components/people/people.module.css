@@ -213,6 +213,17 @@
 }
 
 /* Onboarding: the health-history call, one tappable card under the fields. */
+/* A soft second look at a birthday that does not fit the relation. */
+.doubt {
+  margin: calc(var(--s-2) * -1) 0 0;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--c-warn-soft);
+  color: var(--c-warn-ink);
+  font-size: var(--t-sm);
+  line-height: 1.45;
+}
+
 .invite {
   display: flex;
   align-items: center;

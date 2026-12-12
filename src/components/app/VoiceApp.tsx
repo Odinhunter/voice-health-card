@@ -821,6 +821,7 @@ export default function VoiceApp() {
           papers={activePerson ? data.papers.filter((p) => p.personId === activePerson.id) : []}
           now={now}
           onPlay={playVisitRecording}
+          holder={settings.ownerId ? personFor(settings.ownerId) : null}
         />
       );
       break;
@@ -833,6 +834,7 @@ export default function VoiceApp() {
           lang={uiLang}
           person={existing}
           canRemove={!!existing && existing.id !== settings.ownerId}
+          holder={settings.ownerId ? personFor(settings.ownerId) : null}
           onHistory={existing ? () => go({ name: "background", personId: existing.id, from: from === "settings" ? "settings" : "home" }) : null}
           onSave={(input) => void onSavePerson(input, existing, from)}
           onInterview={async (input) => {

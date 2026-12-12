@@ -83,6 +83,8 @@ test("the sample family is filled in, except Rohan", async ({ page }) => {
   await page.getByRole("radio", { name: /Aarav/ }).click();
   await expect(page.getByText("Allergies: Peanuts (rash)")).toBeVisible();
   await expect(page.getByText("Asthalin inhaler")).toBeVisible();
+  // Lakshmi answered for her grandson, and the card says who she is to him.
+  await expect(page.getByText("family said (Lakshmi Sharma, grandmother)").first()).toBeVisible();
   // Rohan: blank.
   await page.getByRole("button", { name: /Aarav/ }).first().click();
   await page.getByRole("radio", { name: /Rohan/ }).click();

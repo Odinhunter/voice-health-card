@@ -7,6 +7,7 @@ import { HandoverArt } from "@/components/art/HandoverArt";
 import { Avatar } from "@/components/people/Avatar";
 import { ImportRecordsButton } from "@/components/app/ImportRecordsButton";
 import { PersonForm } from "@/components/people/PersonForm";
+import { relationKey } from "@/lib/relations";
 import { firstName } from "@/components/people/PersonSwitch";
 import { player } from "@/lib/audio/player";
 import { addSampleFamily, createProfile, hasProfile } from "@/lib/client/profile";
@@ -201,7 +202,7 @@ export default function Onboarding() {
               <li key={`${p.name}-${i}`} className={styles.member}>
                 <Avatar name={p.name} tone={i + 1} size="lg" />
                 <span className={styles.memberName}>{firstName(p.name)}</span>
-                <span className={styles.memberMeta}>{t(language, `relation.${p.relation}`)}</span>
+                <span className={styles.memberMeta}>{t(language, relationKey(p.relation, p.sex))}</span>
                 <button
                   type="button"
                   className={styles.memberRemove}
@@ -232,6 +233,7 @@ export default function Onboarding() {
                 lang={language}
                 initial={null}
                 language={language}
+                holder={owner ? { name: owner.name, birthDate: owner.birthDate ?? null, birthYear: null } : null}
                 submitLabel={t(language, "addPerson")}
                 onSubmit={(input) => {
                   setFamily((f) => [...f, input]);

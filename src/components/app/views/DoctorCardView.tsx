@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { cardHistory, GAP_WORD } from "@/lib/background/card";
+import { holderRole } from "@/lib/relations";
 import type { Background } from "@/lib/background/schema";
 import { buildDoctorCard, CARD_VISIT_LIMIT, type CardMedicine } from "@/lib/doctor-card";
 import { personAge, type Person } from "@/lib/people";
@@ -71,6 +72,7 @@ export function DoctorCardView({
   now,
   onPlay,
   heading: H = "h2",
+  holder = null,
 }: {
   person: Person | null;
   /** This person's visits only. */
@@ -83,12 +85,17 @@ export function DoctorCardView({
   onPlay: (visit: Visit) => void;
   /** h3 when the card is shown inside another page (the front page's preview). */
   heading?: "h2" | "h3";
+  /** The phone holder, so "family said (Lakshmi)" can add who she is to the patient. */
+  holder?: Person | null;
 }) {
   const card = buildDoctorCard(visits, now);
   const reports = sortPapers(papers.filter((p) => p.status === "confirmed"));
   const unchecked = papers.filter((p) => p.status !== "confirmed").length;
   const [paperShown, setPaperShown] = useState<string | null>(null);
-  const history = cardHistory(background, card.takingNow);
+  // The phone holder answering for someone else: say who they are to the patient.
+  const role = holder && person && holder.id !== person.id ? holderRole(person, holder.sex) : null;
+  const sameFirst = (a: string, b: string) => a.trim().split(/\s+/)[0].toLowerCase() === b.trim().split(/\s+/)[0].toLowerCase();
+  const history = cardHistory(background, card.takingNow, (answerer) => (role && holder && sameFirst(answerer, holder.name) ? role : null));
   const hasHistory = history.sections.length > 0;
   // When every history line has the same source, it is said once under the heading.
   const sources = new Set(history.sections.flatMap((sec) => sec.lines.map((l) => l.source)).filter(Boolean));

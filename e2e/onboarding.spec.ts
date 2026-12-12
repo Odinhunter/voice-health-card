@@ -97,3 +97,33 @@ test("the app sends someone with no family to onboarding", async ({ page }) => {
   await page.goto("/app");
   await expect(page).toHaveURL(/\/start$/);
 });
+
+test("relation and sex fill each other in, and a birthday that does not fit gets a second look", async ({ page }) => {
+  const noErrors = watchForErrors(page);
+  await page.goto("/app?sample=1");
+  await page.getByRole("button", { name: "Add someone" }).first().click();
+  await page.getByLabel("Name").fill("Soham");
+
+  // Mother already says Female.
+  await page.getByRole("button", { name: "Mother", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Female", exact: true })).toHaveAttribute("aria-pressed", "true");
+  // Male after Mother: they meant Father.
+  await page.getByRole("button", { name: "Male", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Father", exact: true })).toHaveAttribute("aria-pressed", "true");
+
+  // A father younger than Lakshmi (58): a second look, not a block.
+  await page.getByLabel("Birthday").fill("2000-01-01");
+  await expect(page.getByText("Please check the birthday: Soham would be 26, and you are 58.", { exact: false })).toBeVisible();
+  await page.getByLabel("Birthday").fill("1940-01-01");
+  await expect(page.getByText("Please check the birthday", { exact: false })).toHaveCount(0);
+
+  // "Brother or sister" with Male reads "Brother", and is saved as his brother.
+  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.getByRole("button", { name: "Brother", exact: true }).click();
+  await page.getByLabel("Birthday").fill("1970-05-05");
+  await page.getByRole("button", { name: "Save details" }).click();
+  await page.getByRole("button", { name: "Settings" }).first().click();
+  await expect(page.getByRole("button", { name: /Soham/ })).toContainText("Brother");
+  await expect(page.getByRole("button", { name: /Soham/ })).not.toContainText("or sister");
+  noErrors();
+});
